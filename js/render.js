@@ -93,7 +93,8 @@ async function loadLight(i) {
   const base = small ? 'a/s/p' : 'a/p', n = await loadImage(base + i + 'n.webp'), s = await loadImage(base + i + 's.webp'); L.pano = panoTexture(n, s); freeImage(n); freeImage(s); await rest(); return Light[i] = L;
 }
 async function usePreset(i) {
-  const L = await loadLight(i); if (R.q.small && R.L && R.L !== L) { const o = R.preset, gl = G.gl; for (const k of ['gnd', 'fac', 'pano']) gl.deleteTexture(R.L[k]); delete Light[o]; } R.preset = i; R.L = L; R.li = R.light[i]; R.sk = R.sky[i]; R.sun = R.li.sun; R.shKey = ''; R.cubeInit = false; R.expoInit = false;
+  const L = await loadLight(i); if (R.space) return; // meanwhile gone into space: coming home switches the light
+  if (R.q.small && R.L && R.L !== L) { const o = R.preset, gl = G.gl; for (const k of ['gnd', 'fac', 'pano']) gl.deleteTexture(R.L[k]); delete Light[o]; } R.preset = i; R.L = L; R.li = R.light[i]; R.sk = R.sky[i]; R.sun = R.li.sun; R.shKey = ''; R.cubeInit = false; R.expoInit = false;
   const hz = R.sk.hz, s = Math.atan2(R.sun[1], R.sun[0]) / (2 * Math.PI) * 16, pick = a => hz[((Math.floor(a) % 16) + 16) % 16];
   R.fogS = pick(s); R.fogA = pick(s + 8);
   const k = R.li.sky, e = R.li.sunE, up = Math.max(0, R.sun[2]);

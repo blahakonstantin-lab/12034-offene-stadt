@@ -69,7 +69,7 @@ function pollInput(dt) { // turning with the arrow keys and at the rim of the pi
 
 // ---------------------------------------------------------------- settings
 let quer = () => {}, keySet = () => {};
-async function lightTo(i, first) { if (R.space) return; if (!first) { $('fade').classList.add('on'); await new Promise(r => setTimeout(r, 200)); } try { await usePreset(i); R.wet = Opt.wet ? .9 : i === 2 ? .55 : 0; } catch (e) { Guard.hit(e, 'Licht'); toast('Das Licht konnte nicht geladen werden. Prüfe die Verbindung.', 5); } if (!first) setTimeout(() => $('fade').classList.remove('on'), 120); }
+async function lightTo(i, first) { if (R.space) return; if (!first) { $('fade').classList.add('on'); await new Promise(r => setTimeout(r, 200)); } try { await usePreset(i); if (!R.space) R.wet = Opt.wet ? .9 : i === 2 ? .55 : 0; } catch (e) { Guard.hit(e, 'Licht'); toast('Das Licht konnte nicht geladen werden. Prüfe die Verbindung.', 5); } if (!first) setTimeout(() => $('fade').classList.remove('on'), 120); }
 function bindSettings() {
   const both = (a, b, v, f) => { const s = [choice(a, v, x => { s[1](x); f(x); }), choice(b, v, x => { s[0](x); f(x); })]; };
   both('tod', 'tod2', Opt.preset, v => { Opt.preset = +v; Save.set('preset', +v); if (Boot.state === 'ready') lightTo(+v); });
