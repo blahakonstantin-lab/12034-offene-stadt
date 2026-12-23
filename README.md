@@ -16,6 +16,7 @@ Browser, ohne Installation, auf dem Handy und am Computer.
 - **Raketenplatz:** Rakete starten und zuschauen oder selbst mitfliegen
 - **Weltall:** Raumstation, Ringstation, UFO-Station und der Mond mit Mondauto
 - **Hub-Tore:** Geh oder fahr hindurch und du bist in einem anderen Stadtteil
+- **Codes:** Im Shop kannst du geheime Codes einlösen, für Münzen, Autos und Überraschungen. Beim Eingeben sieht man nur Punkte.
 - **Online mit Freunden:** zusammen in derselben Stadt fahren, beieinander mitfahren, um die Wette rasen
 - **Missionen:** fertige Lieferungen oder eigene, bei denen du Fracht, Ziel, Zeit und Polizei selbst einstellst
 

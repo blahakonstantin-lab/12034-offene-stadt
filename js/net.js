@@ -132,6 +132,7 @@ function netHear(p, e) {
     const c = netYard(e[2])[e[3]]; if (!c || c === S.car || !netIdx(c) || c.npc || c.ai) return; const T = p.took || (p.took = new Map()); if (k === 10) { if (!T.has(c) && c.x < 9e4) { T.set(c, [c.x, c.y, c.h]); c.x = c.y = 1e5; } return; }
     const x = e[4], y = e[5], h = e[6]; if (!isFinite(x + y + h) || Math.abs(x) > 1700 || y < -1800 || y > 900) return; T.delete(c); Object.assign(c, { x, y, h }); netRest(c);
   }
+  else if (k === 12) { const x = e[2], y = e[3]; if (p.pl === 0 && !R.space && isFinite(x + y + e[4] + e[5]) && Math.hypot(x - S.x, y - S.y) < 900 && !Fun.fire) fireGo(x, y, e[4], Math.abs(e[5] | 0)); }
   else if (k > 5 && k < 10) raceHear(p, e, k);
 }
 const sndToot = k => { for (const f of [392, 494]) sndPing(f, 0, .10 * k, 'sawtooth'); for (const f of [392, 494]) sndPing(f, .14, .10 * k, 'sawtooth'); };

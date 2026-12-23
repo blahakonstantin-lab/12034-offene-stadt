@@ -51,12 +51,13 @@ function coinPile(H) { // drawn stacks of coins
   const n = H.length, w = 34, x0 = 80 - (n - 1) * w * .5; let s = ''; H.forEach((h, i) => { const x = x0 + i * w, y = 92 - (i % 2) * 7; s += '<ellipse cx="' + x + '" cy="' + (y + 5) + '" rx="20" ry="7" fill="#0c0518" opacity=".4"/>'; for (let k = 0; k < h; k++) { const q = y - k * 6; s += '<path d="M' + (x - 18) + ' ' + (q - 5) + 'v5a18 6.4 0 0 0 36 0v-5z" fill="#c9742b"/><path d="M' + (x - 18) + ' ' + (q - 5) + 'v2.2a18 6.4 0 0 0 36 0v-2.2z" fill="#f0a63e"/><ellipse cx="' + x + '" cy="' + (q - 5) + '" rx="18" ry="6.4" fill="#ffd27a"/>'; } const t = y - (h - 1) * 6 - 5; s += '<ellipse cx="' + x + '" cy="' + t + '" rx="12.4" ry="4.1" fill="none" stroke="#e59a3a" stroke-width="1.7"/>'; }); return '<svg viewBox="0 0 160 104" class="pile" aria-hidden="true">' + s + '</svg>';
 }
 function shopShow() {
+  text('codeR', '');
   text('shopC', kronen(S.credits)); $('shopTop').classList.toggle('long', S.credits >= 1e6); if ($('packs').firstChild) return; $('packs').innerHTML = PACKS.map((p, i) => '<button data-pack="' + i + '">' + coinPile(p.h) + '<b>' + kronen(p.n) + '</b><span>Münzen</span><em>' + p.eur + '</em></button>').join('');
 }
 function shopBuy(i) { const p = PACKS[i], n = $('shopN'); n.classList.remove('hot'); void n.offsetWidth; n.classList.add('hot'); n.textContent = kronen(p.n) + ' Münzen sollen ' + p.eur + ' kosten. Bezahlen ist aber noch nicht eingerichtet: Es wurde nichts abgebucht und du hast nichts bekommen.'; sndBuzz(); }
 let coinRun = 0;
 function coinsAdd(n) { // the number runs up
-  const a = S.credits, b = a + n, t0 = performance.now(); S.credits = b; Save.set('credits', b); sndGood(); cancelAnimationFrame(coinRun); const step = t => { const k = clamp((t - t0) / 1100, 0, 1), v = kronen(lerp(a, b, 1 - Math.pow(1 - k, 3))); for (const id of ['shopC', 'cr', 'cr2']) text(id, v); if (k < 1) coinRun = requestAnimationFrame(step); else { hud(); railFit(); } }; coinRun = requestAnimationFrame(step);
+  const a = S.credits, b = Math.min(MAXC, a + n), t0 = performance.now(); S.credits = b; Save.set('credits', b); sndGood(); cancelAnimationFrame(coinRun); const step = t => { const k = clamp((t - t0) / 1100, 0, 1), v = lerp(a, b, 1 - Math.pow(1 - k, 3)); text('shopC', kronen(v)); text('cr', muenzen(v)); text('cr2', muenzen(v)); $('shopTop').classList.toggle('long', v >= 1e6); if (k < 1) coinRun = requestAnimationFrame(step); else { hud(); railFit(); } }; coinRun = requestAnimationFrame(step);
 }
 
 // ---------------------------------------------------------------- a mission of one's own

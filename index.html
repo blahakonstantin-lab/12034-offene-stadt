@@ -159,7 +159,7 @@
     <div class="pane roll" data-pane="shop">
       <div id="shopA">
         <div id="shopL"><p id="shopTop"><b id="shopC">0</b><svg><use href="#i-coin"/></svg></p><p class="say">So viele Münzen hast du. Damit kaufst du in der Garage ein.</p>
-        <button id="shopCode"><svg><use href="#i-key"/></svg><span class="txt"><b>Code eingeben</b><span>+20 000 Münzen</span></span></button></div>
+        <button id="shopCode"><svg><use href="#i-key"/></svg><span class="txt"><b>Code eingeben</b><span>Münzen, Autos und mehr</span></span></button><p id="codeR" role="status"></p></div>
         <div><h2>Münzen kaufen</h2><p id="shopN" role="status">Diese Münzen kosten echtes Geld. Bezahlen ist noch nicht eingerichtet, es wird also nichts abgebucht.</p><div id="packs"></div></div>
       </div>
     </div>
@@ -230,7 +230,7 @@
         <div><b>Unfälle</b><p>Beulen, gerissene Scheiben und kaputte Lichter bleiben am Auto. Oben rechts siehst du, wie gut es noch ist. Je tiefer der Wert, desto weniger Leistung hat der Motor. Halt an und tippe auf „Reparieren“.</p></div>
         <div><b>Hub-Center</b><p>Öffne das Menü oben rechts. Unter „Hub“ tippst du auf einen Stadtteil, den Flughafen oder das Weltall und bist sofort dort. In den Stadtteilen stehen auch Hub-Tore: Geh oder fahr hindurch, such dir ein Ziel aus und du kommst dort aus dem Tor.</p></div>
         <div><b>Eigene Missionen</b><p>Unter „Missionen“ stellst du selbst ein, was du lieferst, wohin, wie viele Pakete es sind, wie knapp die Zeit ist und ob dich die Polizei jagt. Je schwerer, desto mehr Münzen gibt es.</p></div>
-        <div><b>Münzen</b><p>Münzen verdienst du mit Lieferungen. Im Shop gibt es 20 000 Münzen für den richtigen Code.</p></div>
+        <div><b>Münzen und Codes</b><p>Münzen verdienst du mit Lieferungen. Im Shop kannst du auch Codes einlösen: für Münzen, Autos und Überraschungen. Manche Codes gelten immer, andere nur einmal. Beim Eingeben sieht man nur Punkte, damit niemand mitliest.</p></div>
         <div><b>Polizei</b><p>Rammst du einen Streifenwagen oder nimmst vor seinen Augen ein Auto, jagt er dich. Bis zu drei Sterne zeigen, wie viele hinter dir her sind. Bleib außer Sicht, dann hängst du sie ab. Hältst du an, kostet es ein Bußgeld.</p></div>
         <div><b>Radio</b><p>Der Knopf mit der Note wechselt im Auto und im Boot den Sender: Palmenwelle, Strandbar oder aus.</p></div>
         <div><b>Boote und Jetskis</b><p>Zwei Jetskis liegen am Strand vor dem Start im Wasser, zwei weitere und zwei Motorboote am Steg. In der Garage kommst du mit einem Tipp direkt aufs Wasser. Gib Gas und lenk wie im Auto. Aussteigen kannst du am Steg, am Strand und auf der Flughafeninsel.</p></div>
@@ -242,7 +242,7 @@
     </div>
 
     <div id="code" role="dialog" aria-label="Code eingeben" hidden>
-      <div id="codeBox"><div id="codeTop"><svg><use href="#i-key"/></svg><span id="codeV" role="status"></span></div><p id="codeN">Gib den Code ein.</p>
+      <div id="codeBox"><div id="codeTop"><svg><use href="#i-key"/></svg><span id="codeV" role="img"></span><button id="codeE" class="alt" hidden>Anzeigen</button></div><p id="codeN">Gib den Code ein.</p>
       <div id="codeK"></div>
       <div class="act"><button id="codeX" class="alt">Abbrechen</button><button id="codeGo" class="main">Freischalten</button></div></div>
     </div>
@@ -276,6 +276,7 @@
 <script src="js/plan.js"></script>
 <script src="js/hud.js"></script>
 <script src="js/hub.js"></script>
+<script src="js/codes.js"></script>
 <script src="js/law.js"></script>
 <script src="js/port.js"></script>
 <script src="js/space.js"></script>

@@ -93,18 +93,6 @@ function roadSpot(x, y, L, w) { // along the nearest street, in the right-hand l
   return { x, y, h: S.yaw };
 }
 
-// ---------------------------------------------------------------- the secret code
-const Code = { v: '', at: 'cars' };
-function codeShow(on, at) { Code.at = at || 'cars'; $('codeGo').textContent = Code.at === 'shop' ? 'Einlösen' : Code.at === 'net' ? 'Beitreten' : 'Freischalten'; show('code', on); Code.v = ''; $('code').classList.remove('no'); text('codeN', Code.at === 'net' ? 'Gib den Code deines Freundes ein.' : 'Gib den Code ein.'); codeText(); }
-function codeText() { text('codeV', !Code.v ? '' : Code.at === 'net' ? Code.v : Code.v[0] + Code.v.slice(1).toLowerCase()); $('codeGo').disabled = Code.v.length < (Code.at === 'net' ? 5 : 3); }
-function codeKey(k) { const b = document.querySelector('#codeK [data-k="' + k + '"]'); if (b) { b.classList.add('on'); setTimeout(() => b.classList.remove('on'), 110); } $('code').classList.remove('no'); if (k === 'del') Code.v = Code.v.slice(0, -1); else if (Code.v.length < (Code.at === 'net' ? 5 : 12)) Code.v += k; sndTick(); codeText(); }
-function codeTry() { // only a checksum of the word is kept here
-  if (Code.at === 'net') { const v = Code.v; if (v.length !== 5) { text('codeN', 'Der Code hat fünf Buchstaben.'); sndBuzz(); return; } codeShow(false); netGo('join', v); return; }
-  let h = 2166136261; for (const c of Code.v.toLowerCase()) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; if (h !== 295911076) { text('codeN', 'Dieser Code passt nicht. Versuch es noch einmal.'); const e = $('code'); e.classList.remove('no'); void e.offsetWidth; e.classList.add('no'); Code.v = ''; codeText(); sndBuzz(); return; }
-  if (Code.at === 'shop') { codeShow(false); coinsAdd(GIFT); $('shopN').classList.remove('hot'); $('shopN').textContent = 'Code eingelöst. ' + kronen(GIFT) + ' Münzen gehören dir.'; return; }
-  Own.has.raketa = 1; Save.set('own', Own.has); codeShow(false); Show.i = SHOP.findIndex(q => q.m === 'raketa'); Show.set(Show.i); Show.a = -.6; sndGood(); sndBoost(); text('carK', 'Freigeschaltet. „Rakete“ zündet den Schub, „Fliegen“ hebt ab.');
-}
-
 function choice(id, val, cb) { const b = [...$(id).querySelectorAll('button')], set = v => b.forEach(q => q.setAttribute('aria-pressed', String(q.dataset.v === String(v)))); set(val); b.forEach(q => q.addEventListener('click', e => { e.stopPropagation(); set(q.dataset.v); sndUi(); cb(q.dataset.v); })); return set; }
 function bindHub() {
   const tap = (id, f) => $(id).addEventListener('click', e => { e.stopPropagation(); f(e); }); document.querySelectorAll('#rail button').forEach(b => b.addEventListener('click', () => { sndUi(); hubTab(b.dataset.tab); }));
@@ -113,6 +101,6 @@ function bindHub() {
   $('jobList').addEventListener('click', e => { const b = e.target.closest('[data-take]'); if (!b) return; takeJob(Job.offers[+b.dataset.take]); Job.offers = []; Job.first = true; hubClose(); sndInfo(); }); $('jobNow').addEventListener('click', e => { if (e.target.closest('[data-drop]')) { dropJob(); sndUi(); jobsShow(); } });
   tap('carP', () => { sndUi(); Show.set(Show.i - 1); }); tap('carQ', () => { sndUi(); Show.set(Show.i + 1); }); tap('carB', buyOrDrive); $('carC').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (b) Show.paint(+b.dataset.c); });
   $('codeK').innerHTML = ['QWERTZUIOP', 'ASDFGHJKL', 'YXCVBNM'].map((r, i) => '<div>' + [...r].map(k => '<button data-k="' + k + '">' + k + '</button>').join('') + (i === 2 ? '<button class="wide" data-k="del" aria-label="Letzten Buchstaben löschen">' + svg('del') + '</button>' : '') + '</div>').join('');
-  $('codeK').addEventListener('pointerdown', e => { const b = e.target.closest('[data-k]'); if (b) { e.preventDefault(); codeKey(b.dataset.k); } }); $('codeK').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b && !e.detail) codeKey(b.dataset.k); }); tap('codeX', () => codeShow(false)); tap('codeGo', codeTry);
+  $('codeK').addEventListener('pointerdown', e => { const b = e.target.closest('[data-k]'); if (b) { e.preventDefault(); codeKey(b.dataset.k); } }); $('codeK').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b && !e.detail) codeKey(b.dataset.k); }); tap('codeX', () => codeShow(false)); tap('codeGo', codeTry); tap('codeE', () => { Code.open = !Code.open; codeText(); });
   Own.has = Save.get('own', {}); Own.col = Save.get('cols', {}); bindOrte(); bindNet();
 }
