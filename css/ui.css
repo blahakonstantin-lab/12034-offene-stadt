@@ -35,6 +35,7 @@ body:not(.touch) .touchonly,.touch .keysonly,.touch #ask kbd{display:none!import
 .main,.alt{min-height:2.9rem;padding:.4rem 1.2rem;border-radius:.5rem;font-weight:700;font-size:1.1rem;white-space:nowrap}
 .main{background:var(--w);color:var(--n)}.main:active{background:var(--y)}
 .main:disabled{background:rgba(255,255,255,.14);color:rgba(255,255,255,.7)}
+#carT:disabled{opacity:.55}
 .alt{box-shadow:inset 0 0 0 .12rem currentColor}
 .seg{display:inline-flex;background:rgba(12,5,24,.42);border-radius:.6rem;padding:.2rem}
 .seg button{display:flex;align-items:center;justify-content:center;gap:.4rem;min-height:2.6rem;padding:.2rem .85rem;border-radius:.45rem;font-weight:700;white-space:nowrap}
@@ -57,7 +58,7 @@ body:not(.touch) .touchonly,.touch .keysonly,.touch #ask kbd{display:none!import
 #law{display:flex;gap:.1rem}#law[hidden]{display:none}#law svg{width:1.9rem;height:1.9rem;fill:rgba(23,13,37,.42);stroke:rgba(255,255,255,.55);stroke-width:1.5;filter:drop-shadow(0 .06rem .3rem rgba(8,3,16,.8))}#law svg.on{fill:var(--w);stroke:var(--w)}#law.calm svg.on{animation:star .5s steps(2,jump-none) infinite alternate}
 @keyframes star{to{fill:rgba(255,255,255,.25);stroke:rgba(255,255,255,.6)}}
 #radio.mute{opacity:.6}#radio.mute::after{content:'';position:absolute;width:1.7rem;height:.16rem;background:#fff;border-radius:1rem;transform:rotate(-45deg)}
-.boat #hbr,.boat #horn{display:none!important}
+.boat #hbr,.boat:not(.horned) #horn{display:none!important}
 .wanted.upright #purse,.wanted.slim #purse{display:none}
 #cr{font-size:2rem;line-height:1;font-variant-numeric:tabular-nums}
 #purse svg{width:1.4rem;height:1.4rem;color:var(--y);filter:drop-shadow(0 .06rem .2rem rgba(8,3,16,.7))}

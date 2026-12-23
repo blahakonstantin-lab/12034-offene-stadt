@@ -17,7 +17,7 @@ function sndFrame(o) { // o: {car, v, throttle, slip, inside, near, height, fly}
   ramp(v.city.g, qu * (on ? .10 : .24) * (1 - Math.min(1, o.height / 420)) * (1 - .7 * (o.sea || 0)), .4); ramp(v.air.g, qu * (on ? .008 : .018 + Math.min(300, o.height) * .0003), .4);
   { const k = qu * (o.sea || 0), w = .5 + .5 * Math.sin(S.time * .55), q = w * w * w; ramp(v.surf.g, k * (.17 + .40 * w), .5); ramp(v.surf.f, 420 + 520 * w, .5); ramp(v.foam.g, k * (.006 + .050 * q), .6); } // the sea breathes in time with the waves on the beach
   ramp(v.tyre.g, on && !o.fly ? Math.min(.30, s * .011) : 0); ramp(v.tyre.f, 260 + s * 16); ramp(v.wind.g, on ? Math.min(.24, s * s * .00016 + (o.fly ? .05 : 0)) : 0); ramp(v.wind.f, 500 + s * 22); ramp(v.skid.g, on ? clamp((o.slip - .09) * 1.1, 0, .22) : 0, .03);
-  const v8 = on && (o.car.boat ? .85 : o.car.model && SPEC[o.car.model].v8) || 0;
+  const v8 = on && (o.car.boat ? hullOf(o.car).snd : o.car.model && SPEC[o.car.model].v8) || 0;
   const hi = on && o.car.model && SPEC[o.car.model].hi || 0;
   if (hi) { // a small engine that revs high
     const T = SPEC[o.car.model].top, G5 = [0, .17, .32, .49, .68, 1.1].map(q => q * T); let g = 0; while (g < 4 && s > G5[g + 1] * .95) g++; const rpm = clamp(.20 + (s - G5[g] * .6) / (G5[g + 1] - G5[g] * .6) * .78, .16, 1) + th * .05, f = (hi > .9 ? 62 : 44) + rpm * (hi > .9 ? 205 : 120); ramp(v.m1.g, hi * (.05 + th * .11), .04); ramp(v.m1.p, f, .05); ramp(v.m1.f, 420 + th * 1500 + rpm * 900); ramp(v.m2.g, hi * (.030 + th * .06), .04); ramp(v.m2.p, f * 2.01, .05); ramp(v.m3.g, 0);

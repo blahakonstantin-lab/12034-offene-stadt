@@ -19,7 +19,7 @@ function rideStep(dt) {
   const c = p.body; S.x = c.x; S.y = c.y; S.z = (c.z || 0) + (c.fly || 0); S.yaw = c.h; look(dt, Math.abs(c.v) > 2);
 }
 function rideCam(dt, land) { // from behind, a little above
-  const c = S.ride && S.ride.body; if (!c) return axes([S.x, S.y, S.z + 1.7], S.yaw, 0, 0, land ? .98 : 1.28); const i = c.model && W.carInfo[c.model], d = c.plane ? c.plane.len * .95 + 4 : c.ufo ? 17 : c.boat ? 8.5 : i ? Math.min(13, (i.hl - i.back) * 1.15 + 2.1) + (c.chute || 0) * 6.2 : 9.5, z = S.z + (c.plane ? c.plane.base + 1.2 : c.ufo ? 4.2 : c.boat ? 1.7 : 1.35);
+  const c = S.ride && S.ride.body; if (!c) return axes([S.x, S.y, S.z + 1.7], S.yaw, 0, 0, land ? .98 : 1.28); const i = c.model && W.carInfo[c.model], d = c.plane ? c.plane.len * .95 + 4 : c.ufo ? 17 : c.boat ? hullOf(c).cam * .85 : i ? Math.min(13, (i.hl - i.back) * 1.15 + 2.1) + (c.chute || 0) * 6.2 : 9.5, z = S.z + (c.plane ? c.plane.base + 1.2 : c.ufo ? 4.2 : c.boat ? hullOf(c).camt + .4 : 1.35);
   S.cy = S.cy === undefined ? c.h : S.cy + angDiff(c.h, S.cy) * (1 - Math.exp(-dt * 3.4)); const yaw = S.cy + S.lookY, pit = -.17 + S.lookP * .7, f = [-Math.sin(yaw) * Math.cos(pit), Math.cos(yaw) * Math.cos(pit), Math.sin(pit)]; let q = d; for (let s = 1; s <= d; s += .4) { const t = { x: c.x - f[0] * s, y: c.y - f[1] * s }; if (collide(t, .25, z - f[2] * s)) { q = Math.max(1.5, s - .4); break; } }
   return axes([c.x - f[0] * q, c.y - f[1] * q, Math.max(.35, z - f[2] * q + .25)], yaw, pit, 0, (land ? .90 : 1.30) + Math.min(.14, Math.abs(c.v) * .0028) + (c.boost || 0) * .16);
 }
@@ -35,5 +35,5 @@ function rideFolk(cam) { // called with the drivers: puts the passengers on thei
 }
 Acts.unshift(() => {
   if (!Net.on || R.space) return null; if (S.mode === 'ride') return S.ride ? { icon: 'exit', t: 'Aussteigen', n: S.ride.name + ' fährt', f: () => fadeOn(() => rideOff()) } : null; if (S.mode !== 'walk') return null;
-  let b = null, bd = 1e9; for (const p of Net.P.values()) { if (!rideOk(p) || Math.abs(p.v) > 5) continue; const c = p.body, r = c.plane ? c.plane.r + 5 : c.ufo ? 8.4 : c.boat ? 6 : 4.4, d = Math.hypot(c.x - S.x, c.y - S.y); if (d < r && d < bd && Math.abs((c.z || 0) + (c.fly || 0) - S.z) < 4) { bd = d; b = p; } } return b && rideSeat(b) ? { icon: 'duo', t: 'Mitfahren', n: 'bei ' + b.name, f: () => rideIn(b) } : null;
+  let b = null, bd = 1e9; for (const p of Net.P.values()) { if (!rideOk(p) || Math.abs(p.v) > 5) continue; const c = p.body, r = c.plane ? c.plane.r + 5 : c.ufo ? 8.4 : c.boat ? hullOf(c).rad + 1.5 : 4.4, d = Math.hypot(c.x - S.x, c.y - S.y); if (d < r && d < bd && Math.abs((c.z || 0) + (c.fly || 0) - S.z) < 4) { bd = d; b = p; } } return b && rideSeat(b) ? { icon: 'duo', t: 'Mitfahren', n: 'bei ' + b.name, f: () => rideIn(b) } : null;
 });

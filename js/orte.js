@@ -6,6 +6,7 @@ const ORTE = [
   { id: 'strand', name: 'Strand', note: 'Sand, Meer und Jetskis', x: 46, y: -486, yaw: -2.2 },
   { id: 'steg', name: 'Bootssteg', note: 'Motorboote und Jetskis', x: 86, y: -508, yaw: 3.14, sea: true },
   { id: 'auto', name: 'Autohaus', note: 'Autos ansehen, Probe fahren und kaufen', x: -352, y: -487, yaw: -1.57, markt: true },
+  { id: 'yacht', name: 'Yachthafen', note: 'Yachten kaufen, Leuchtturm besteigen', x: -365, y: -567, yaw: 3.0, markt: true },
   { id: 'fisch', name: 'Fischmarkt', note: 'Der alte Platz am Meer', x: 58, y: -340, yaw: 2.6 },
   { id: 'ring', name: 'Ringplatz', note: 'Stadtmitte mit dem Ringturm', x: 34, y: 34, yaw: -.5 },
   { id: 'kanal', name: 'Kanalpark', note: 'Bäume und Wasser, der Gleiter wartet', x: -222, y: -84, yaw: .4 },
