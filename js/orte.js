@@ -33,7 +33,7 @@ function putAway(c) {
 }
 Gliders.forEach(g => { g.spot = g.spot || { x: g.x, y: g.y, h: g.h }; });
 function travel(o) {
-  if (S.fading || S.mode === 'title') return; if (Law.stars) { hubClose(); toast('Erst die Polizei abhängen, dann bringt dich das Hub-Center weiter', 4.5); return; }
+  if (S.fading || S.mode === 'title') return; if (Race.on && !Race.mine) { hubClose(); toast('Im Rennen wird gefahren, nicht gereist', 3.5); return; } if (Law.stars) { hubClose(); toast('Erst die Polizei abhängen, dann bringt dich das Hub-Center weiter', 4.5); return; }
   if (!ortReady(o)) { text('orteN', o.name + ' wird noch geladen. Tippe in ein paar Sekunden noch einmal.'); sndBuzz(); return; }
   const out = torExit(o); hubClose(); sndWarp(); if (o.space) { spaceTrip(o.space); return; }
   fade(() => {

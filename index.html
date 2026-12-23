@@ -31,6 +31,8 @@
   <symbol id="i-shop" viewBox="0 0 24 24"><path d="M5 8.4h14l1 11.6H4zM8.4 10.8V7.4a3.6 3.6 0 0 1 7.2 0v3.4"/></symbol>
   <symbol id="i-gate" viewBox="0 0 24 24"><path d="M4.6 20.4V11a7.4 7.4 0 0 1 14.8 0v9.4M8.4 20.4V11.4a3.6 3.6 0 0 1 7.2 0v9M2.8 20.4h18.4"/></symbol>
   <symbol id="i-ufo" viewBox="0 0 24 24"><path d="M2.6 13.2c0-1.9 4.2-3.3 9.4-3.3s9.4 1.4 9.4 3.3-4.2 3.3-9.4 3.3-9.4-1.4-9.4-3.3zM7.6 10.3a4.4 4.4 0 0 1 8.8 0M7.4 18.4l-1.2 2.2M16.6 18.4l1.2 2.2M12 19v2.4"/></symbol>
+  <symbol id="i-duo" viewBox="0 0 24 24"><circle cx="8.4" cy="8.2" r="3.4"/><circle cx="16.8" cy="9.2" r="2.7"/><path d="M2.4 19.4c.3-3.8 2.6-5.8 6-5.8s5.7 2 6 5.8M16.6 14.4c2.9 0 4.7 1.7 5 4.8"/></symbol>
+  <symbol id="i-say" viewBox="0 0 24 24"><path d="M4.4 5h15.2a1.4 1.4 0 0 1 1.4 1.4v8.4a1.4 1.4 0 0 1-1.4 1.4h-7.4L7.4 20v-3.8h-3A1.4 1.4 0 0 1 3 14.8V6.4A1.4 1.4 0 0 1 4.4 5z"/></symbol>
   <symbol id="i-hub" viewBox="0 0 24 24"><path d="M12 2.8v18.4M12 5h6.2l2.3 2.4-2.3 2.4H12zM12 11.6H5.8L3.5 14l2.3 2.4H12z"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M5.5 5.5l13 13M18.5 5.5l-13 13"/></symbol>
   <symbol id="i-cam" viewBox="0 0 24 24"><path d="M3.4 8h3.4l1.6-2.6h7.2L17.2 8h3.4v11H3.4z"/><circle cx="12" cy="13.2" r="3.4"/></symbol>
@@ -78,6 +80,7 @@
     <button id="task" hidden><span class="pic"><svg><use id="taskI" href="#i-box"/></svg></span><span class="txt"><b id="taskT"></b><span id="taskA"></span></span><em id="taskC" hidden></em></button>
     <div id="top"><span id="law" role="img" aria-label="Fahndung" hidden><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg></span><span id="purse"><b id="cr">0</b><svg><use href="#i-coin"/></svg></span><button id="hubB" class="rb" aria-label="Hub öffnen"><svg><use href="#i-menu"/></svg></button></div>
     <div id="side">
+      <button id="sayB" class="rb" aria-label="Zurufen"><svg><use href="#i-say"/></svg></button>
       <button id="out" class="rb car fly" aria-label="Aussteigen"><svg><use href="#i-exit"/></svg></button>
       <button id="cam" class="rb car fly" aria-label="Kamera wechseln"><svg><use href="#i-cam"/></svg></button>
       <button id="radio" class="rb car" aria-label="Radiosender wechseln"><svg><use href="#i-note"/></svg></button>
@@ -86,6 +89,8 @@
     <div id="hp" hidden role="status" aria-label="Zustand des Autos"><svg><use href="#i-car"/></svg><b id="hpN">100 %</b><i id="hpB"></i></div>
     <div id="bag" hidden></div>
     <div id="pin" hidden><span class="drop"><svg><use id="pinI" href="#i-flag"/></svg></span><b id="pinD"></b></div>
+    <div id="tags" aria-hidden="true"></div>
+    <div id="sayP" role="group" aria-label="Zurufe" hidden></div>
     <div id="keys" aria-label="Tasten" hidden></div>
     <div id="toast" role="status" hidden></div>
     <div id="big" role="status" hidden><b id="bigT"></b><span id="bigS"></span></div>
@@ -110,6 +115,7 @@
       <button data-tab="jobs"><svg><use href="#i-box"/></svg><span>Missionen</span></button>
       <button data-tab="cars"><svg><use href="#i-car"/></svg><span>Garage</span></button>
       <button data-tab="shop"><svg><use href="#i-shop"/></svg><span>Shop</span></button>
+      <button data-tab="net"><svg><use href="#i-duo"/></svg><span>Online</span></button>
       <button data-tab="set"><svg><use href="#i-set"/></svg><span>Einstellungen</span></button>
       </nav>
       <button id="purse2" aria-label="Münzen, Shop öffnen"><b id="cr2">0</b><svg><use href="#i-coin"/></svg></button><button id="hubX"><svg><use href="#i-play"/></svg><span>Weiter</span></button></header>
@@ -158,6 +164,32 @@
       </div>
     </div>
 
+    <div class="pane roll" data-pane="net" id="netPane">
+      <h2>Online spielen</h2>
+      <p id="netS" class="say" role="status"></p>
+      <div id="netOff">
+        <div id="netWebA" class="act"><button id="netOpen" class="main">Stadt eröffnen</button><button id="netJoin" class="alt">Mit Code beitreten</button></div>
+        <div id="netRoomA"><div class="act"><button id="netRoom" class="main">Online gehen</button></div><p class="say">Deine Freunde haben kein Claude-Konto? Auf der Webseite spielt ihr mit einem Code zusammen: <a href="https://blahakonstantin-lab.github.io/12034-offene-stadt/" target="_blank" rel="noopener">blahakonstantin-lab.github.io/12034-offene-stadt</a></p></div>
+        <div class="opts">
+          <div class="opt"><span>Dein Spitzname</span><div id="netNR"><input id="netN" type="text" maxlength="16" autocomplete="off" autocapitalize="words" spellcheck="false" aria-label="Dein Spitzname"><button id="netDice" class="alt">Neuer</button></div></div>
+          <div class="opt"><span>Farbe</span><div id="netC" role="group" aria-label="Deine Farbe"></div></div>
+          <div class="opt"><span>Figur</span><div class="seg" id="netK" role="group" aria-label="Deine Figur"><button data-v="0">Mann</button><button data-v="1">Frau</button><button data-v="2">Frau mit Rock</button></div></div>
+        </div>
+        <p class="say">Die anderen sehen deinen Spitznamen, deine Figur und wo du gerade bist. Nimm nicht deinen echten Namen. Verkehr und Fußgänger sind bei jedem anders.</p>
+      </div>
+      <div id="netOn" hidden>
+        <div id="netCodeBox"><b id="netCode"></b><button id="netInv" class="main">Einladung schicken</button></div>
+        <div id="netList"></div>
+        <p id="netNone" class="say">Noch ist niemand da.</p>
+        <h2>Rennen</h2>
+        <p class="say">Such ein Ziel aus. Wer mitmacht, startet mit dir, der Schnellste gewinnt Münzen.</p>
+        <div id="raceTo" class="chips"></div>
+        <h2>Zurufen</h2>
+        <div id="netSays" class="chips"></div>
+        <button id="netEnd" class="alt">Offline gehen</button>
+      </div>
+    </div>
+
     <div class="pane roll" data-pane="set">
       <div class="seg" id="setS" role="group" aria-label="Bereich"><button data-v="opts"><svg><use href="#i-set"/></svg>Einstellungen</button><button data-v="guide"><svg><use href="#i-help"/></svg>Anleitung</button></div>
       <div id="setA">
@@ -202,6 +234,7 @@
         <div><b>Polizei</b><p>Rammst du einen Streifenwagen oder nimmst vor seinen Augen ein Auto, jagt er dich. Bis zu drei Sterne zeigen, wie viele hinter dir her sind. Bleib außer Sicht, dann hängst du sie ab. Hältst du an, kostet es ein Bußgeld.</p></div>
         <div><b>Radio</b><p>Der Knopf mit der Note wechselt im Auto und im Boot den Sender: Palmenwelle, Strandbar oder aus.</p></div>
         <div><b>Boote und Jetskis</b><p>Zwei Jetskis liegen am Strand vor dem Start im Wasser, zwei weitere und zwei Motorboote am Steg. In der Garage kommst du mit einem Tipp direkt aufs Wasser. Gib Gas und lenk wie im Auto. Aussteigen kannst du am Steg, am Strand und auf der Flughafeninsel.</p></div>
+        <div><b>Online mit Freunden</b><p>Öffne im Menü „Online“. Ihr seht euch in derselben Stadt gehen, fahren und fliegen. Steht ein Freund mit seinem Auto neben dir, tippe auf „Mitfahren“. „Hin“ bringt dich direkt zu ihm. Mit der Sprechblase rufst du etwas zu, am Laptop mit den Tasten <kbd>1</kbd> bis <kbd>8</kbd>. Bei einem Rennen gewinnt der Schnellste Münzen.</p></div>
         <div><b>Garage</b><p>Kauf Autos und Motorräder, lackier sie um und fahr sofort los. Geparkte Autos und Autos im Verkehr kannst du auch einfach nehmen. Ein Auto gibt es nur mit Code.</p></div>
       </div>
       <p id="src">Fahrzeuge nach „Car Concept“ © Eric Chadwick und Darmstadt Graphics Group GmbH, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, verändert, auf Grundlage des freien Modells „Free Concept Car 004“ von Unity Fan. Figuren aus MakeHuman (CC0), Asphalt von Poly Haven (CC0), Schriften Sofia Sans (OFL). Alles andere ist für dieses Spiel entstanden. Läden, Marken und Fahrzeuge sind erfunden.</p>
@@ -254,6 +287,9 @@
 <script src="js/crash.js"></script>
 <script src="js/orte.js"></script>
 <script src="js/tor.js"></script>
+<script src="js/net.js"></script>
+<script src="js/race.js"></script>
+<script src="js/ride.js"></script>
 <script src="js/moto.js"></script>
 <script src="js/input.js"></script>
 <script src="js/app.js"></script>

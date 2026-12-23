@@ -16,6 +16,7 @@ Browser, ohne Installation, auf dem Handy und am Computer.
 - **Raketenplatz:** Rakete starten und zuschauen oder selbst mitfliegen
 - **Weltall:** Raumstation, Ringstation, UFO-Station und der Mond mit Mondauto
 - **Hub-Tore:** Geh oder fahr hindurch und du bist in einem anderen Stadtteil
+- **Online mit Freunden:** zusammen in derselben Stadt fahren, beieinander mitfahren, um die Wette rasen
 - **Missionen:** fertige Lieferungen oder eigene, bei denen du Fracht, Ziel, Zeit und Polizei selbst einstellst
 
 | | |
@@ -70,6 +71,26 @@ Starte die installierte App einmal mit Internet und spiel ein paar Minuten. Sie 
 - **Laptop:** App öffnen, Menü **⋮** oder **…** oben im Fenster, dann **deinstallieren**.
 - **Handy und iPad:** Symbol gedrückt halten und löschen. Dein Spielstand ist dann weg.
 
+## Online mit Freunden
+
+![Freunde im Auto, auf dem Motorrad, im UFO und zu Fuß](bilder/online.jpg)
+
+1. Einer öffnet im Spiel das Menü **Online** und klickt auf **Stadt eröffnen**. Er bekommt einen Code mit
+   fünf Buchstaben.
+2. Mit **Einladung schicken** teilt er den Link. Wer ihn öffnet und auf **Spielen** drückt, ist dabei. Oder
+   die Freunde öffnen selbst **Online → Mit Code beitreten** und tippen den Code ein.
+3. Die Stadt bleibt offen, solange der Gastgeber spielt. Bis zu zehn Leute passen hinein.
+
+Ihr seht euch gehen, fahren, fliegen und durchs Weltall gleiten. Steht ein Freund mit seinem Auto neben dir,
+kannst du bei ihm **mitfahren**. **Hin** bringt dich direkt zu ihm. Unter **Rennen** sucht einer das Ziel aus,
+alle starten gleichzeitig. Verkehr und Fußgänger sind bei jedem anders.
+
+**Gut zu wissen:** Es gibt keinen Chat, nur feste Zurufe wie „Hallo!“ und „Komm zu mir!“. Die anderen sehen
+deinen Spitznamen, deine Figur und wo du gerade bist, nimm also nicht deinen echten Namen. Die Browser
+verbinden sich direkt miteinander, dabei sehen die Geräte gegenseitig ihre Internet-Adresse. Gib den Code
+darum nur Leuten, die du kennst. Damit sich die Browser finden, hilft der öffentliche Dienst von
+[PeerJS](https://peerjs.com).
+
 ## Steuerung am Computer
 
 Klick einmal ins Bild, dann reagieren Maus und Tasten.
@@ -86,6 +107,7 @@ Klick einmal ins Bild, dann reagieren Maus und Tasten.
 | **V** | | Kamera | Kamera |
 
 **M** öffnet die Karte, **P** oder **Esc** das Menü, **T** blendet die Tastenliste ein und aus.
+Online rufst du mit **1** bis **8** etwas zu.
 Ein Gamepad geht auch.
 
 ## Steuerung auf dem Handy
@@ -114,7 +136,8 @@ Dann im Browser `http://localhost:8000` öffnen.
 
 ## Technik
 
-Reines JavaScript mit einer eigenen WebGL-2-Engine, ohne Bibliotheken und ohne Build-Schritt.
+Reines JavaScript mit einer eigenen WebGL-2-Engine und ohne Build-Schritt. Die einzige Bibliothek ist PeerJS,
+sie wird nur für das Online-Spiel geladen.
 Gebäude, Autos, Menschen und Flugzeuge sind eigene Modelle, Marken und Namen sind erfunden.
 
 | Ordner | Inhalt |
@@ -122,9 +145,13 @@ Gebäude, Autos, Menschen und Flugzeuge sind eigene Modelle, Marken und Namen si
 | `js/` | Spiel und Engine, der Start ist in `js/boot.js` |
 | `a/` | Modelle, Licht und Texturen |
 | `css/`, `f/` | Aussehen der Menüs und Schriften |
+| `js/net.js`, `js/race.js`, `js/ride.js` | Online: Verbindung, Rennen, Mitfahren |
 | `sw.js`, `js/app.js` | Installieren und Spielen ohne Internet |
 
 ## Fremde Teile
 
 Schriften: [Sofia Sans](https://github.com/lettersoup/Sofia-Sans), Copyright 2019 The Sofia Sans Project
 Authors, unter der SIL Open Font License 1.1. Der Lizenztext steht in `f/OFL.txt`.
+
+Verbindung im Online-Spiel: [PeerJS](https://peerjs.com) 1.5.5, Copyright 2015 Michelle Bu and Eric Zhang,
+unter der MIT-Lizenz. Der Lizenztext steht am Anfang von `js/vendor/peerjs.min.js`.

@@ -44,7 +44,7 @@ function queueCars(P, cam, shadow, cube, skip) {
     const l = W.parkCell[y * CN + x]; if (!l.length || !boxIn(P, (x + .5) * CELL - HALF, (y + .5) * CELL - HALF, 1.5, CELL / 2 + 3, CELL / 2 + 3, 2.5)) continue;
     for (const c of l) { if (c === skip) continue; const d = Math.hypot(c.x - cam[0], c.y - cam[1]); if (d > max || !carVisible(P, c, 5.5)) continue; queueCar(c, cube ? (d < 16 ? 2 : 3) : carLod(d, k)); }
   }
-  for (const c of Cars.list) { if (c === skip && !shadow) continue; const d = Math.hypot(c.x - cam[0], c.y - cam[1]); if (d > max || !carVisible(P, c, 7)) continue; queueCar(c, cube ? (d < 16 ? 2 : 3) : shadow ? (d < 16 ? 1 : d < 40 ? 2 : 3) : carLod(d, k)); }
+  for (const c of Net.cars.length ? Cars.list.concat(Net.cars) : Cars.list) { if (c === skip && !shadow) continue; const d = Math.hypot(c.x - cam[0], c.y - cam[1]); if (d > max || !carVisible(P, c, 7)) continue; queueCar(c, cube ? (d < 16 ? 2 : 3) : shadow ? (d < 16 ? 1 : d < 40 ? 2 : 3) : carLod(d, k)); }
 }
 R.parkedShadow = (P, c) => { for (const l of W.parkCell) for (const p of l) if (Math.abs(p.x - c[0]) < 130 && Math.abs(p.y - c[1]) < 130 && carVisible(P, p, 5)) { const d = Math.hypot(p.x - c[0], p.y - c[1]); queueCar(p, d < 24 ? 1 : d < 60 ? 2 : 3); } };
 

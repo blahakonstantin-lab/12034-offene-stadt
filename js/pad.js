@@ -34,8 +34,8 @@ function siteLayout() {
 
 // ---------------------------------------------------------------- the big red button: a launch without crew, seen from the ground; the booster comes back
 const siteBusy = () => Site.on !== '';
-function siteLaunch() {
-  if (siteBusy() || !Sp.orb || !Sp.orb.pad || Sp.stage) return; if (Math.hypot(S.x - RAMP.x, S.y - RAMP.y) < 46) { toast('Geh erst vom Startplatz weg'); return; } Guard.quiet(spaceLoad()); Object.assign(Site, { on: 'count', t: 10.99, n: 11, v: 0, tz: 0 }); Sp.burn = 0; Sp.sep = false; Sp.rz = 1.55; sndHit(400, .12, .5); sndPing(880, 0, .16); toast('Countdown läuft. Schau zur Rakete!', 3);
+function siteLaunch(other) {
+  if (siteBusy() || !Sp.orb || !Sp.orb.pad || Sp.stage) return; if (Math.hypot(S.x - RAMP.x, S.y - RAMP.y) < 46) { toast('Geh erst vom Startplatz weg'); return; } Guard.quiet(spaceLoad()); Object.assign(Site, { on: 'count', t: 10.99, n: 11, v: 0, tz: 0 }); Sp.burn = 0; Sp.sep = false; Sp.rz = 1.55; sndHit(400, .12, .5); sndPing(880, 0, .16); if (!other) netEvent(5); if (!other || Math.hypot(S.x - RAMP.x, S.y - RAMP.y) < 420) toast('Countdown läuft. Schau zur Rakete!', 3);
 }
 function siteStop() { Site.on = ''; Site.noise = 0; Sp.burn = 0; if (!R.space && S.mode !== 'space') rocketInit(); }
 function siteStep(dt) {

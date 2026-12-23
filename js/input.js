@@ -28,7 +28,7 @@ function bindInput() {
   st.addEventListener('pointerdown', e => {
     if (S.mode === 'title' || S.paused || e.target.closest('button,#radar,#arrows,#hub,#err')) return; e.preventDefault(); quiet(() => st.setPointerCapture(e.pointerId)); const [x, y] = at(e);
     if (e.pointerType === 'mouse') { if (!document.pointerLockElement && st.requestPointerLock) { const r = st.requestPointerLock(); if (r && r.catch) r.catch(() => { Mouse.lock = false; }); } Ptr.set(e.pointerId, { t: 'look', x, y }); In.looking = true; return; }
-    const left = x < Stage.w * .46 && y > Stage.h * .30 && !(Opt.arrows && riding()); Ptr.set(e.pointerId, { t: left ? 'stick' : 'look', x, y, x0: x, y0: y }); if (left) { const s = $('stick'); s.style.left = x + 'px'; s.style.top = y + 'px'; s.className = ''; knob(0, 0); if (!Save.get('knows', 0)) { Save.set('knows', 1); } document.body.classList.add('knows'); } else In.looking = true;
+    const left = S.mode !== 'ride' && x < Stage.w * .46 && y > Stage.h * .30 && !(Opt.arrows && riding()); Ptr.set(e.pointerId, { t: left ? 'stick' : 'look', x, y, x0: x, y0: y }); if (left) { const s = $('stick'); s.style.left = x + 'px'; s.style.top = y + 'px'; s.className = ''; knob(0, 0); if (!Save.get('knows', 0)) { Save.set('knows', 1); } document.body.classList.add('knows'); } else In.looking = true;
   });
   st.addEventListener('pointermove', e => {
     if (document.pointerLockElement === st && e.pointerType === 'mouse') { In.dx += e.movementX * .62 * Opt.look; In.dy += e.movementY * .62 * Opt.look; return; }
@@ -48,16 +48,17 @@ function bindInput() {
   $('jump').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); In.jump = true; });
   const tap = (id, f) => $(id).addEventListener('click', e => { e.stopPropagation(); f(e); }); tap('ask', use); tap('out', leave); tap('cam', camSwap); tap('radio', radioNext); tap('lift', takeOff); radioShow(); tap('go', () => Boot.play()); tap('retry', () => Boot.reload()); tap('lean', () => Boot.lean()); tap('turn', () => { Opt.quer = !Opt.quer; Save.set('quer', Opt.quer); quer(Opt.quer); layout(); });
   addEventListener('keydown', e => {
+    if (e.target && e.target.tagName === 'INPUT' && e.target.type !== 'range') return;
     const k = e.code; if (TOUCH && !e.repeat && /^(Key[WASD]|Arrow|Space|Shift)/.test(k) && S.mode !== 'title') handsOn(false); if (!$('code').hidden) { if (/^[a-zäöü]$/i.test(e.key)) codeKey(e.key.toUpperCase()); else if (k === 'Backspace') codeKey('del'); else if (k === 'Enter') codeTry(); else if (k === 'Escape') codeShow(false); else return; e.preventDefault(); return; }
     if (S.mode === 'title') { if (k === 'Enter' && !e.repeat && e.target.tagName !== 'BUTTON') Boot.play(); return; } if (/^(Arrow|Space|Tab)/.test(k) && !Hub.on) e.preventDefault(); if (e.repeat) return;
     if (k === 'KeyM') Hub.on ? hubClose() : hubOpen('map'); else if (k === 'KeyP' || k === 'Escape') Hub.on ? hubClose() : hubOpen(); if (Hub.on) { if (Hub.tab === 'cars' && /^Arrow(Left|Right)$/.test(k)) Show.set(Show.i + (k === 'ArrowLeft' ? -1 : 1)); return; }
-    In.keys[k] = true; if (k === 'KeyF' && S.car) leave(); else if (k === 'KeyE' || k === 'KeyF' || k === 'Enter') { if (action()) use(); else if (S.car) leave(); } if (k === 'KeyV' || k === 'KeyC' && S.mode === 'drive') camSwap(); if (k === 'KeyH') honk(); if (k === 'KeyR' && S.mode === 'drive') radioNext(); if (k === 'KeyT') { Opt.keys = !Opt.keys; Save.set('keys', Opt.keys); keySet(Opt.keys); hud(); } if (k === 'KeyG') S.car && S.car.hover ? action().f() : takeOff();
+    In.keys[k] = true; if (k === 'KeyF' && (S.car || S.ride)) leave(); else if (k === 'KeyE' || k === 'KeyF' || k === 'Enter') { if (action()) use(); else if (S.car) leave(); } if (k === 'KeyV' || k === 'KeyC' && S.mode === 'drive') camSwap(); if (k === 'KeyH') honk(); if (k === 'KeyR' && S.mode === 'drive') radioNext(); if (k === 'KeyT') { Opt.keys = !Opt.keys; Save.set('keys', Opt.keys); keySet(Opt.keys); hud(); } if (Net.on && /^Digit[1-8]$/.test(k)) netSay(+k[5] - 1); if (k === 'KeyG') S.car && S.car.hover ? action().f() : takeOff();
   });
   addEventListener('keyup', e => { In.keys[e.code] = false; if (e.code === 'KeyH') sndHorn(false); }); addEventListener('blur', () => { In.keys = {}; });
   document.addEventListener('visibilitychange', () => { if (document.hidden && S.mode !== 'title' && !Hub.on) { S.fading = false; hubOpen(); } if (Snd.ctx) Guard.quiet(document.hidden ? Snd.ctx.suspend() : Snd.ctx.resume()); });
 }
 // the horn; in the patrol car the same button switches lights and siren
-function honk() { const c = S.car; if (c && c.model === 'pol') { c.siren = !c.siren; toast(c.siren ? 'Blaulicht und Sirene an' : 'Blaulicht und Sirene aus', 2); return; } sndHorn(true); }
+function honk() { const c = S.car; netEvent(2); if (c && c.model === 'pol') { c.siren = !c.siren; toast(c.siren ? 'Blaulicht und Sirene an' : 'Blaulicht und Sirene aus', 2); return; } sndHorn(true); }
 function camSwap() { if (!S.car) return; S.cam = 1 - S.cam; S.cy = undefined; R.cubeInit = false; hud(); }
 function pollInput(dt) { // turning with the arrow keys and at the rim of the picture; game pad if one is connected
   const key = In.keys, q = 620 * (dt || .016) * Opt.look; if (S.mode === 'walk' || S.mode === 'float' || S.mode === 'space' && Sp.stage !== 'orbit') { In.dx += ((key.ArrowRight ? 1 : 0) - (key.ArrowLeft ? 1 : 0)) * q; if (!Mouse.lock && Mouse.over && !TOUCH && !Ptr.size) { const e = Mouse.x < .07 ? -1 + Mouse.x / .07 : Mouse.x > .93 ? 1 - (1 - Mouse.x) / .07 : 0; In.dx += e * q * 1.1; } }

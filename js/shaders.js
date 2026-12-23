@@ -370,19 +370,21 @@ void main(){
   // iD: frame (with fraction), clothes seed, clip, height scale
   float n=uBS.y,f0=floor(iD.x),fr=iD.x-f0;float row0=iD.z*n+mod(f0,n),row1=iD.z*n+mod(f0+1.,n);
   mat4x3 M=mat4x3(0.);for(int i=0;i<3;i++){if(aW[i]<=0.)continue;M+=(bone(aB[i],row0)*(1.-fr)+bone(aB[i],row1)*fr)*aW[i];}
-  int m=int(aM.y+.5);vec3 q0=aP*uS;bool lady=iD.z>9.5;if(m==3&&!lady){float sh=fract(iD.y*19.7),cu=sh<.34?.57:sh<.52?.76:0.;if(q0.z<cu){float k=mix(mix(.50,.80,smoothstep(.12,.30,q0.z)),1.,smoothstep(cu-.045,cu,q0.z));vec2 ax=vec2(sign(q0.x)*(.200-.092*q0.z),.028);q0.xy=ax+(q0.xy-ax)*k;}} // shorts: bare legs are slimmer than trousers
+  int m=int(aM.y+.5);vec3 q0=aP*uS;bool lady=iD.z>9.5;float se=iD.y;bool suit=se>=128.;if(suit)se-=128.;bool cut=se>=64.;if(cut)se-=64.;float pc=floor(se*.25),s=se-pc*4.;if(m==3&&!lady&&!suit){float sh=fract(s*19.7),cu=sh<.34?.57:sh<.52?.76:0.;if(q0.z<cu){float k=mix(mix(.50,.80,smoothstep(.12,.30,q0.z)),1.,smoothstep(cu-.045,cu,q0.z));vec2 ax=vec2(sign(q0.x)*(.200-.092*q0.z),.028);q0.xy=ax+(q0.xy-ax)*k;}} // shorts: bare legs are slimmer than trousers
+  if(cut&&q0.z<.80){q0=vec3(0.,0.,.92);M=bone(0.,row0);} // somebody in a car: his legs would stick out below a flying one
   vL=aP;vec3 p=M*vec4(q0,1.),nn=mat3(M)*un(aN);p*=iD.w;vP=vec3(dot(iA,vec4(p,1.)),dot(iB,vec4(p,1.)),dot(iC,vec4(p,1.)));vN=vec3(dot(iA.xyz,nn),dot(iB.xyz,nn),dot(iC.xyz,nn));{vec3 q=aP*uS;vUV=vec2(q.x+(q.y<0.?10.:0.),q.z);}vAO=aM.x/255.;
-  float s=iD.y;float r1=fract(s*7.13),r2=fract(s*13.7),r3=fract(s*23.1),r4=fract(s*5.3),r5=fract(s*31.7);vec3 c=vec3(.5);float ro=.85;
+  float r1=fract(s*7.13),r2=fract(s*13.7),r3=fract(s*23.1),r4=fract(s*5.3),r5=fract(s*31.7);vec3 c=vec3(.5);float ro=.85;
   vec3 skin=mix(vec3(.56,.34,.24),vec3(.13,.068,.045),r1*r1);
   if(m==0)c=skin,ro=.58;
   else if(m==1)c=r2<.45?vec3(.012,.009,.007):r2<.7?vec3(.075,.04,.02):r2<.85?vec3(.28,.17,.07):vec3(.32,.31,.30),ro=.60;
-  else if(m==2){c=r3<.22?vec3(.58,.57,.54):r3<.29?vec3(.02,.022,.028):r3<.41?vec3(.55,.13,.21):r3<.53?vec3(.04,.34,.34):r3<.62?vec3(.58,.38,.07):r3<.72?vec3(.52,.17,.05):r3<.82?vec3(.16,.34,.52):r3<.91?vec3(.42,.05,.05):vec3(.28,.18,.42);}
+  else if(m==2){c=r3<.22?vec3(.58,.57,.54):r3<.29?vec3(.02,.022,.028):r3<.41?vec3(.55,.13,.21):r3<.53?vec3(.04,.34,.34):r3<.62?vec3(.58,.38,.07):r3<.72?vec3(.52,.17,.05):r3<.82?vec3(.16,.34,.52):r3<.91?vec3(.42,.05,.05):vec3(.28,.18,.42);if(pc>0.){const vec3 PC[8]=vec3[8](vec3(.60,.165,.046),vec3(.025,.40,.37),vec3(.60,.39,.117),vec3(.226,.155,.60),vec3(.60,.044,.16),vec3(.123,.43,.095),vec3(.061,.238,.60),vec3(.58,.56,.60));c=PC[int(min(pc,8.))-1];}} // online every player wears his own colour
   else if(m==3){c=r4<.32?vec3(.035,.060,.13):r4<.52?vec3(.36,.29,.20):r4<.72?vec3(.50,.49,.46):r4<.86?vec3(.02,.02,.024):vec3(.10,.19,.26);}
   else if(m==4)c=r5<.4?vec3(.5):r5<.75?vec3(.015):vec3(.14,.07,.035),ro=.6;
   else if(m==5)c=vec3(.75,.72,.70),ro=.2;
   else if(m==7)c=skin*vec3(1.12,.62,.60),ro=.5;
   else c=vec3(.01);
-  vC=vec4(c,ro);vK=vec4(m==2?202.:m==3&&!lady?203.:200.,0.,0.,s);gl_Position=uVP*vec4(vP,1.);}`;
+  if(suit)c=m==2?mix(c,vec3(.60),.25):vec3(.58,.58,.60),ro=.8; // space suit
+  vC=vec4(c,ro);vK=vec4(suit?200.:m==2?202.:m==3&&!lady?203.:200.,0.,0.,s);gl_Position=uVP*vec4(vP,1.);}`;
 
 // ================================================================== shadow map
 const VS_SH_WORLD = `layout(location=0) in vec3 aP;uniform vec3 uOrg;uniform vec2 uScl;uniform mat4 uVP;void main(){gl_Position=uVP*vec4(uOrg+aP*vec3(uScl.xx,uScl.y),1.);}`;

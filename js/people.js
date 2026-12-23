@@ -10,7 +10,7 @@ function buildPeople(j, buf) {
     at(0, 3, gl.SHORT, true, 0); at(1, 2, gl.BYTE, true, 6); at(2, 2, gl.UNSIGNED_BYTE, false, 8); at(3, 4, gl.UNSIGNED_BYTE, false, 10); at(8, 4, gl.UNSIGNED_BYTE, true, 14);
     for (let i = 4; i < 8; i++) { gl.enableVertexAttribArray(i); gl.vertexAttribDivisor(i, 1); } gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo); gl.bindVertexArray(null); return { v, i: m.i, c: m.c, s: m.s };
   });
-  const b = j.bones, w = b.b * 3, d = new Float32Array(buf, b.o, w * b.rows * 4); Men.sit = Men.kinds.map((k, i) => { const o = (i * 5 + 3) * 32 * w * 4 + 36, e = [0, .085, i ? 1.595 : 1.70]; return [0, 1, 2].map(r => d[o + r * 4] * e[0] + d[o + r * 4 + 1] * e[1] + d[o + r * 4 + 2] * e[2] + d[o + r * 4 + 3]); });
+  const b = j.bones, w = b.b * 3, d = new Float32Array(buf, b.o, w * b.rows * 4); Men.bone = d; Men.row = w * 4; Men.sit = Men.kinds.map((k, i) => { const o = (i * 5 + 3) * 32 * w * 4 + 36, e = [0, .085, i ? 1.595 : 1.70]; return [0, 1, 2].map(r => d[o + r * 4] * e[0] + d[o + r * 4 + 1] * e[1] + d[o + r * 4 + 2] * e[2] + d[o + r * 4 + 3]); });
   Moto.ride = j.ride || null; R.bones = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, R.bones); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, w, b.rows, 0, gl.RGBA, gl.FLOAT, d); texParams(gl.TEXTURE_2D, gl.NEAREST, gl.NEAREST, gl.CLAMP_TO_EDGE);
 }
 
@@ -76,8 +76,8 @@ function peopleStep(dt, px, py, cars, onFoot) {
 function peopleClear(c) { if (Math.abs(c.v || 0) < .5) return; const f = fwdOf(c.h), i = W.carInfo[c.model]; for (const m of Men.list) { const rx = m.x - c.x, ry = m.y - c.y, al = rx * f[0] + ry * f[1], lt = rx * f[1] - ry * f[0]; if (al < i.hl + .5 && al > i.back - .3 && Math.abs(lt) < i.hw + .45) { const s = (lt >= 0 ? 1 : -1) * (i.hw + .5) - lt; m.x += f[1] * s; m.y -= f[0] * s; m.panic = .8; } } }
 
 R.drawMen = (P, vp, fr, cam, shadow) => {
-  if (!Men.mesh) return; const gl = G.gl, bins = {}, max = shadow ? 60 : 130, add = (m, driver) => { if (m.ghost && !shadow) return; const d = Math.hypot(m.x - cam[0], m.y - cam[1]); if (d > max || Show.on && Math.hypot(m.x - Show.spot.x, m.y - Show.spot.y) < 14 || !boxIn(fr, m.x, m.y, 1, 1, 1, 1.4)) return; const l = shadow ? (d < 25 ? 1 : 2) : d < 9 * R.q.far ? 0 : d < 32 * R.q.far ? 1 : 2, k = m.kind * 3 + l; (bins[k] = bins[k] || []).push(m); };
-  Men.list.forEach(m => add(m)); Men.seats.forEach(m => add(m)); if (Men.drivers) Men.drivers.forEach(m => add(m)); let n = 0; const D = Men.data, runs = [];
+  if (!Men.mesh) return; const gl = G.gl, bins = {}, max = shadow ? 60 : 130, add = (m, driver) => { if (m.ghost && !shadow) return; const d = Math.hypot(m.x - cam[0], m.y - cam[1]); if (d > max || Show.on && Math.hypot(m.x - Show.spot.x, m.y - Show.spot.y) < 14 || !boxIn(fr, m.x, m.y, 1 + (m.zz !== undefined ? m.zz : m.z || 0), 1, 1, 1.4)) return; const l = shadow ? (d < 25 ? 1 : 2) : d < 9 * R.q.far ? 0 : d < 32 * R.q.far ? 1 : 2, k = m.kind * 3 + l; (bins[k] = bins[k] || []).push(m); };
+  Men.list.forEach(m => add(m)); Men.seats.forEach(m => add(m)); if (Men.drivers) Men.drivers.forEach(m => add(m)); Net.men.forEach(m => add(m)); let n = 0; const D = Men.data, runs = [];
   for (const k in bins) { const a = n; for (const m of bins[k]) { if (n >= 700) break; rows(D, n * 16, m.x, m.y, m.zz !== undefined ? m.zz : m.z, m.h, 1, [(m.ph || 0) * 32, m.seed, (m.clip || 0) + m.kind * 5], m.hs); if (m.rot) for (let q = 0; q < 9; q++) D[n * 16 + Math.floor(q / 3) * 4 + q % 3] = m.rot[q]; n++; } runs.push([+k, a, n - a]); }
   if (!n) return; if (shadow) { gl.useProgram(P.p); gl.uniformMatrix4fv(P.u.uVP, false, vp); bindTex(P, 'uBones', gl.TEXTURE_2D, R.bones); } else { commonU(P, vp, cam); if (P.u.uIn) gl.uniform1f(P.u.uIn, 0); if (P.u.uKind) gl.uniform1i(P.u.uKind, 0); } gl.uniform2f(P.u.uBS, 48, 32); gl.disable(gl.CULL_FACE);
   gl.bindBuffer(gl.ARRAY_BUFFER, Men.buf); gl.bufferData(gl.ARRAY_BUFFER, D.subarray(0, n * 16), gl.STREAM_DRAW);
