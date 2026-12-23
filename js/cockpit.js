@@ -1,7 +1,7 @@
 // First person view inside a vehicle: left hand drive cabin, steering wheel, live curved display, head-up display.
 'use strict';
 const Cock = { eye: [-.36, 0, 0], cv: null, cx: null, tex: null, scr: null, hud: null, n: 0, k: 1 };
-const KIN = { kind: 0, alpha: .10 };
+const KIN = { kind: 0, alpha: .10 }, TALL = new Set(['van', 'box', 'bus', 'feu', 'amb']); // no bonnet in front of the driver
 const CABIN = [ // leather, decor (0 walnut, 1 brushed metal, 2 carbon, 3 ash), headliner, thread, light line
   { hide: [.200, .102, .052], dec: 0, roof: [.36, .345, .32], thr: [.46, .33, .20], amb: [1, .58, .25] },
   { hide: [.030, .030, .032], dec: 1, roof: [.060, .060, .063], thr: [.50, .50, .50], amb: [.45, .72, 1] },
@@ -21,8 +21,8 @@ function cockInit() {
 // place of the cabin in the world
 function cabinAt(c) {
   const inf = W.carInfo[c.glide ? 'sport' : c.model], m = c.rot, o = [0, 1, 2].map(i => inf.eye[i] - Cock.eye[i]), z = (c.z || 0) + (c.dz || 0) + (c.fly || 0);
-  if (c.cab === undefined) c.cab = c.glide ? c.col % 5 : c.model === 'sport' ? [3, 1, 0][c.col % 3] : ['van', 'box', 'bus'].includes(c.model) ? 1 : Math.floor(Math.random() * 5);
-  return { m, th: CABIN[c.cab], open: inf.open ? 1 : 0, tall: ['van', 'box', 'bus'].includes(c.model), col: PAINT[c.col % PAINT.length], org: [c.x + m[0] * o[0] + m[1] * o[1] + m[2] * o[2], c.y + m[3] * o[0] + m[4] * o[1] + m[5] * o[2], z + m[6] * o[0] + m[7] * o[1] + m[8] * o[2]] };
+  if (c.cab === undefined) c.cab = c.glide ? c.col % 5 : c.model === 'sport' ? [3, 1, 0][c.col % 3] : TALL.has(c.model) ? 1 : c.model === 'lim' ? 2 : Math.floor(Math.random() * 5);
+  return { m, th: CABIN[c.cab], open: inf.open ? 1 : 0, tall: TALL.has(c.model), col: PAINT[c.col % PAINT.length], org: [c.x + m[0] * o[0] + m[1] * o[1] + m[2] * o[2], c.y + m[3] * o[0] + m[4] * o[1] + m[5] * o[2], z + m[6] * o[0] + m[7] * o[1] + m[8] * o[2]] };
 }
 function cabinQueue(q, steer, st, bare) {
   const t = Cars.tmp, m = q.m, o = q.org; put(t, m, o[0], o[1], o[2], 1, q.col, st); if (!bare) queue('ck_in', t, 0, 1, KIN);

@@ -57,8 +57,8 @@ function bindInput() {
   addEventListener('keyup', e => { In.keys[e.code] = false; if (e.code === 'KeyH') sndHorn(false); }); addEventListener('blur', () => { In.keys = {}; });
   document.addEventListener('visibilitychange', () => { if (document.hidden && S.mode !== 'title' && !Hub.on) { S.fading = false; hubOpen(); } if (Snd.ctx) Guard.quiet(document.hidden ? Snd.ctx.suspend() : Snd.ctx.resume()); });
 }
-// the horn; in the patrol car the same button switches lights and siren
-function honk() { const c = S.car; netEvent(2); if (c && c.model === 'pol') { c.siren = !c.siren; toast(c.siren ? 'Blaulicht und Sirene an' : 'Blaulicht und Sirene aus', 2); return; } sndHorn(true); }
+// the horn; in patrol car, ambulance and fire engine the same button switches lights and siren
+function honk() { const c = S.car; netEvent(2); if (c && c.model && blue(c.model)) { c.siren = !c.siren; toast(c.siren ? 'Blaulicht und Sirene an' : 'Blaulicht und Sirene aus', 2); return; } sndHorn(true, c && c.model && SPEC[c.model].horn); }
 function camSwap() { if (!S.car) return; S.cam = 1 - S.cam; S.cy = undefined; R.cubeInit = false; hud(); }
 function pollInput(dt) { // turning with the arrow keys and at the rim of the picture; game pad if one is connected
   const key = In.keys, q = 620 * (dt || .016) * Opt.look; if (S.mode === 'walk' || S.mode === 'float' || S.mode === 'space' && Sp.stage !== 'orbit') { In.dx += ((key.ArrowRight ? 1 : 0) - (key.ArrowLeft ? 1 : 0)) * q; if (!Mouse.lock && Mouse.over && !TOUCH && !Ptr.size) { const e = Mouse.x < .07 ? -1 + Mouse.x / .07 : Mouse.x > .93 ? 1 - (1 - Mouse.x) / .07 : 0; In.dx += e * q * 1.1; } }

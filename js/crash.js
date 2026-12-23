@@ -26,7 +26,7 @@ function hurt(c, wx, wy, nx, ny, im, kind) {
   }
   // lamps, wheels and the way it pulls
   [[-.74, 1], [.74, 1], [-.74, -1], [.74, -1]].forEach(([a, e], i) => { const q = Math.hypot(a * hw - X, (e > 0 ? inf.hl : inf.back) - Y); if (q < .55 + k * 1.4 && k > .06 && (kind !== 0 && kind !== 2 || true)) { if (!(d.lamp >> i & 1) && im > 4) { d.lamp |= 1 << i; broke = true; } } });
-  if (k > .07) { let w = 0, b = 9; inf.ws.forEach((q, i) => { const s = Math.hypot(q[0] - X, q[1] - Y); if (s < b) { b = s; w = i; } }); d.toe[w] = clamp(d.toe[w] + (Math.random() - .5) * k * .9, -.20, .20); d.pull = clamp(d.pull - Math.sign(X || 1) * k * .30 * Math.min(1, Math.abs(X) / hw + .2) * (rear ? .3 : 1), -.17, .17); d.sag[0] = clamp(d.sag[0] + Math.sign(X || 0) * k * .05, -.035, .035); d.sag[1] = clamp(d.sag[1] - (front ? 1 : rear ? -1 : 0) * k * .035, -.024, .024); }
+  if (k > .07) { let w = 0, b = 9; inf.ws.forEach((q, i) => { const s = Math.hypot(q[0] - X, q[1] - Y); if (s < b) { b = s; w = i; } }); w = Math.min(w, 3); d.toe[w] = clamp(d.toe[w] + (Math.random() - .5) * k * .9, -.20, .20); d.pull = clamp(d.pull - Math.sign(X || 1) * k * .30 * Math.min(1, Math.abs(X) / hw + .2) * (rear ? .3 : 1), -.17, .17); d.sag[0] = clamp(d.sag[0] + Math.sign(X || 0) * k * .05, -.035, .035); d.sag[1] = clamp(d.sag[1] - (front ? 1 : rear ? -1 : 0) * k * .035, -.024, .024); }
   dentPack(d); R.shKey = c.parked ? '' : R.shKey; const z = (c.z || 0) + (c.fly || 0) + .55; sparks(wx, wy, z, nx, ny, im); if (im > 3.5) debris(c, wx, wy, z, nx, ny, im, broke); if (broke) sndGlass(clamp(im / 14, .3, 1)); if (im > 5) sndBang(im);
   if (mine) { hud(); if (!S.cam && im > 10 && front && !d.bag && S.mode === 'drive') { d.bag = 1; airbag(); } if (d.hp <= 0 && hp0 > 0) { toast(S.mode === 'fly' ? 'Schwer beschädigt. Lande und repariere das Auto.' : 'Totalschaden. Halt an und tippe auf „Reparieren“.', 6); sndBuzz(); } else if (d.hp < .5 && hp0 >= .5) toast('Schwerer Schaden. Der Motor verliert Leistung.'); }
   else if (c.npc) { if (d.hp < .42) { c.piece = null; c.left = true; c.wreck = true; } else c.stun = Math.max(c.stun || 0, 3 + im * .5); } else if (c.parked && im > 3 && !Wreck.alarm) Wreck.alarm = { c, t: 6.5, b: 0 };
@@ -53,7 +53,7 @@ function crashStep(dt) {
   Wreck.t -= dt; const slow = Wreck.t <= 0; if (slow) Wreck.t = .5;
   for (const c of Wreck.cars) {
     const d = c.dmg; if (!d) { Wreck.cars.delete(c); continue; } const far = Math.hypot(c.x - S.x, c.y - S.y);
-    if (slow && far > 170 && c !== S.car && c !== S.mine) { c.dmg = null; Wreck.cars.delete(c); if (c.wreck) { c.wreck = c.left = false; if (Cars.list.includes(c)) trafficSpawn(c, S.x, S.y, false) || Cars.list.splice(Cars.list.indexOf(c), 1); } continue; }
+    if (slow && far > 170 && c !== S.car && c !== S.mine) { c.dmg = null; c.flat = 0; Wreck.cars.delete(c); if (c.wreck) { c.wreck = c.left = false; if (Cars.list.includes(c)) trafficSpawn(c, S.x, S.y, false) || Cars.list.splice(Cars.list.indexOf(c), 1); } continue; }
     if (far > 110 || !R.prog.puff || R.space) continue; const hp = d.hp; if (hp < .55) { d.smoke += dt * (hp <= 0 ? 11 : hp < .25 ? 8 : 4) * (R.q.small ? .7 : 1); while (d.smoke > 1) { d.smoke--; const inf = W.carInfo[c.model], [ax, ay] = toMap(c, (Math.random() - .5) * .9, inf.hl - .75), v = velOf(c), dark = hp <= 0 ? .10 : hp < .25 ? .22 : .62, own = c === S.car && !S.cam; puff([c.x + ax, c.y + ay, (c.z || 0) + (c.fly || 0) + inf.h * .62], [v[0] * .55 + Math.random() - .5, v[1] * .55 + Math.random() - .5, 1.3 + Math.random() * 1.1], .16, hp <= 0 ? 1.7 : 1.05, hp <= 0 ? 3 : 2, (hp < .25 ? .62 : .34) * (own ? .45 : 1), [dark, dark, dark * 1.02]); } }
   }
 }
@@ -67,7 +67,7 @@ function bitsQueue(P, cam, shadow) { const t = Cars.tmp; for (const q of Wreck.b
 // ---------------------------------------------------------------- what it does to driving, and the repair
 function dmgDrive(c, inp) { const d = c.dmg; if (!d) return; const hp = d.hp; if (hp <= 0) { inp.throttle = 0; inp.boost = 0; inp.hand = true; if (c.v < 0) inp.brake = 0; } else { inp.throttle *= .40 + .60 * Math.pow(hp, .8); if (hp < .3 && Math.sin(S.time * 5.3) + Math.sin(S.time * 13.1) > 1.05) inp.throttle *= .25; } inp.steer = clamp(inp.steer + d.pull * sstep(3, 15, Math.abs(c.v)), -1, 1); }
 const repairCost = c => Math.min(S.credits, Math.round((30 + 270 * (1 - c.dmg.hp)) / 10) * 10);
-function mend(c) { if (!c || !c.dmg) return; Wreck.cars.delete(c); c.dmg = null; c.scr = 0; }
+function mend(c) { if (!c || !c.dmg) return; Wreck.cars.delete(c); c.dmg = null; c.scr = 0; c.flat = 0; }
 function repair() { const c = S.car; if (!c || !c.dmg || S.fading) return; const k = repairCost(c); fade(() => { S.credits -= k; Save.set('credits', S.credits); mend(c); c.v = 0; hud(); sndGood(); toast('Repariert. Das Auto ist wieder wie neu.'); }, 450); sndRatchet(); }
 Acts.push(() => { const c = S.car; if (S.mode !== 'drive' || !c || !c.dmg || !c.model || Math.abs(c.v) > 1.2 || c.dmg.hp > .93 && c.dmg.n < 3) return null; return { icon: 'wrench', t: 'Reparieren', n: repairCost(c) ? kronen(repairCost(c)) + ' Münzen' : 'gratis', f: repair }; });
 function airbag() { const e = $('bag'); e.hidden = false; e.classList.remove('go'); void e.offsetWidth; e.classList.add('go'); clearTimeout(Wreck.bagT); Wreck.bagT = setTimeout(() => { e.hidden = true; }, 2600); }

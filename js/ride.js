@@ -1,6 +1,6 @@
 // Riding along: a friend drives, the player sits next to him and looks around.
 'use strict';
-const TWO = new Set(['sport', 'raketa', 'targa', 'pick', 'cab', 'box', 'gt']), rideMax = c => !c ? 0 : c.model ? isBike(c) || TWO.has(c.model) ? 1 : 3 : c.boat ? c.ski ? 1 : 3 : c.plane || c.ufo ? 3 : 1; // seats beside the driver
+const TWO = new Set(['sport', 'raketa', 'targa', 'pick', 'cab', 'box', 'gt', 'hyp', 'mon', 'bug', 'trk']), rideMax = c => !c || c.model === 'for' ? 0 : c.model ? isBike(c) || TWO.has(c.model) ? 1 : 3 : c.boat ? c.ski ? 1 : 3 : c.plane || c.ufo ? 3 : 1; // seats beside the driver
 const BACK = [0, -.40, .10]; // how much further back and higher the second one sits on a motorbike
 const rideOk = p => !!(p && Net.P.get(p.id) === p && p.see && p.pl === 0 && p.body && p.m > 0 && p.m < 6 && p.body.rot);
 function rideSeat(p) { const t = new Set([...Net.P.values()].filter(q => q.m === 10 && q.on === p.id).map(q => q.k0)); for (let i = 1; i <= rideMax(p.body); i++) if (!t.has(i)) return i; return 0; }

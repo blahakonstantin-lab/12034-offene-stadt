@@ -127,7 +127,7 @@ function buildWorld(j, buf) {
   gl.bindVertexArray(null);
   W.gcount = gx.length;
   // instances
-  const gap = p => Math.abs(p.x - 235) < 9.4 && p.y < -421.5 && p.y > -521, read = k => { const [o, c] = j.props[k] || [0, 0], a = new Int16Array(buf, o, c * 8), r = []; for (let i = 0; i < c; i++) r.push({ x: a[i * 8] / 50, y: a[i * 8 + 1] / 50, z: a[i * 8 + 2] / 40, r: a[i * 8 + 3] / 10000, s: a[i * 8 + 4] / 1000, p: a[i * 8 + 5], c: a[i * 8 + 6] }); return r.filter(p => !gap(p)); };
+  const gap = p => Math.abs(p.x - 235) < 9.4 && p.y < -421.5 && p.y > -521 || marGap(p), read = k => { const [o, c] = j.props[k] || [0, 0], a = new Int16Array(buf, o, c * 8), r = []; for (let i = 0; i < c; i++) r.push({ x: a[i * 8] / 50, y: a[i * 8 + 1] / 50, z: a[i * 8 + 2] / 40, r: a[i * 8 + 3] / 10000, s: a[i * 8 + 4] / 1000, p: a[i * 8 + 5], c: a[i * 8 + 6] }); return r.filter(p => !gap(p)); };
   for (const k in PROPS) W.inst[k] = gridInst(read(k), PROPS[k][3]);
   const trees = read('tree');
   for (let t = 0; t < 5; t++) W.inst['tree' + t] = gridInst(trees.filter(p => p.p === t), 'x');

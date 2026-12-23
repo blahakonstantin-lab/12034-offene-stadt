@@ -92,6 +92,7 @@
     <div id="tags" aria-hidden="true"></div>
     <div id="sayP" role="group" aria-label="Zurufe" hidden></div>
     <div id="keys" aria-label="Tasten" hidden></div>
+    <div id="probe" hidden></div>
     <div id="toast" role="status" hidden></div>
     <div id="big" role="status" hidden><b id="bigT"></b><span id="bigS"></span></div>
     <div id="gauge"><b id="kmh">0</b><span id="alt">km/h</span><i id="gaugeP"></i></div>
@@ -150,10 +151,10 @@
     </div>
 
     <div class="pane" data-pane="cars">
-      <div id="carHead"><h2 id="carN"></h2><p id="carK"></p></div>
+      <div id="carHead"><div id="carTop"><div class="seg" id="carG" role="group" aria-label="Abteilung"></div><p id="carZ"></p></div><h2 id="carN"></h2><p id="carK"></p></div>
       <button id="carP" class="rb big" aria-label="Voriges Auto"><svg><use href="#i-left"/></svg></button>
       <button id="carQ" class="rb big" aria-label="Nächstes Auto"><svg><use href="#i-right"/></svg></button>
-      <div id="carBox"><div id="carS"></div><div id="carC" role="group" aria-label="Lackfarbe"></div><button id="carB" class="main"></button></div>
+      <div id="carBox"><div id="carS"></div><div id="carC" role="group" aria-label="Lackfarbe"></div><div id="carE"><p id="carM" hidden></p><button id="carB" class="main"></button><button id="carT" class="alt"></button></div></div>
     </div>
 
     <div class="pane roll" data-pane="shop">
@@ -235,7 +236,8 @@
         <div><b>Radio</b><p>Der Knopf mit der Note wechselt im Auto und im Boot den Sender: Palmenwelle, Strandbar oder aus.</p></div>
         <div><b>Boote und Jetskis</b><p>Zwei Jetskis liegen am Strand vor dem Start im Wasser, zwei weitere und zwei Motorboote am Steg. In der Garage kommst du mit einem Tipp direkt aufs Wasser. Gib Gas und lenk wie im Auto. Aussteigen kannst du am Steg, am Strand und auf der Flughafeninsel.</p></div>
         <div><b>Online mit Freunden</b><p>Öffne im Menü „Online“. Ihr seht euch in derselben Stadt gehen, fahren und fliegen. Steht ein Freund mit seinem Auto neben dir, tippe auf „Mitfahren“. „Hin“ bringt dich direkt zu ihm. Mit der Sprechblase rufst du etwas zu, am Laptop mit den Tasten <kbd>1</kbd> bis <kbd>8</kbd>. Bei einem Rennen gewinnt der Schnellste Münzen.</p></div>
-        <div><b>Garage</b><p>Kauf Autos und Motorräder, lackier sie um und fahr sofort los. Geparkte Autos und Autos im Verkehr kannst du auch einfach nehmen. Ein Auto gibt es nur mit Code.</p></div>
+        <div><b>Autohaus und Garage</b><p>Das Autohaus steht am Yachthafen, westlich vom Kanal. Drinnen drehen sich sechs Autos, draußen stehen die ganz großen. Geh hin und tippe auf „Ansehen“: Mit den Pfeilen blätterst du durch alle Autos, suchst dir eine Farbe aus und fährst neunzig Sekunden Probe, auch ohne Münzen. Gekaufte Autos rufst du überall in der Garage, und du kannst sie für den halben Preis wieder verkaufen.</p></div>
+        <div><b>Besondere Autos</b><p>Der Monstertruck rollt über geparkte Autos und drückt sie platt. Rettungswagen, Feuerwehr und Streifenwagen schalten mit der Hupe Blaulicht und Sirene ein. Der Rennwagen und das Hypercar fahren über 300 km/h, am besten auf der Startbahn. Geparkte Autos und Autos im Verkehr kannst du auch einfach nehmen. Ein Auto gibt es nur mit Code.</p></div>
       </div>
       <p id="src">Fahrzeuge nach „Car Concept“ © Eric Chadwick und Darmstadt Graphics Group GmbH, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, verändert, auf Grundlage des freien Modells „Free Concept Car 004“ von Unity Fan. Figuren aus MakeHuman (CC0), Asphalt von Poly Haven (CC0), Schriften Sofia Sans (OFL). Alles andere ist für dieses Spiel entstanden. Läden, Marken und Fahrzeuge sind erfunden.</p>
       </div>
@@ -276,11 +278,13 @@
 <script src="js/plan.js"></script>
 <script src="js/hud.js"></script>
 <script src="js/hub.js"></script>
+<script src="js/garage.js"></script>
 <script src="js/codes.js"></script>
 <script src="js/law.js"></script>
 <script src="js/port.js"></script>
 <script src="js/space.js"></script>
 <script src="js/pad.js"></script>
+<script src="js/markt.js"></script>
 <script src="js/ufo.js"></script>
 <script src="js/sea.js"></script>
 <script src="js/radio.js"></script>
@@ -292,6 +296,7 @@
 <script src="js/race.js"></script>
 <script src="js/ride.js"></script>
 <script src="js/moto.js"></script>
+<script src="js/neu.js"></script>
 <script src="js/input.js"></script>
 <script src="js/app.js"></script>
 <script src="js/boot.js"></script>

@@ -14,13 +14,14 @@ function put(t, m, x, y, z, s, c, w) {
 const WHITE = [1, 1, 1];
 function queueCar(c, lod, body) {
   const inf = W.carInfo[c.model]; if (inf.bike) { queueBike(c, lod); return; } const m = c.rot || (c.rot = carRot(c.h, c.pitch || 0, c.roll || 0)), t = Cars.tmp, z = (c.z || 0) + (c.dz || 0) + (c.fly || 0), st = (c.state || 0) | (c.siren || c.boost > .05 ? 8 : 0), col = PAINT[c.col % PAINT.length];
-  if (body !== false) { put(t, m, c.x, c.y, z, 1, col, st); queue(c.model + lod, t, 0, 1, KCAR, c.dmg && c.dmg.n && lod < 3 ? c.dmg : null); }
+  if (body !== false) { const F = 1 - (c.flat || 0); put(t, F < 1 ? [m[0], m[1], m[2] * F, m[3], m[4], m[5] * F, m[6], m[7], m[8] * F] : m, c.x, c.y, z, 1, col, st); queue(c.model + lod, t, 0, 1, KCAR, c.dmg && c.dmg.n && lod < 3 ? c.dmg : null); }
   if (c.taxi) { const e = [0, -.15, inf.h]; put(t, m, c.x + m[0] * e[0] + m[1] * e[1] + m[2] * e[2], c.y + m[3] * e[0] + m[4] * e[1] + m[5] * e[2], z + m[6] * e[0] + m[7] * e[1] + m[8] * e[2], 1, WHITE, 0); queue('taxi', t, 0, 1, KWHEEL); }
   if (lod > 2) return; // far away the wheels are part of the body
+  if (inf.sw && lod < 2) wheelQueue(c, m, z);
   if (c.fold > .01) { foldWheels(c, inf, m, z, lod, t); return; }
   const a = c.spin || 0, ca = Math.cos(a), sa = Math.sin(a);
-  for (let i = 0; i < 4; i++) {
-    const w = inf.ws[i], x = c.x + m[0] * w[0] + m[1] * w[1] + m[2] * w[2], y = c.y + m[3] * w[0] + m[4] * w[1] + m[5] * w[2], zz = (c.z || 0) + w[2], s = (i < 2 ? (c.steer || 0) : 0) + (c.dmg ? c.dmg.toe[i] : 0), left = w[0] < 0;
+  for (let i = 0; i < inf.ws.length; i++) {
+    const w = inf.ws[i], x = c.x + m[0] * w[0] + m[1] * w[1] + m[2] * w[2], y = c.y + m[3] * w[0] + m[4] * w[1] + m[5] * w[2], zz = (c.z || 0) + w[2], s = (i < 2 ? (c.steer || 0) : 0) + (c.dmg ? c.dmg.toe[i] || 0 : 0), left = w[0] < 0;
     const h = c.h + s + (left ? Math.PI : 0), ch = Math.cos(h), sh = Math.sin(h), b = left ? -sa : sa; // wheel spins about its axle (local x)
     const r = [ch, -sh * ca, sh * b, sh, ch * ca, -ch * b, 0, b, ca];
     put(t, r, x, y, zz, inf.wr, WHITE, 0); queue(inf.wheel + lod, t, 0, 1, KWHEEL);
@@ -29,7 +30,7 @@ function queueCar(c, lod, body) {
 
 // wheels of a car that flies: turned flat under the body, thrusters in the middle
 function foldWheels(c, inf, m, z, lod, t) {
-  const k = c.fold * c.fold * (3 - 2 * c.fold); for (let i = 0; i < 4; i++) {
+  const k = c.fold * c.fold * (3 - 2 * c.fold); for (let i = 0; i < inf.ws.length; i++) {
     const w = inf.ws[i], left = w[0] < 0, s = left ? -1 : 1, a = s * k * Math.PI / 2, ca = Math.cos(a), sa = Math.sin(a), q = c.spin || 0, cq = Math.cos(q), sq = Math.sin(q), y = [ca, 0, sa, 0, 1, 0, -sa, 0, ca], x = left ? [-1, 0, 0, 0, -cq, sq, 0, sq, cq] : [1, 0, 0, 0, cq, -sq, 0, sq, cq], mul = (A, B) => { const r = []; for (let u = 0; u < 3; u++) for (let v = 0; v < 3; v++) r.push(A[u * 3] * B[v] + A[u * 3 + 1] * B[3 + v] + A[u * 3 + 2] * B[6 + v]); return r; };
     const p = [w[0] * (1 + .02 * k), w[1], w[2] - .06 * k], X = c.x + m[0] * p[0] + m[1] * p[1] + m[2] * p[2], Y = c.y + m[3] * p[0] + m[4] * p[1] + m[5] * p[2], Z = z + m[6] * p[0] + m[7] * p[1] + m[8] * p[2]; put(t, mul(m, mul(y, x)), X, Y, Z, inf.wr, WHITE, 0); queue(inf.wheel + lod, t, 0, 1, KWHEEL); if (k > .55) { put(t, m, X - m[2] * .13, Y - m[5] * .13, Z - m[8] * .13, 1, WHITE, 0); queue('thrust', t, 0, 1, KWHEEL); }
   }
@@ -75,11 +76,11 @@ function carStep(c, inp, dt) {
   c.sa += clamp(tgt - c.sa, -rate * dt, rate * dt); c.steer = c.sa;
   const jet = S.vmax ? Math.min(1, sp / S.vmax) : 0, mu = S.grip * g * (R.wet > .3 ? .80 : 1) * (1 + .40 * (kk - 1)) * (1 + 2.6 * jet * jet), th = inp.throttle, br = inp.brake; // the wing presses the rocket car onto the road
   let ax = 0;
-  if (c.v > -.3 && th > 0) ax += Math.min(S.p, mu * .92) * th * clamp(1.12 - Math.pow(Math.max(0, c.v) / S.top, 2.2), 0, 1) * (c.v > 14 ? 14 / (14 + (c.v - 14) * .55) : 1);
+  if (c.v > -.3 && th > 0) ax += Math.min(S.p, mu * .92) * th * clamp(1.12 - Math.pow(Math.max(0, c.v) / S.top, 2.2), 0, 1) * (c.v > 14 ? 14 / (14 + (c.v - 14) * (S.pf || .55)) : 1);
   if (inp.boost > .02) ax += rocketPush(c.v, S) * inp.boost;
   if (br > 0) { if (c.v > .4) ax -= mu * .98 * br; else ax -= Math.min(4.2, S.p * .5) * br * clamp(1 - Math.max(0, -c.v) / 11, 0, 1); }
   if (th > 0 && c.v <= -.3) ax += mu * .9 * th;
-  ax -= Math.sign(c.v) * (.12 + sp * .012 + sp * sp * (S.vmax ? inp.boost > .2 ? .00022 : .00050 : .00075)) * (sp > .05 ? 1 : 0); if (S.vmax && br > 0 && c.v > 40) ax -= br * 46 * jet * jet + br * 6; // flaps and parachute
+  ax -= Math.sign(c.v) * (.12 + sp * .012 + sp * sp * (S.vmax ? inp.boost > .2 ? .00022 : .00050 : S.cd || .00075)) * (sp > .05 ? 1 : 0); if (S.vmax && br > 0 && c.v > 40) ax -= br * 46 * jet * jet + br * 6; // flaps and parachute
   if (S.vmax) { const on = br > .2 && c.v > 42; if (on && !c.chuted && c.mine) sndHit(260, .32, .55); c.chuted = on; c.chute = lerp(c.chute || 0, on ? 1 : 0, 1 - Math.exp(-dt * (on ? 8 : 5))); }
   if (!th && !br && sp < .6) ax -= c.v * 3; // roll to rest
   if (inp.hand && sp > .3) ax -= Math.sign(c.v) * mu * .42;
@@ -104,7 +105,7 @@ function carStep(c, inp, dt) {
 // height and slope from the four wheels
 function carGround(c, dt) {
   const inf = W.carInfo[c.model]; if (inf.bike) { bikeGround(c, dt, inf); return; } const ch = Math.cos(c.h), sh = Math.sin(c.h); let z = [];
-  for (const w of inf.ws) z.push(groundZ(c.x + ch * w[0] - sh * w[1], c.y + sh * w[0] + ch * w[1]));
+  for (let i = 0; i < 4; i++) { const w = inf.ws[i], x = c.x + ch * w[0] - sh * w[1], y = c.y + sh * w[0] + ch * w[1]; z.push(groundZ(x, y) + (c.under && c.under.length ? crushZ(c, x, y) : 0)); }
   const zz = (z[0] + z[1] + z[2] + z[3]) / 4, L = inf.ws[0][1] - inf.ws[2][1], T = inf.ws[1][0] - inf.ws[0][0], p = Math.atan2((z[0] + z[1] - z[2] - z[3]) / 2, L), r = Math.atan2((z[0] + z[2] - z[1] - z[3]) / 2, T), k = 1 - Math.exp(-dt * 16);
   if (c.fold) c.fold = Math.max(0, c.fold - dt * 2.6); c.z = lerp(c.z || 0, zz, k); c.gp = lerp(c.gp || 0, p, k); c.gr = lerp(c.gr || 0, r, k); c.pitch = c.gp + clamp(c.pp || 0, -.05, .05); c.roll = c.gr + clamp(c.rr || 0, -.06, .06); if (c.dmg) { c.roll += c.dmg.sag[0]; c.pitch += c.dmg.sag[1]; } c.rot = carRot(c.h, c.pitch, c.roll);
 }
@@ -184,14 +185,14 @@ function trafficSpawn(c, px, py, first) {
 const STAND = { gt: 'sport', suv: 'suv2', box: 'van', bus: 'van', raketa: 'sport', targa: 'sport', mus: 'sed', pick: 'suv2', cla: 'sed', cab: 'sed', pol: 'sed' }, Fleet = { state: 0, ok: false };
 const MIX = [['sed', 'sed', 'sed', 'hat', 'hat', 'hat', 'wag', 'wag', 'suv2', 'suv2', 'suv2', 'van', 'suv', 'gt', 'sport', 'box'], ['sed', 'sed', 'hat', 'hat', 'wag', 'suv2', 'suv2', 'van', 'suv', 'gt', 'sport', 'targa', 'mus', 'mus', 'mus', 'pick', 'pick', 'pick', 'cla', 'cla', 'cab', 'cab', 'pol', 'pol', 'box']];
 const TONES = { cla: [0, 5, 7, 8, 12, 13, 14], cab: [12, 12, 13, 0, 5, 14, 7], mus: [9, 9, 1, 5, 0, 14, 15, 4], pick: [4, 0, 1, 5, 6, 3, 8, 13], targa: [14, 5, 9, 13, 12, 0], sport: [5, 9, 14, 0, 1, 15, 13], gt: [4, 1, 2, 5, 15, 0], pol: [1], raketa: [1] };
-const pickModel = r => { if (Moto.ok && r * 53 % 1 < .15) return BIKES[Math.floor(r * 7)]; const m = MIX[Fleet.ok ? 1 : 0]; return m[Math.floor(r * m.length)]; }, tone = (m, r) => { const t = TONES[m]; return t ? t[Math.floor(r * t.length)] : Math.floor(r * 12); };
+const pickModel = r => { if (Moto.ok && r * 53 % 1 < .15) return BIKES[Math.floor(r * 7)]; const m = MIX[Fleet2.ok ? 2 : Fleet.ok ? 1 : 0]; return m[Math.floor(r * m.length)]; }, tone = (m, r) => { const t = TONES[m]; return t ? t[Math.floor(r * t.length)] : Math.floor(r * 12); };
 const farLevel = () => { for (const k in W.carInfo) if (!W.mesh[k + 3]) W.mesh[k + 3] = W.mesh[k + 2]; };
 function standIns() { farLevel(); for (const k in STAND) if (!W.carInfo[k]) { W.carInfo[k] = W.carInfo[STAND[k]]; for (const l of [0, 1, 2, 3]) W.mesh[k + l] = W.mesh[STAND[k] + l]; } }
 function fleetLoad() {
   if (Fleet.job) return Fleet.job; return Fleet.job = (async () => {
     try {
       const [h, b] = await loadPack('a/fleet.json'); await rest(40); if (R.lost) return; buildMeshes(h, b); Object.assign(W.carInfo, h.cars); farLevel(); Fleet.ok = true; const r = Traffic.rnd, away = (c, d) => Math.hypot(c.x - S.x, c.y - S.y) > d;
-      for (const c of Cars.list) if (c.npc && !c.taxi && c.model !== 'bus' && away(c, 60)) { c.model = pickModel(r()); c.col = tone(c.model, r()); c.siren = c.model === 'pol' && r() < .4; }
+      for (const c of Cars.list) if (c.npc && !c.taxi && c.model !== 'bus' && away(c, 60)) { c.model = pickModel(r()); c.col = tone(c.model, r()); c.siren = blue(c.model) && r() < .4; }
       const two = ['mus', 'cla', 'cab', 'targa', 'mus', 'cab', 'pick', 'cla', 'sport', 'gt']; for (const l of W.parkCell) for (const c of l) { if (!away(c, 40) || r() > .55) continue; const m = two[Math.floor(r() * two.length)], n = nearCars(c.x, c.y, 9).reduce((a, o) => o === c ? a : Math.min(a, Math.hypot(o.x - c.x, o.y - c.y) - (W.carInfo[o.model].hl - W.carInfo[o.model].back) / 2), 9); if ((W.carInfo[m].hl - W.carInfo[m].back) / 2 + .45 > n) continue; c.model = m; c.col = tone(m, r()); }
       R.shKey = ''; if (Show.on) Show.set(Show.i);
     } catch (e) { console.warn('fleet', e); Fleet.job = null; }
@@ -200,7 +201,7 @@ function fleetLoad() {
 function trafficInit(px, py) {
   const r = Traffic.rnd;
   Cars.list = Cars.list.filter(c => c.mine || c.fix || c.own);
-  for (let k = 0; k < Traffic.n; k++) { const bus = k % 23 === 11, taxi = k % 9 === 4; const mo = bus ? 'bus' : taxi ? 'sed' : pickModel(r()), c = { model: mo, col: bus ? 5 : taxi ? 8 : tone(mo, r()), siren: mo === 'pol' && r() < .4, taxi: taxi && !bus, npc: true, spin: 0, state: 0, id: k, agg: .85 + r() * .3 }; if (trafficSpawn(c, px, py, true)) Cars.list.push(c); }
+  for (let k = 0; k < Traffic.n; k++) { const bus = k % 23 === 11, taxi = k % 9 === 4; const mo = bus ? 'bus' : taxi ? 'sed' : pickModel(r()), c = { model: mo, col: bus ? 5 : taxi ? 8 : tone(mo, r()), siren: blue(mo) && r() < .4, taxi: taxi && !bus, npc: true, spin: 0, state: 0, id: k, agg: .85 + r() * .3 }; if (trafficSpawn(c, px, py, true)) Cars.list.push(c); }
 }
 // px,py player; obstacles: things on the road the drivers must not hit [{x,y,r,vx,vy}]
 function trafficStep(dt, px, py, obs) {

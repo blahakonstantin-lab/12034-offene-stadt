@@ -22,7 +22,7 @@ function codeTry() {
   if (Code.at === 'net') { const v = Code.v; if (v.length !== 5) { text('codeN', 'Der Code hat fünf Buchstaben.'); sndBuzz(); return; } codeShow(false); netGo('join', v); return; }
   const h = codeSum(Code.v), q = CODES.find(c => c[0] === h); if (!q) { codeNo('Dieser Code passt nicht. Versuch es noch einmal.'); return; }
   const used = Save.get('used', []), [, once, w] = q; if (once && used.includes(h)) { codeNo('Diesen Code hast du schon eingelöst. Er gilt nur einmal.'); return; }
-  const all = SHOP.filter(o => !o.code && !o.ufo && o.price), city = !R.space && S.mode !== 'space' && S.mode !== 'float', keep = once ? ' Der Code bleibt gültig.' : '';
+  const all = SHOP.filter(o => kindOf3(o) === 'a' && !o.code && o.price), city = !R.space && S.mode !== 'space' && S.mode !== 'float', keep = once ? ' Der Code bleibt gültig.' : '';
   if (w === 'ufo' && Own.has.ufo) { codeNo('Das UFO steht schon in deiner Garage.' + keep); return; } if (w === 'alle' && all.every(o => Own.has[o.m])) { codeNo('Dir gehören schon alle Autos und Motorräder.' + keep); return; } if ((w === 'feuer' || w === 'hop') && !city) { codeNo('Das geht nur in der Stadt.' + keep); return; }
   const shop = Code.at === 'shop'; codeShow(false); if (once) { used.push(h); Save.set('used', used); }
   if (typeof w === 'number' || w === 'raketa' && shop) { const n = w === 'raketa' ? GIFT : w; if (Hub.tab !== 'shop') hubTab('shop'); coinsAdd(n); text('codeR', kronen(n) + ' Münzen gehören dir. ' + (once ? 'Dieser Code galt nur einmal.' : 'Dieser Code gilt immer wieder.')); }

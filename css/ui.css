@@ -219,17 +219,20 @@ body.upright:not(.touch) #gauge{left:auto;right:1.2rem;transform:none;bottom:7re
 #planBox{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:.7rem 1.4rem;margin:1.1rem 0 1.9rem;padding:.9rem 1rem;border-radius:.8rem;background:rgba(255,255,255,.11);max-width:46rem}
 #planA{margin:0;line-height:1.35}#planM{display:flex;align-items:center;gap:.36rem}#planP{font:800 2.5rem/1 D,"Arial Narrow",sans-serif;font-variant-numeric:tabular-nums}#planM svg{color:var(--y)}
 
-#carHead{position:absolute;left:1.3rem;top:1rem;text-shadow:var(--sh)}
-#carHead h2{font-size:3.5rem;line-height:.9}#carHead p{margin:.3rem 0 0;font-size:1.14rem;font-weight:700}
-#carP,#carQ{position:absolute;top:38%}#carP{left:.9rem}#carQ{right:.9rem}
+#carHead{position:absolute;left:1.3rem;top:.9rem;right:1.3rem;text-shadow:var(--sh);pointer-events:none}#carG{pointer-events:auto;width:max-content;max-width:100%;text-shadow:none;background:rgba(23,13,37,.62)}
+#carTop{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem 1rem}#carHead #carZ{margin:0;font-size:1.02rem;font-variant-numeric:tabular-nums}
+#carHead h2{font-size:3.5rem;line-height:.9;margin-top:.8rem}#carHead p{margin:.3rem 0 0;font-size:1.14rem;font-weight:700}
+#carP,#carQ{position:absolute;top:46%}#carP{left:.9rem}#carQ{right:.9rem}
 #carBox{position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) auto;align-items:center;gap:.8rem 1.6rem;padding:2rem 1.3rem 1rem;background:linear-gradient(180deg,rgba(23,13,37,0),rgba(23,13,37,.86) 46%)}
 #carS{display:grid;gap:.36rem}
-#carS div{display:grid;grid-template-columns:5.9rem minmax(0,1fr);align-items:center;font-weight:700;font-size:1rem;gap:.6rem}
+#carS div{display:grid;grid-template-columns:5.2rem minmax(0,1fr) 5.4rem;align-items:center;font-weight:700;font-size:1rem;gap:.6rem}#carS b{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 #carS i{height:.36rem;border-radius:.18rem;background:linear-gradient(90deg,var(--w) var(--v),rgba(255,255,255,.26) var(--v))}
 #carC{display:grid;grid-template-columns:repeat(8,1fr);gap:.36rem;max-width:22rem}
 #carC button{height:1.75rem;border-radius:.4rem;box-shadow:inset 0 0 0 .1rem rgba(255,255,255,.5)}
 #carC button[aria-pressed=true]{box-shadow:inset 0 0 0 .1rem rgba(23,13,37,.9),0 0 0 .16rem var(--w)}
 .locked #carS,.locked #carC{visibility:hidden}
+#carE{display:grid;gap:.5rem;min-width:13.4rem}#carE p{margin:0;text-align:center;font-weight:700;font-size:1rem;color:var(--y)}#carE .alt{min-height:2.6rem}#carE .hot{background:var(--hot);color:#fff;box-shadow:none}
+#probe{position:absolute;left:50%;top:1rem;transform:translateX(-50%);padding:.36rem 1rem .42rem;border-radius:.5rem;background:var(--hot);color:#fff;font-weight:700;font-size:1.14rem;font-variant-numeric:tabular-nums;white-space:nowrap}
 
 .slide{display:flex;align-items:center;gap:.7rem;min-width:19rem}.slide small{font-size:.94rem;color:var(--g)}.slide b{font:800 1.7rem/1 D,sans-serif;min-width:1.9rem;text-align:right;font-variant-numeric:tabular-nums}
 .slide input{-webkit-appearance:none;appearance:none;flex:1;height:2.6rem;margin:0;background:none;touch-action:none!important;cursor:pointer}

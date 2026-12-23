@@ -47,7 +47,7 @@ function boatRest(c) { Object.assign(c, { x: c.home[0], y: c.home[1], h: c.home[
 const swell = (x, y, t) => .055 * Math.sin(t * 1.25 + x * .21 + y * .13) + .045 * Math.sin(t * .92 - x * .10 + y * .31);
 function rectPush(p, r, q) { const nx = clamp(p.x, q[0], q[2]), ny = clamp(p.y, q[1], q[3]), dx = p.x - nx, dy = p.y - ny, d = Math.hypot(dx, dy); if (d > r) return null; if (d > 1e-4) return [dx / d, dy / d, r - d]; const a = [p.x - q[0], q[2] - p.x, p.y - q[1], q[3] - p.y], k = a.indexOf(Math.min(...a)); return [[-1, 0], [1, 0], [0, -1], [0, 1]][k].concat(a[k] + r); }
 function boatHit(c) { // jetty, shore, island, bridge posts and other boats
-  let im = 0; const f = fwdOf(c.h), v = [f[0] * c.v - Math.cos(c.h) * c.vl, f[1] * c.v - Math.sin(c.h) * c.vl], B = hullOf(c), R4 = [[PIER.x - 1.75, PIER.y1, PIER.x + 1.75, -495], [-1152, -1484, 1152, -875]];
+  let im = 0; const f = fwdOf(c.h), v = [f[0] * c.v - Math.cos(c.h) * c.vl, f[1] * c.v - Math.sin(c.h) * c.vl], B = hullOf(c), R4 = [[PIER.x - 1.75, PIER.y1, PIER.x + 1.75, -495], [-1152, -1484, 1152, -875], [MAR.x0 - .4, MAR.y1 - .4, MAR.x1 + .4, -495]];
   for (const o of B.off) {
     const p = { x: c.x + f[0] * o, y: c.y + f[1] * o }, r = o > 1 ? B.bow : B.r, push = (nx, ny, d) => { c.x += nx * d; c.y += ny * d; p.x += nx * d; p.y += ny * d; const q = v[0] * nx + v[1] * ny; if (q < 0) { im = Math.max(im, -q); const s = Math.max(0, 1 + q / (Math.hypot(v[0], v[1]) + .5) * .9); c.v *= s; c.vl *= .4; v[0] -= q * nx * 1.2; v[1] -= q * ny * 1.2; c.h += clamp((nx * -f[1] + ny * f[0]) * -.02 * Math.sign(o || 1), -.02, .02); } };
     if (p.y > -524.6 - r) push(0, -1, p.y + 524.6 + r); for (const q of R4) { const h = rectPush(p, r, q); if (h) push(...h); }

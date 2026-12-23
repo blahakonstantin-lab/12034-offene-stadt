@@ -11,6 +11,7 @@ Browser, ohne Installation, auf dem Handy und am Computer.
 
 - **Zu Fuß durch die Stadt:** Strand, Hotels, Hochhäuser, ein Park am Kanal, eine Magnetbahn
 - **Fahren:** jedes geparkte Auto, dazu Motorräder, Roller, Motorboote und Jetskis
+- **Autohaus:** 27 Autos und drei Motorräder ansehen, umlackieren, Probe fahren, kaufen und wieder verkaufen, vom Kleinstwagen über Monstertruck, Feuerwehr und Stretchlimousine bis zum Rennwagen
 - **Das Raketenauto:** 800 km/h schnell, hebt auch ab. Es ist mit einem Geheimcode gesichert.
 - **Fliegen:** Flugzeuge auf der Flughafeninsel, Gleiter und UFOs
 - **Raketenplatz:** Rakete starten und zuschauen oder selbst mitfliegen

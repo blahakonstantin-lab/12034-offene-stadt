@@ -1,6 +1,6 @@
 // Airport island with causeway, runway, terminal and aircraft, and the ramp of the rocket. Loaded in the background once the game runs.
 'use strict';
-const Port = { state: 0, list: [], glow: [] };
+const Port = { state: 0, list: [], glow: [] }, IsleParts = []; // functions that add ground of their own to the islands
 const SITE = { x: 235, y: -704, r: 104, y0: -599.9 }, RAMP = { x: 235, y: -728 }, DISC = { x: 930, y: -1060 }, RUN = { y: -1330, x: -1005 };
 const bridgeZ = y => { const u = clamp((-459.9 - y) / 420.1, 0, 1), s = Math.sin(Math.PI * u); return 5.5 * s * s; };
 const onBridge = (x, y) => Math.abs(x) < 7.4 && y <= -459.9 && y > -881, onIsle = (x, y) => Math.abs(x) < 1146 && y <= -880 && y > -1477;
@@ -47,6 +47,7 @@ function isleMesh() { // top, edge of boulders, road deck of the causeway
     const { x: cx, y: cy, r } = SITE, m = 56, p = (k, q, z) => [cx + Math.cos(k / m * 6.28318) * q, cy + Math.sin(k / m * 6.28318) * q, z]; for (let k = 0; k < m; k++) { const c = Math.cos((k + .5) / m * 6.28318), s = Math.sin((k + .5) / m * 6.28318); quad([[cx, cy, 0], p(k, r * .5, 0), p(k + 1, r * .5, 0), [cx, cy, 0]], [0, 0, 1], 3); quad([p(k, r * .5, 0), p(k, r, 0), p(k + 1, r, 0), p(k + 1, r * .5, 0)], [0, 0, 1], 3); quad([p(k, r, 0), p(k, r + 9, -4), p(k + 1, r + 9, -4), p(k + 1, r, 0)], [c * .5, s * .5, .85], 1); }
     const Y = [-427.4, -429.8, -437, -445, -453, -459.9]; for (let k = 1; k <= 20; k++) Y.push(-459.9 - 7 * k); Y.push(SITE.y0 - 3); for (let k = 0; k < Y.length - 1; k++) { const b = Y[k], a = Y[k + 1], za = causeZ(a) + (a < SITE.y0 - 1 ? .01 : .03), zb = causeZ(b) + .03, s = (zb - za) / (b - a), l = Math.hypot(1, s); quad([[cx - 7, a, za], [cx + 7, a, za], [cx + 7, b, zb], [cx - 7, b, zb]], [0, -s / l, 1 / l], 2); }
   }
+  for (const g of IsleParts) g(quad);
   const gl = G.gl, v = gl.createVertexArray(), vb = gl.createBuffer(), ib = gl.createBuffer(); gl.bindVertexArray(v); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(f), gl.STATIC_DRAW); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(ix), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 28, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 28, 12); gl.bindVertexArray(null); Port.vao = v; Port.n = ix.length;
 }
 function isleDecal() { // runway numbers
@@ -58,6 +59,7 @@ async function portLoad() {
     const [h, b] = await loadPack('a/port.json'); await rest(40); if (R.lost) return; buildMeshes(h, b); for (const k in PLANES) PLANES[k].eye = h.info[PLANES[k].mesh].eye; await rest(40); isleMesh(); Port.dec = isleDecal(); await rest(40);
     const hq = R.q.hq ? ['HQ'] : [], a = program('isle', VS_ISLE, FS_ISLE, hq); await readyLater(a); await rest(40); const c = program('cloud', VS_FULL, FS_CLOUD, ['DEPTH 0.']); await readyLater(c); if (R.lost) return; R.prog.isle = a; R.prog.cloud = c;
     Grounds.push((x, y) => onCause(x, y) ? causeZ(y) : onSite(x, y) ? (onTerrace(x, y) ? .16 : siteHard(x, y) ? 0 : .03) : undefined); Lands.push((x, y) => onCause(x, y) && Math.abs(x - SITE.x) < 6.9 || onSite(x, y)); Areas.push({ x0: 228, x1: 242, y0: -600, y1: -462, name: 'Raketenbrücke' }, { x0: 125, x1: 345, y0: -815, y1: -600, name: 'Raketenplatz' });
+    Grounds.unshift((x, y) => onEntry(x, y) ? marZ(y) : onMar(x, y) ? (marHard(x, y) ? 0 : marTop(y) + .012) : undefined); Lands.push(onMar); Areas.push({ x0: MAR.x0, x1: MAR.x1, y0: MAR.y1, y1: -460, name: 'Yachthafen' });
     Grounds.push((x, y) => onBridge(x, y) ? bridgeZ(y) : onIsle(x, y) ? (Math.abs(x) < 150 && y > -964 && y < -932 ? .15 : portHard(x, y) ? 0 : .03) : undefined); Lands.push((x, y) => onBridge(x, y) || onIsle(x, y));
     Areas.push({ x0: -8, x1: 8, y0: -880, y1: -462, name: 'Meeresbrücke' }, { x0: 780, x1: 1150, y0: -1200, y1: -880, name: 'UFO-Landeplatz' }, { x0: -1150, x1: 1150, y0: -1480, y1: -1200, name: 'Startbahn' }, { x0: -1150, x1: 1150, y0: -1200, y1: -880, name: 'Flughafen' });
     PADS.push({ x: -200, y: -1100, name: 'Flughafen' }); portLayout(); rocketInit(); Port.state = 2; R.shKey = ''; R.cubeInit = false; if (Hub.on && Hub.tab === 'map') bigDraw();
