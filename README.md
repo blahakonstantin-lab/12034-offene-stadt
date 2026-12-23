@@ -25,6 +25,8 @@ Browser, ohne Installation, auf dem Handy und am Computer.
 
 ## Herunterladen und installieren
 
+**Mit Bildern, passend zu deinem Gerät: https://blahakonstantin-lab.github.io/12034-offene-stadt/installieren.html**
+
 Das Spiel kommt als App auf dein Gerät: mit eigenem Symbol und ohne Browserleiste. Ein App-Store ist
 nicht nötig. Öffne zuerst auf dem Gerät **https://blahakonstantin-lab.github.io/12034-offene-stadt/**
 
@@ -57,6 +59,11 @@ Auf dem Mac geht es auch mit **Safari**: Menü **Ablage → Zum Dock hinzufügen
 2. Tipp oben rechts auf das **Teilen-Symbol** (Quadrat mit Pfeil nach oben).
 3. Wähl **Zum Home-Bildschirm** und tipp auf **Hinzufügen**.
 4. Am besten spielst du im Querformat.
+
+### Ohne Internet spielen
+
+Starte die installierte App einmal mit Internet und spiel ein paar Minuten. Sie lädt dabei das ganze Spiel
+(etwa 43 MB). Unter **Einstellungen → Ohne Internet spielen** steht dann „Alles gespeichert“.
 
 ### Wieder löschen
 
@@ -115,6 +122,7 @@ Gebäude, Autos, Menschen und Flugzeuge sind eigene Modelle, Marken und Namen si
 | `js/` | Spiel und Engine, der Start ist in `js/boot.js` |
 | `a/` | Modelle, Licht und Texturen |
 | `css/`, `f/` | Aussehen der Menüs und Schriften |
+| `sw.js`, `js/app.js` | Installieren und Spielen ohne Internet |
 
 ## Fremde Teile
 

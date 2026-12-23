@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>12034 herunterladen: Laptop, Handy und iPad</title>
+<meta name="description" content="So kommt das Spiel 12034 – Offene Stadt als App auf Laptop, Handy und iPad. Schritt für Schritt, ohne App-Store.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#170d25">
+<link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest">
+<style>
+@font-face{font-family:D;src:url(f/d8.woff2) format("woff2");font-weight:800;font-display:swap}
+@font-face{font-family:T;src:url(f/t5.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:T;src:url(f/t7.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{--n:#170d25;--p:#2b1640;--g:#cfc0e2;--y:#ffd27a;--hot:linear-gradient(100deg,#ff8f4e,#ff4d8d);--sun:linear-gradient(100deg,#ffd27a,#ff8f4e 35%,#ff4d8d 68%,#b04ad6)}
+*{box-sizing:border-box}
+html{color-scheme:dark;background:#4a1d50}
+body{margin:0;font:500 1.12rem/1.5 T,"Segoe UI",sans-serif;color:#fff;background:linear-gradient(180deg,#170d25 0,#2a1240 45%,#4a1d50 100%);min-height:100vh}
+a{color:var(--y);text-underline-offset:.18em}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+:focus-visible{outline:3px solid #fff;outline-offset:3px;border-radius:.3rem}
+.wrap{max-width:62rem;margin:0 auto;padding:0 1.4rem}
+header{position:relative;background:url(a/start.jpg) 50% 40%/cover}
+header::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(23,13,37,.28),rgba(23,13,37,.9))}
+header .wrap{position:relative;padding-top:1.4rem;padding-bottom:2.2rem}
+.nr{display:inline-block;font:800 2.6rem/1 D,"Arial Narrow",sans-serif;background:var(--sun);-webkit-background-clip:text;background-clip:text;color:transparent;text-decoration:none}
+h1{font:800 clamp(2.7rem,8vw,5rem)/.95 D,"Arial Narrow",sans-serif;margin:clamp(4rem,14vh,9rem) 0 .7rem;max-width:12em;text-wrap:balance}
+header p{margin:0 0 1.3rem;font-size:1.25rem;font-weight:700;max-width:34rem}
+.act{display:flex;flex-wrap:wrap;gap:.8rem}
+.act>*{display:inline-flex;align-items:center;min-height:3.2rem;padding:0 1.5rem;border-radius:.6rem;font-weight:700;font-size:1.2rem;text-decoration:none}
+.main{background:#fff;color:var(--n)}.alt{color:#fff;box-shadow:inset 0 0 0 2px currentColor}
+[hidden]{display:none!important}
+.seg{display:flex;gap:.3rem;padding:.35rem;margin:2rem 0 2.2rem;border-radius:.8rem;background:rgba(12,5,24,.5);width:max-content;max-width:100%}
+.seg button{display:flex;align-items:center;gap:.6rem;min-height:3.1rem;padding:0 1.5rem;border-radius:.55rem;font-weight:700;font-size:1.2rem;color:var(--g)}
+.seg button[aria-selected=true]{background:#fff;color:var(--n)}
+.seg svg{width:1.6rem;height:1.6rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+h2{font:800 2.3rem/1.05 D,"Arial Narrow",sans-serif;margin:0 0 .2rem}
+h2+p{margin:.2rem 0 0;color:var(--g)}
+.way+.way{margin-top:3.2rem}
+ol{list-style:none;margin:1.1rem 0 0;padding:0;counter-reset:s}
+li{counter-increment:s;display:grid;grid-template-columns:3rem minmax(0,1fr) minmax(0,21rem);gap:.4rem 1.2rem;align-items:center;padding:1.1rem 0;border-top:1px solid rgba(255,255,255,.16)}
+li::before{content:counter(s);font:800 3.1rem/1 D,"Arial Narrow",sans-serif;color:var(--y)}
+li p{margin:0;max-width:33rem}li p+p{margin-top:.35rem;color:var(--g);font-size:1.02rem}
+.ui{justify-self:end;width:100%;max-width:21rem;border-radius:.7rem;background:#efeaf6;color:#2a2135;font-size:.98rem;font-weight:500;line-height:1.25;box-shadow:0 .5rem 1.6rem rgba(12,5,24,.45);overflow:hidden}
+.bar{display:flex;align-items:center;gap:.6rem;padding:.55rem .7rem}
+.bar span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:.42rem .8rem;border-radius:2rem;background:#fff}
+.ui svg{flex:none;width:1.5rem;height:1.5rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hit{display:grid;place-items:center;width:2.5rem;height:2.5rem;border-radius:50%;background:var(--hot);color:#fff}
+.menu div{display:flex;align-items:center;gap:.7rem;padding:.62rem .9rem;border-top:1px solid rgba(42,33,53,.12)}.menu div:first-child{border-top:0}
+.menu .on{background:var(--hot);color:#fff;font-weight:700}.menu .dim{color:#8d8399}
+.ask{display:flex;align-items:center;gap:.8rem;padding:.8rem .9rem}.ask img{width:2.8rem;height:2.8rem;border-radius:.6rem}.ask b{flex:1;font-weight:700}.ask i{font-style:normal;font-weight:700;padding:.45rem .9rem;border-radius:.45rem;background:var(--hot);color:#fff}
+.tog{width:2.9rem;height:1.7rem;border-radius:1rem;background:#3cb66b;position:relative;margin-left:auto}.tog::after{content:"";position:absolute;right:.2rem;top:.2rem;width:1.3rem;height:1.3rem;border-radius:50%;background:#fff}
+.more{display:grid;grid-template-columns:repeat(auto-fit,minmax(17rem,1fr));gap:1.8rem 3rem;margin:3.6rem 0 0;padding:2rem 0 3.4rem;border-top:1px solid rgba(255,255,255,.16)}
+.more h2{font-size:1.8rem}.more p{margin:.5rem 0 0;max-width:30rem}
+@media (max-width:760px){li{grid-template-columns:2.6rem minmax(0,1fr)}.ui{grid-column:2;justify-self:start;margin-top:.5rem}.seg{width:100%}.seg button{flex:1;justify-content:center;padding:0 .5rem}h1{margin-top:5rem}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="nr" href="./">12034</a>
+  <h1>Hol dir die Stadt auf dein Gerät</h1>
+  <p id="lead">Kostenlos und ohne App-Store. Danach startet das Spiel mit einem Tipp auf sein eigenes Symbol.</p>
+  <div class="act"><button id="now" class="main" hidden>Jetzt installieren</button><a class="alt" href="./">Im Browser spielen</a></div>
+</div></header>
+
+<main class="wrap">
+  <div class="seg" role="tablist" aria-label="Dein Gerät">
+    <button role="tab" id="t-laptop" aria-controls="laptop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v10H5zM2.5 18.5h19"/></svg>Laptop</button>
+    <button role="tab" id="t-handy" aria-controls="handy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 3h9a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM10.6 18h2.8"/></svg>Handy</button>
+    <button role="tab" id="t-ipad" aria-controls="ipad"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5h16a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-13a1 1 0 0 1 1-1zM10 16.8h4"/></svg>iPad</button>
+  </div>
+
+  <div id="laptop" role="tabpanel" aria-labelledby="t-laptop">
+    <section class="way"><h2>Mit Chrome oder Edge</h2><p>Geht auf Windows, Mac und Chromebook.</p><ol>
+      <li><p>Öffne die Spielseite in Chrome oder Edge.</p><div class="ui bar"><span class="adr"></span></div></li>
+      <li><div><p>Klick rechts in der Adresszeile auf das Installieren-Symbol.</p><p>Kein Symbol da? In Chrome findest du es im Menü ⋮ unter „Streamen, speichern und teilen“, in Edge im Menü … unter „Apps“.</p></div><div class="ui bar"><span class="adr"></span><b class="hit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 13v4.5H3.5v-12H12M8.5 20.5h7M16.8 3.5v7M13.8 7.8l3 3 3-3"/></svg></b></div></li>
+      <li><p>Klick auf „Installieren“. Das Spiel steht jetzt im Startmenü und auf dem Desktop.</p><div class="ui ask"><img src="icon-192.png" alt=""><b>12034</b><i>Installieren</i></div></li>
+    </ol></section>
+    <section class="way"><h2>Mit Safari auf dem Mac</h2><ol>
+      <li><p>Öffne die Spielseite in Safari und klick oben in der Menüleiste auf „Ablage“.</p><div class="ui bar"><span class="adr"></span></div></li>
+      <li><p>Wähl „Zum Dock hinzufügen“ und dann „Hinzufügen“.</p><div class="ui menu"><div class="dim">Neues Fenster</div><div class="on">Zum Dock hinzufügen …</div><div class="dim">Drucken …</div></div></li>
+    </ol></section>
+  </div>
+
+  <div id="handy" role="tabpanel" aria-labelledby="t-handy">
+    <section class="way" id="android"><h2>Android</h2><ol>
+      <li><p>Öffne die Spielseite in Chrome und tipp oben rechts auf die drei Punkte.</p><div class="ui bar"><span class="adr"></span><b class="hit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v.01M12 12v.01M12 19v.01" stroke-width="4"/></svg></b></div></li>
+      <li><p>Tipp auf „Zum Startbildschirm hinzufügen“ oder „App installieren“.</p><div class="ui menu"><div class="dim">Auf der Seite suchen</div><div class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v18H7zM12 7.5v6M9.4 11l2.6 2.6 2.6-2.6"/></svg>Zum Startbildschirm hinzufügen</div><div class="dim">Einstellungen</div></div></li>
+      <li><p>Tipp auf „Installieren“. Das Symbol liegt danach auf deinem Startbildschirm.</p><div class="ui ask"><img src="icon-192.png" alt=""><b>12034</b><i>Installieren</i></div></li>
+    </ol></section>
+    <section class="way" id="iphone"><h2>iPhone</h2><ol>
+      <li><div><p>Öffne die Spielseite in Safari und tipp auf das Teilen-Symbol.</p><p>Es ist nicht zu sehen? Dann tipp erst auf die drei Punkte.</p></div><div class="ui bar"><span class="adr"></span><b class="hit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.6M8.4 7L12 3.4 15.6 7M8 10.4H5.5v10h13v-10H16"/></svg></b></div></li>
+      <li><p>Wisch die Liste nach oben und wähl „Zum Home-Bildschirm“.</p><div class="ui menu"><div class="dim">Zur Leseliste hinzufügen</div><div class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM12 8.4v7.2M8.4 12h7.2"/></svg>Zum Home-Bildschirm</div></div></li>
+      <li><p>Lass „Als Web-App öffnen“ eingeschaltet und tipp auf „Hinzufügen“.</p><div class="ui"><div class="ask"><img src="icon-192.png" alt=""><b>12034</b><i>Hinzufügen</i></div><div class="menu"><div>Als Web-App öffnen<span class="tog"></span></div></div></div></li>
+    </ol></section>
+  </div>
+
+  <div id="ipad" role="tabpanel" aria-labelledby="t-ipad">
+    <section class="way"><h2>iPad</h2><p>Halt das iPad zum Spielen quer, dann siehst du am meisten.</p><ol>
+      <li><p>Öffne die Spielseite in Safari und tipp oben rechts auf das Teilen-Symbol.</p><div class="ui bar"><span class="adr"></span><b class="hit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.6M8.4 7L12 3.4 15.6 7M8 10.4H5.5v10h13v-10H16"/></svg></b></div></li>
+      <li><p>Wähl „Zum Home-Bildschirm“.</p><div class="ui menu"><div class="dim">Zur Leseliste hinzufügen</div><div class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM12 8.4v7.2M8.4 12h7.2"/></svg>Zum Home-Bildschirm</div></div></li>
+      <li><p>Lass „Als Web-App öffnen“ eingeschaltet und tipp auf „Hinzufügen“.</p><div class="ui"><div class="ask"><img src="icon-192.png" alt=""><b>12034</b><i>Hinzufügen</i></div><div class="menu"><div>Als Web-App öffnen<span class="tog"></span></div></div></div></li>
+    </ol></section>
+  </div>
+
+  <div class="more">
+    <section><h2>Ohne Internet spielen</h2><p>Starte die App einmal mit Internet und spiel ein paar Minuten. Sie lädt dabei das ganze Spiel, etwa 43 MB. Unter „Einstellungen“ steht dann „Alles gespeichert“.</p></section>
+    <section><h2>Wieder löschen</h2><p>Am Laptop öffnest du die App und wählst oben im Fenster im Menü „deinstallieren“. Am Handy und iPad hältst du das Symbol gedrückt und löschst es. Dein Spielstand geht dabei verloren.</p></section>
+  </div>
+</main>
+<script>
+const tabs = ['laptop', 'handy', 'ipad'], $ = id => document.getElementById(id), ua = navigator.userAgent, touch = navigator.maxTouchPoints > 1, ipad = /iPad/.test(ua) || /Macintosh/.test(ua) && touch, iphone = /iPhone/.test(ua), android = /Android/.test(ua);
+document.querySelectorAll('.adr').forEach(e => e.textContent = location.host + location.pathname.replace(/installieren\.html$/, ''));
+function pick(t, focus) { for (const k of tabs) { const on = k === t; $(k).hidden = !on; $('t-' + k).setAttribute('aria-selected', String(on)); $('t-' + k).tabIndex = on ? 0 : -1; if (on && focus) $('t-' + k).focus(); } }
+tabs.forEach((k, i) => { $('t-' + k).onclick = () => { pick(k); history.replaceState(null, '', '#' + k); }; $('t-' + k).onkeydown = e => { const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? 2 : 0; if (d) pick(tabs[(i + d) % 3], true); }; });
+if (iphone) $('handy').prepend($('iphone')); const want = location.hash.slice(1); pick(tabs.includes(want) ? want : ipad ? 'ipad' : iphone || android ? 'handy' : 'laptop');
+let ask = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; $('now').hidden = false; }); $('now').onclick = () => { if (ask) { ask.prompt(); ask.userChoice.then(() => { ask = null; $('now').hidden = true; }); } };
+addEventListener('appinstalled', () => { $('now').hidden = true; $('lead').textContent = 'Fertig. Das Spiel ist installiert, du findest es bei deinen Apps.'; });
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
