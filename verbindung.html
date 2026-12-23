@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>12034: Klappt Online bei dir?</title>
+<meta name="description" content="Prüft in ein paar Sekunden, ob das Online-Spiel von 12034 – Offene Stadt in deinem Netz funktioniert.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#170d25">
+<link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-180.png">
+<style>
+@font-face{font-family:D;src:url(f/d8.woff2) format("woff2");font-weight:800;font-display:swap}
+@font-face{font-family:T;src:url(f/t5.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:T;src:url(f/t7.woff2) format("woff2");font-weight:700;font-display:swap}
+*{box-sizing:border-box}
+html{color-scheme:dark;background:#4a1d50}
+body{margin:0;font:500 1.12rem/1.5 T,"Segoe UI",sans-serif;color:#fff;background:linear-gradient(180deg,#170d25 0,#2a1240 45%,#4a1d50 100%);min-height:100vh}
+main{max-width:46rem;margin:0 auto;padding:1.4rem 1.4rem 4rem}
+.nr{display:inline-block;font:800 2.6rem/1 D,"Arial Narrow",sans-serif;background:linear-gradient(100deg,#ffd27a,#ff8f4e 35%,#ff4d8d 68%,#b04ad6);-webkit-background-clip:text;background-clip:text;color:transparent;text-decoration:none}
+h1{font:800 clamp(2.6rem,8vw,4.4rem)/.95 D,"Arial Narrow",sans-serif;margin:clamp(2.6rem,9vh,6rem) 0 1.6rem;text-wrap:balance}
+ol{list-style:none;margin:0;padding:0}
+li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1rem;align-items:baseline;padding:1rem 0;border-top:1px solid rgba(255,255,255,.16);font-weight:700;font-size:1.22rem}
+li b{color:#cfc0e2;font-weight:700}li.ok b{color:#7ddc8f}li.no b{color:#ffb27a}
+#out{margin:1.6rem 0;min-height:3.4rem;font-size:1.22rem}
+.act{display:flex;flex-wrap:wrap;gap:.8rem}
+.act>*{display:inline-flex;align-items:center;min-height:3.2rem;padding:0 1.5rem;border:0;border-radius:.6rem;font:700 1.2rem T,sans-serif;text-decoration:none;cursor:pointer}
+.main{background:#fff;color:#170d25}.alt{background:none;color:#fff;box-shadow:inset 0 0 0 2px currentColor}.act>:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+</style>
+</head>
+<body>
+<main>
+  <a class="nr" href="./">12034</a>
+  <h1>Klappt Online bei dir?</h1>
+  <ol>
+    <li id="a"><span>Vermittlung erreichen</span><b>wartet</b></li>
+    <li id="b"><span>Zwei Browser verbinden</span><b>wartet</b></li>
+    <li id="c"><span>Nachrichten austauschen</span><b>wartet</b></li>
+  </ol>
+  <p id="out" role="status">Die Prüfung dauert ein paar Sekunden.</p>
+  <div class="act"><button id="go" class="main">Noch einmal prüfen</button><a class="alt" href="./">Zum Spiel</a></div>
+</main>
+<script src="js/vendor/peerjs.min.js"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id), set = (id, t, k) => { $(id).className = k || ''; $(id).querySelector('b').textContent = t; }, late = (p, s) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('zu langsam')), s * 1000))]);
+const Q = new URLSearchParams(location.search).get('peer'), CFG = Q && /^[a-z0-9.-]+:\d+$/i.test(Q) ? { debug: 0, host: Q.split(':')[0], port: +Q.split(':')[1], path: '/', secure: location.protocol === 'https:' } : { debug: 0 }; // ?peer=host:port asks another exchange
+const neu = id => { const p = id ? new Peer(id, CFG) : new Peer(CFG); return [p, new Promise((ok, no) => { p.on('open', ok); p.on('error', e => no(new Error(e.type || 'Fehler'))); })]; };
+// two players on one page: the way over the exchange is the real one
+async function check() {
+  $('go').disabled = true; for (const i of ['a', 'b', 'c']) set(i, 'wartet'); $('out').textContent = 'Die Prüfung dauert ein paar Sekunden.'; const P = []; let at = 'a';
+  try {
+    if (typeof Peer === 'undefined') throw new Error('nicht geladen'); let t = performance.now(); set('a', 'läuft'); const id = 'stadt12034-test-' + Math.random().toString(36).slice(2, 10), [h, ho] = neu(id); P.push(h); await late(ho, 15); const [g, gr] = neu(); P.push(g); await late(gr, 15); set('a', 'klappt, ' + Math.round(performance.now() - t) + ' ms', 'ok');
+    at = 'b'; set('b', 'läuft'); t = performance.now(); const here = new Promise(ok => h.on('connection', c => c.on('open', () => { c.on('data', m => c.send(m)); ok(); }))), c = g.connect(id, { reliable: false, serialization: 'json' }); await late(Promise.all([here, new Promise((ok, no) => { c.on('open', ok); c.on('error', no); })]), 20); set('b', 'klappt, ' + Math.round(performance.now() - t) + ' ms', 'ok');
+    at = 'c'; set('c', 'läuft'); const T = []; await late((async () => { for (let i = 0; i < 20; i++) { const t0 = performance.now(); await new Promise(ok => { c.once('data', ok); c.send({ i }); }); T.push(performance.now() - t0); } })(), 10); T.sort((x, y) => x - y); set('c', 'klappt, ' + T[10].toFixed(1).replace('.', ',') + ' ms', 'ok');
+    $('out').textContent = 'Alles in Ordnung. Du kannst online spielen: Menü öffnen, „Online“ wählen und eine Stadt eröffnen.';
+  } catch (e) { console.warn(at, e && e.message); set(at, 'klappt nicht', 'no'); $('out').textContent = at === 'a' ? 'Die Vermittlung ist nicht erreichbar. Vielleicht sperrt dein Netz sie, zum Beispiel in der Schule. Versuch es in einem anderen WLAN oder mit mobilen Daten.' : 'Dein Browser oder dein Netz lässt keine direkte Verbindung zu. Versuch es in einem anderen WLAN, mit mobilen Daten oder mit einem anderen Browser.'; }
+  for (const p of P) p.destroy(); $('go').disabled = false;
+}
+$('go').onclick = check; check();
+</script>
+</body>
+</html>

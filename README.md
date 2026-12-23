@@ -119,6 +119,8 @@ Die ganze Anleitung steht im Spiel unter **Einstellungen → Anleitung**.
 
 - **Das Spiel lädt lange:** Beim ersten Mal werden etwa 20 MB geladen, der Rest folgt während des Spielens.
 - **Es ruckelt oder stürzt ab:** Stell unter **Einstellungen** die Grafik auf „Flüssig“.
+- **Online klappt nicht:** Die Seite [verbindung.html](https://blahakonstantin-lab.github.io/12034-offene-stadt/verbindung.html)
+  prüft in ein paar Sekunden, ob dein Netz es zulässt. In Schulnetzen ist es oft gesperrt.
 - **Es startet gar nicht:** Das Spiel braucht WebGL 2. Nimm einen aktuellen Browser (Chrome, Edge, Firefox oder Safari).
 - **Die Seite zeigt 404:** Dann ist GitHub Pages noch nicht eingeschaltet: *Settings → Pages → Branch: main, / (root) → Save*.
 
