@@ -23,6 +23,46 @@ Browser, ohne Installation, auf dem Handy und am Computer.
 | ![Hub-Tor im Kanalpark](bilder/tor.jpg) | ![Mit dem UFO über der Stadt](bilder/ufo.jpg) |
 | ![Raketenstart](bilder/rakete.jpg) | ![Die UFO-Station](bilder/all.jpg) |
 
+## Herunterladen und installieren
+
+Das Spiel kommt als App auf dein Gerät: mit eigenem Symbol und ohne Browserleiste. Ein App-Store ist
+nicht nötig. Öffne zuerst auf dem Gerät **https://blahakonstantin-lab.github.io/12034-offene-stadt/**
+
+### Laptop oder PC (Windows, Mac, Chromebook)
+
+1. Öffne die Seite in **Chrome** oder **Edge**.
+2. Klick rechts in der Adresszeile auf das **Installieren-Symbol** (ein Bildschirm mit Pfeil).
+   Siehst du es nicht? In Chrome: Menü **⋮ → Streamen, speichern und teilen → Seite als App installieren**.
+   In Edge: Menü **… → Apps → Diese Website als App installieren**.
+3. Klick auf **Installieren**. Das Spiel steht jetzt im Startmenü und auf dem Desktop.
+
+Auf dem Mac geht es auch mit **Safari**: Menü **Ablage → Zum Dock hinzufügen**.
+
+### Android-Handy oder Android-Tablet
+
+1. Öffne die Seite in **Chrome**.
+2. Tipp oben rechts auf **⋮** und dann auf **Zum Startbildschirm hinzufügen** oder **App installieren**.
+3. Tipp auf **Installieren**. Das Symbol liegt danach auf dem Startbildschirm.
+
+### iPhone
+
+1. Öffne die Seite in **Safari**.
+2. Tipp auf das **Teilen-Symbol** (Quadrat mit Pfeil nach oben). Fehlt es in der Leiste, tipp erst auf **•••**.
+3. Wähl **Zum Home-Bildschirm**. Der Schalter **Als Web-App öffnen** bleibt an.
+4. Tipp auf **Hinzufügen**.
+
+### iPad
+
+1. Öffne die Seite in **Safari**.
+2. Tipp oben rechts auf das **Teilen-Symbol** (Quadrat mit Pfeil nach oben).
+3. Wähl **Zum Home-Bildschirm** und tipp auf **Hinzufügen**.
+4. Am besten spielst du im Querformat.
+
+### Wieder löschen
+
+- **Laptop:** App öffnen, Menü **⋮** oder **…** oben im Fenster, dann **deinstallieren**.
+- **Handy und iPad:** Symbol gedrückt halten und löschen. Dein Spielstand ist dann weg.
+
 ## Steuerung am Computer
 
 Klick einmal ins Bild, dann reagieren Maus und Tasten.
