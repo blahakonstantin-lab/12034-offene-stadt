@@ -14,13 +14,14 @@ const ORTE = [
   { id: 'kupfer', name: 'Kupferturm', note: 'Hochhäuser im Osten', x: 372, y: -300, yaw: -.8 },
   { id: 'nord', name: 'Nordring', note: 'Ruhige Straßen, weite Sicht', x: -30, y: 432, yaw: 2.9 },
   { id: 'hafen', name: 'Flughafen', note: 'Flugzeuge zum Selberfliegen', x: -30, y: -932, yaw: 2.6, port: true },
+  { id: 'halle', name: 'Flugzeughalle', note: 'Hubschrauber und Flugzeuge kaufen', x: 590, y: -950, yaw: Math.PI, luft: true },
   { id: 'rampe', name: 'Raketenplatz', note: 'Rakete starten oder selbst mitfliegen', x: 252, y: -664, yaw: 2.86, site: true },
   { id: 'station', name: 'Raumstation', note: 'Schwerelos über der Erde', space: 'station', port: true },
   { id: 'ufo', name: 'UFO-Station', note: 'Hangar voller UFOs zum Mitnehmen', space: 'ufo', port: true },
   { id: 'rad', name: 'Ringstation', note: 'Gärten in einem Rad im All', space: 'ring', port: true },
   { id: 'mond', name: 'Mond', note: 'Hüpfen und Mondauto fahren', space: 'moon', port: true }
 ];
-const ortReady = o => !(o.port && Port.state !== 2) && !(o.site && Site.state !== 2) && !(o.sea && Sea.state !== 2) && !(o.markt && Markt.state !== 2);
+const ortReady = o => !(o.port && Port.state !== 2) && !(o.site && Site.state !== 2) && !(o.sea && Sea.state !== 2) && !(o.markt && Markt.state !== 2) && !(o.luft && Luft.state !== 2);
 function ortHere() { if (S.mode === 'float') return 'station'; if (Ufo.hall) return Ufo.hall === 'ufo' ? 'ufo' : 'rad'; if (R.space === 'moon') return 'mond'; if (R.space || S.mode === 'space') return ''; let b = '', bd = 130; for (const o of ORTE) if (!o.space) { const d = Math.hypot(o.x - S.x, o.y - S.y); if (d < bd) { bd = d; b = o.id; } } return b; }
 function orteShow() {
   const h = ortHere(); text('orteN', Tor.via ? 'Wohin führt das Tor? Tippe auf einen Ort und du kommst dort heraus.' : 'Tippe auf einen Ort und du bist sofort dort. Dein Auto kommt mit.');
@@ -30,7 +31,7 @@ function orteShow() {
 // ---------------------------------------------------------------- the jump
 // a vehicle that stays behind goes back to where it belongs
 function putAway(c) {
-  if (!c) return; c.v = c.vl = c.yr = 0; c.mine = false; c.left = true; c.state = 0; if (c.boat) { boatRest(c); return; } if (c.plane) { if (c.spot) { Object.assign(c, { x: c.spot.x, y: c.spot.y, h: c.spot.h, gate: true, auto: 0, air: false, thr: 0 }); } parkFlyer(c); return; }
+  if (!c) return; c.v = c.vl = c.yr = 0; c.mine = false; c.left = true; c.state = 0; if (c.boat) { boatRest(c); return; } if (c.plane && c.own) { forget(c); return; } if (c.plane) { if (c.spot) { Object.assign(c, { x: c.spot.x, y: c.spot.y, h: c.spot.h, gate: true, auto: 0, air: false, thr: 0 }); } parkFlyer(c); return; }
   if (c.glide) { if (c.spot) Object.assign(c, { x: c.spot.x, y: c.spot.y, h: c.spot.h }); parkFlyer(c); return; } settle(c);
 }
 Gliders.forEach(g => { g.spot = g.spot || { x: g.x, y: g.y, h: g.h }; });
@@ -39,9 +40,9 @@ function travel(o) {
   if (!ortReady(o)) { text('orteN', o.name + ' wird noch geladen. Tippe in ein paar Sekunden noch einmal.'); sndBuzz(); return; }
   const out = torExit(o); hubClose(); sndWarp(); if (o.space) { spaceTrip(o.space); return; }
   fade(() => {
-    if (R.space || S.mode === 'space' || S.mode === 'float') spaceLeave(); const c = S.car, own = c && c.glide && c.own && !c.boat, take = own || c && c.model && !c.rover && !c.glide && !c.plane && !c.boat && S.mode !== 'fall'; if (c && !take) { putAway(c); S.car = null; } if (!take) { S.car = null; S.mode = 'walk'; }
+    if (R.space || S.mode === 'space' || S.mode === 'float') spaceLeave(); const c = S.car, own = c && (c.glide && c.own && !c.boat || c.plane && c.own && c.plane.hover), take = own || c && c.model && !c.rover && !c.glide && !c.plane && !c.boat && S.mode !== 'fall'; if (c && !take) { putAway(c); S.car = null; } if (!take) { S.car = null; S.mode = 'walk'; }
     if (take && !own) { settle(c); c.v = c.vl = c.yr = 0; const i = W.carInfo[c.model], p = roadSpot(o.x, o.y, (i.hl - i.back) / 2, i.hw); Object.assign(c, { x: p.x, y: p.y, h: p.h, z: groundZ(p.x, p.y), sa: 0, steer: 0 }); c.rot = carRot(c.h, 0, 0); S.mode = 'drive'; goTo(p.x, p.y, p.h); S.lookY = S.lookP = 0; S.cy = undefined; }
-    else { const e = own ? null : out, q = e || standNear(o.x, o.y); goTo(q.x, q.y, e ? e.yaw : o.yaw); if (own) { Object.assign(c, { x: q.x, y: q.y, h: o.yaw, v: 0, vz: 0, fly: groundZ(q.x, q.y) + .37 }); S.mode = 'fly'; } }
+    else { const e = own ? null : out, q = e || standNear(o.x, o.y); goTo(q.x, q.y, e ? e.yaw : o.yaw); if (own) { Object.assign(c, { x: q.x, y: q.y, h: o.yaw, v: 0, vz: 0, fly: groundZ(q.x, q.y) + (c.plane ? 0 : .37) }); S.mode = 'fly'; if (c.plane) boardHover(c); } }
     hud(); jobText(); bigMsg(o.name, o.note, 3.2);
   }, 420);
 }

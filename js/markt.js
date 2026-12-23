@@ -6,7 +6,7 @@ const onMar = (x, y) => x > MAR.x0 && x < MAR.x1 && y <= MAR.y0 && y > MAR.y1, o
 // the harbour: a mole with the lighthouse in the west, three floating piers with gangways down from the quay
 const MOLE = { x0: -432, x1: -422, y1: -708, lx: -427, ly: -698 }, PIERS = [{ x: -392, n: 8 }, { x: -338, n: 6 }, { x: -288, n: 4 }], PZ = -1.95, KLUB = { x: -360, y: -552 };
 const onMole = (x, y) => x > MOLE.x0 && x < MOLE.x1 && y <= MAR.y1 && y > MOLE.y1, pierAt = (x, y) => y <= MAR.y1 && y > -666 && PIERS.find(p => Math.abs(x - p.x) < (y > -584 ? .82 : 1.42) && y > -584 - p.n * 10 + .3), pierZ = y => y > -584 ? lerp(0, PZ, (MAR.y1 - y) / 10) : PZ;
-const marGap = p => Math.abs(p.x - MAR.rx) < 9.4 && p.y < -421.5 && p.y > -470 || p.x > MAR.x0 - 3 && p.x < MAR.x1 + 3 && p.y < -458.5; // palms, loungers and huts that would stand in the way
+const marGap = p => Math.abs(p.x - MAR.rx) < 9.4 && p.y < -421.5 && p.y > -470 || p.x > MAR.x0 - 3 && p.x < MAR.x1 + 3 && p.y < -458.5 || Math.hypot(p.x + 58, p.y + 493) < 11.5; // palms, loungers and huts that would stand in the way
 const marHard = (x, y) => Math.abs(x + 360) < 6 && y > -526 || Math.abs(y + 512) < 6 && Math.abs(x + 347) < 80 || Math.abs(x + 399) < 31 && Math.abs(y + 484) < 16;
 IsleParts.push(quad => {
   const Y = [-459.9, -463, -466.5, -470, -500, -537, -574], { x0, x1, rx } = MAR; for (let k = 0; k < Y.length - 1; k++) { const b = Y[k], a = Y[k + 1], za = marTop(a), zb = marTop(b); for (let i = 0; i < 4; i++) { const u = lerp(x0, x1, i / 4), v = lerp(x0, x1, (i + 1) / 4); quad([[u, a, za], [v, a, za], [v, b, zb], [u, b, zb]], [0, 0, 1], 4); } quad([[x0, b, -4], [x0, a, -4], [x0, a, za], [x0, b, zb]], [-1, 0, 0], 5); quad([[x1, a, -4], [x1, b, -4], [x1, b, zb], [x1, a, za]], [1, 0, 0], 5); }
@@ -58,6 +58,7 @@ Acts.unshift(() => {
   if (Markt.state !== 2 || S.mode !== 'walk' || R.space || Math.abs(S.y + 490) > 60 || S.x > -250) return null; const p = saleNear(); if (!p) return null; const q = SHOP.find(o => o.m === p.car.model); return { icon: 'car', t: 'Ansehen', n: SPEC[p.car.model].name, f: () => { sndUi(); Show.at = p; Show.i = SHOP.indexOf(q); hubOpen('cars'); } };
 });
 function marktHall() { // the light under the roof
+  const A = S.view && luftHall(Show.on ? [Show.spot.x, Show.spot.y] : S.view.p); if (A) { R.hall = A.h; R.hallP = A.p; return; }
   const L = [.11, .24, .27][R.preset]; R.hall = Markt.state === 2 ? [HAUS.x - 3.8, HAUS.y, 22.4, 11.6] : [0, 0, 0, 0]; R.hallP = [6.7, Markt.state === 2 ? L : 0];
 }
 function marktGlow(cam, add) {

@@ -7,7 +7,7 @@ Object.assign(HULLS, {
   jacht: { ...HULL0, key: 'jacht', name: 'Solana 92', what: 'Yacht', top: 16.5, vmax: 18, eye: [-.42, 1.32, 6.0], acc: 2.4, drag: .0068, turn: .42, bank: .014, most: .09, rev: 2.4, back: 3.5, coast: .12, slow: .5, off: [-11.2, -6, 0, 6, 11], r: 3.15, bow: 1.7, half: [-13, 11], cap: [-11.6, 9.5], stern: 14, jet: 15, side: 2.1, sp: [6, 11], hop: .25, hf: .5, trim: .5, lift: .8, sw: .35, cam: 36, camz: 10.5, camt: 3.4, w: 3.25, len: 14, ws: 2.2, pf: 1.8, snd: .75, horn: [156, 208], wheel: 'jachtw', helm: [0, 2.03, 5.25], rad: 16, hgt: 11, show: 34, sz: 3, loa: 29, tall: true },
   mega: { ...HULL0, key: 'mega', name: 'Aurelia', what: 'Superyacht', top: 13, vmax: 15, eye: [0, 4.42, 10.95], acc: 1.1, drag: .0032, turn: .17, spin: .05, bank: .005, most: .03, rev: 1.3, back: 3, coast: .07, slow: .3, off: [-27, -17, -7, 3, 13, 23, 29], r: 5.5, bow: 2, half: [-32, 28], cap: [-27, 22], stern: 32, jet: 34, side: 3, sp: [14, 27], hop: 0, trim: .06, lift: 0, sw: .12, cam: 74, camz: 20.5, camt: 7, w: 5.6, len: 32, ws: 3.6, pf: 2.6, snd: .55, horn: [98, 131, 165], wheel: 'megaw', helm: [0, 5.43, 10.09], rad: 35, hgt: 21, show: 76, sz: 6, loa: 64, tall: true }
 });
-const Yacht = { state: 0 }, BERTH = { mega: [-399.8, -624], jacht: [-386.6, -641], segel: [-342.1, -636.1], blitz: [-334.7, -637] };
+const Yacht = { state: 0 }, BERTH = { mega: [-399.8, -624], jacht: [-386.6, -641], segel: [-342.1, -636.1], blitz: [-334.7, -637], wasser: [-291.9, -616] };
 
 async function yachtLoad() {
   if (Yacht.state || Sea.state !== 2 || Markt.state !== 2) return; Yacht.state = 1;
@@ -17,7 +17,7 @@ async function yachtLoad() {
     // neighbours at the piers
     const add = (m, x, y, col, o) => Sea.list.push({ w: 7, m, x, y, z: SEA, h: Math.PI, lod: [48, 150], rad: 8, hgt: 6, c: PAINT[col], bob: x + y, ...o }), sail = { hgt: 19, solid: 6, wide: 2.1 }, mb = { w: 0, lod: [24, 70], rad: 5, hgt: 2, solid: 3 };
     add('yacht', -386.9, -605, 0, { lod: 170, rad: 15, hgt: 10, slow: true, solid: 11 }); add('segel', -342.1, -591.4, 5, sail); add('segel', -342.1, -606.3, 8, sail); add('segel', -342.1, -621.2, 0, { ...sail, h: 0 }); add('mb', -334.8, -591, 7, mb); add('mb', -334.8, -600.5, 14, { ...mb, h: 0 }); add('blitz', -334.7, -616, 9, { solid: 5 });
-    add('mb', -291.1, -590, 4, mb); add('mb', -291.1, -599, 5, { ...mb, h: 0 }); add('mb', -291.1, -608.5, 13, mb); add('segel', -283.9, -592.5, 6, sail); add('segel', -283.9, -609, 11, { ...sail, h: 0 }); Yacht.state = 2; R.shKey = ''; if (Hub.on && Hub.tab === 'map') bigDraw();
+    add('mb', -291.1, -590, 5, mb); add('mb', -291.1, -599, 13, { ...mb, h: 0 }); add('segel', -283.9, -592.5, 6, sail); Yacht.state = 2; R.shKey = ''; if (Hub.on && Hub.tab === 'map') bigDraw();
   } catch (e) { console.warn('yacht', e); Yacht.state = 3; }
 }
 
@@ -75,7 +75,7 @@ function deckOn(c, helm) { // helm: from the wheel, otherwise over the gangway
   const D = DECKS[c.hull || 'turm'], p = helm ? D.helm : D.start; if (S.car) { S.car.v = S.car.vl = S.car.yr = 0; S.car = null; } S.mode = 'walk'; S.deck = { c, d: D, x: p[0], y: p[1], z: p[2], h: c.h }; Object.assign(S, { yaw: c.h + p[3], pitch: 0, vx: 0, vy: 0, vz: 0, air: false, cam: 0 }); deckPin(); sndStep(); hud(); R.cubeInit = false; Job.route = null; if (D.tip && !Save.get('deck.' + c.hull, 0)) { Save.set('deck.' + c.hull, 1); toast(D.tip, 5); }
 }
 function deckPin() { // keeps the player on the ship when it moves
-  const D = S.deck; if (!D) return; if (S.mode !== 'walk' || R.space) { S.deck = null; return; } const c = D.c; if (c.x > 9e4) { S.deck = null; const q = standNear(KLUB.x, -566); goTo(q.x, q.y, Math.PI); return; }
+  const D = S.deck; if (!D) return; if (S.mode !== 'walk' || R.space) { S.deck = null; return; } const c = D.c; if (c.x > 9e4 || c.net && !Net.boats.includes(c)) { S.deck = null; const q = standNear(KLUB.x, -566); goTo(q.x, q.y, Math.PI); return; }
   S.yaw += angDiff(c.h, D.h); D.h = c.h; const p = at3(c.rot, [D.x, D.y, D.z], [c.x, c.y, c.z]); S.x = p[0]; S.y = p[1]; S.z = p[2];
 }
 function deckStep(dt, run) {
@@ -90,6 +90,7 @@ function deckOff(p) { const c = S.deck.c; S.deck = null; Object.assign(S, { x: p
 Acts.unshift(() => {
   const D = S.deck; if (!D) { if (Markt.state !== 2 || S.mode !== 'walk' || R.space || Math.hypot(S.x - MOLE.lx, S.y - MOLE.ly) > 6.2) return null; return { icon: 'boat', t: 'Hinaufsteigen', n: 'Leuchtturm, 26 Meter hoch', f: () => fadeOn(() => deckOn({ x: MOLE.lx, y: MOLE.ly, z: 0, h: 0, v: 0, rot: carRot(0, 0, 0) })) }; }
   if (S.mode !== 'walk') return null; const c = D.c; if (D.d.tower) return { icon: 'exit', t: 'Hinuntersteigen', n: 'Leuchtturm', f: () => fadeOn(() => { S.deck = null; goTo(MOLE.lx, MOLE.ly + 4.6, 0); }) };
+  const fl = Planes.find(p => p.on === c && Math.hypot(p.x - S.x, p.y - S.y) < 4.4); if (fl) return { icon: 'plane', t: 'Abheben', n: fl.name, f: () => enter(fl) }; if (c.net) { const p = deckShore(); return p && D.z < 1.7 ? { icon: 'exit', t: 'Von Bord', n: areaAt(p[0], p[1]), f: () => fadeOn(() => { if (S.deck === D) deckOff(p); }) } : null; }
   const h = D.d.helm, wheel = { icon: 'boat', t: 'Ans Steuer', n: boatName(c), f: () => fadeOn(() => { if (S.deck !== D) return; S.deck = null; c.cruise = null; boatSit(c); }) }; if (Math.hypot(D.x - h[0], D.y - h[1]) < 2 && Math.abs(D.z - h[2]) < .8) return wheel;
   if (D.z < 1.7 && !c.cruise) { const p = deckShore(); if (p) return { icon: 'exit', t: 'Von Bord', n: areaAt(p[0], p[1]), f: () => fadeOn(() => { if (S.deck === D) deckOff(p); }) }; }
   if (!D.d.tour || Probe.c === c) return wheel; if (c.cruise) return { icon: 'boat', t: 'Anlegen', n: 'Rundfahrt beenden', f: () => fadeOn(() => { boatRest(c); D.h = c.h; toast('Die ' + c.name + ' liegt wieder an ihrem Platz'); }) };

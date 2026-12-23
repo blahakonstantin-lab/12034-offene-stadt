@@ -35,7 +35,7 @@ function taxiTo(p) {
   if (S.car && (Math.abs(S.car.v) > 3 || aloft(S.car))) { hubClose(); toast(aloft(S.car) ? 'Erst landen, dann kommt das Taxi' : 'Erst anhalten, dann kommt das Taxi'); return; } S.credits -= p.cost || 0; Save.set('credits', S.credits); hubClose(); sndDoor();
   fade(() => { if (S.car) { const c = S.car; c.v = c.vl = 0; c.mine = false; c.left = true; c.state = 0; if (c.glide || c.plane) parkFlyer(c); settle(c); S.car = null; S.mode = 'walk'; } const q = standNear(p.x, p.y); goTo(q.x, q.y, Math.atan2(-(p.x - q.x), p.y - q.y)); toast('Angekommen: ' + p.name); }, 500);
 }
-function goTo(x, y, yaw) { S.deck = null; S.x = x; S.y = y; S.z = groundZ(x, y); S.vx = S.vy = S.vz = 0; S.air = false; if (isFinite(yaw)) S.yaw = yaw; S.pitch = 0; trafficInit(x, y); peopleInit(x, y, R.q.men); R.cubeInit = false; R.expoInit = false; R.shKey = ''; Job.route = null; hud(); }
+function goTo(x, y, yaw) { S.deck = null; S.roof = S.fall = false; S.chute = 0; S.x = x; S.y = y; S.z = groundZ(x, y); S.vx = S.vy = S.vz = 0; S.air = false; if (isFinite(yaw)) S.yaw = yaw; S.pitch = 0; trafficInit(x, y); peopleInit(x, y, R.q.men); R.cubeInit = false; R.expoInit = false; R.shKey = ''; Job.route = null; hud(); }
 
 // ---------------------------------------------------------------- jobs
 const svg = i => '<svg><use href="#i-' + i + '"/></svg>', esc = t => t.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);

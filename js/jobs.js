@@ -34,8 +34,8 @@ function jobStep(dt) {
   if (Job.wait > 0) { Job.wait -= dt; if (Job.wait <= 0) { newJob(); sndInfo(); } }
   const g = goal(); if (!g) return; const d = Math.hypot(S.x - g.x, S.y - g.y), v = S.car ? Math.abs(S.car.v) : 0, air = Job.phase && Job.kind === 'luft';
   if (Job.phase === 2 && Job.limit) { Job.t -= dt; if (Job.t <= 0) { if (Job.own) { bigMsg('Zu spät', Job.sum ? kronen(Job.sum) + ' Münzen hast du schon verdient' : 'Stell dir im Hub eine neue Mission ein', 4); sndBuzz(); } else toast('Zu spät, die Serie ist zu Ende. Gleich kommt der nächste Auftrag.'); Stats.row = 0; Job.phase = 0; Job.wait = Job.own ? 0 : 6; saveStats(); jobText(); return; } }
-  const wings = S.car && (S.car.glide || S.car.hover), land = wings && S.car.fly < 3, ok = air ? land && d < 14 && v < 3 : S.car ? d < 9 && v < 2.5 && (!wings || land) : d < 3.2;
-  if (!ok) { if (air && d < 9 && !wings && !Job.hint) { Job.hint = true; toast('Luftpost geht nur im Flug, mit dem Gleiter oder dem Raketenauto.'); } return; }
+  const wings = S.car && (S.car.glide || S.car.hover || S.car.plane && S.car.plane.hover), land = wings && S.car.fly < 3, ok = air ? land && d < 14 && v < 3 : S.car ? d < 9 && v < 2.5 && (!wings || land) : d < 3.2 && !upHigh();
+  if (!ok) { if (air && d < 9 && !wings && !Job.hint) { Job.hint = true; toast('Luftpost geht nur im Flug: mit Gleiter, Hubschrauber oder Raketenauto.'); } return; }
   if (Job.phase === 1) { Job.phase = 2; Job.t = Job.limit; Job.cond = 1; Job.route = null; sndInfo(); jobText(); toast((Job.kind === 'glas' ? 'Vorsichtig fahren. ' : 'An Bord. ') + (Job.limit ? 'Du hast ' + clockText(Job.limit) + ' Minuten.' : 'Lass dir Zeit.')); if (Job.law) lawStar(Job.law, 'Heiße Ware'); }
   else if (Job.phase === 2) {
     const pay = Math.round(Job.pay * (1 + (Job.own ? 0 : bonus()) + (Job.limit ? .25 * clamp(Job.t / Job.limit, 0, 1) : 0)) * (Job.kind === 'glas' ? .35 + .65 * Job.cond : 1)); S.credits += pay; Stats.done++; Stats.row++; Stats.best = Math.max(Stats.best, Stats.row); Stats.earned += pay; Save.set('credits', S.credits); saveStats(); sndGood();

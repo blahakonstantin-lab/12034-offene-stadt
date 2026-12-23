@@ -6,11 +6,11 @@ const canFly = c => !!(c && c.model && !c.rover && !SPEC[c.model].bike && (Opt.f
 // what lies below: height and kind (0 ground, 1 water, 2 roof)
 const Floor = { z: 0, k: 0 };
 function floorAt(x, y, z) {
-  let g = groundZ(x, y), k = 0; if (g < -2.58) { g = -2.62; k = 1; } const l = W.cg.get(Math.floor(x / 20) + ',' + Math.floor(y / 20)); if (l) { for (const r of l.r) if (r[4] <= z + .9 && r[4] > g + .6 && x > r[0] - .4 && x < r[2] + .4 && y > r[1] - .4 && y < r[3] + .4) { g = r[4]; k = 2; } }
+  let g = groundZ(x, y), k = 0; if (g < -2.58) { g = -2.62; k = 1; } const l = W.cg.get(Math.floor(x / 20) + ',' + Math.floor(y / 20)); if (l) { for (const r of l.r) if (r[4] <= z + .9 && r[4] > g + .6 && x > r[0] - .4 && x < r[2] + .4 && y > r[1] - .4 && y < r[3] + .4) { g = r[4] + .08; k = 2; } }
   Floor.z = g; Floor.k = k; return Floor;
 }
 
-const aloft = c => !c || c.boat ? false : c.hover ? c.fly - floorAt(c.x, c.y, c.fly).z > 1.5 || Floor.k > 0 : c.fly > 1.5;
+const aloft = c => !c || c.boat ? false : c.plane ? !!c.air : c.hover ? c.fly - floorAt(c.x, c.y, c.fly).z > 1.5 || Floor.k > 0 : c.fly > 1.5;
 function settle(c) { if (!c || !c.hover) return; c.hover = c.land = c.out = false; c.z = groundZ(c.x, c.y); c.fly = c.fold = c.vz = c.dz = 0; c.pitch = c.roll = 0; c.rot = carRot(c.h, 0, 0); }
 
 function takeOff() {

@@ -59,7 +59,7 @@ const hot = window.claude && window.claude.hot; // keeps the place when a new ve
 if (hot && hot.snapshot) hot.snapshot(() => ({ play: S.mode !== 'title', x: S.x, y: S.y, yaw: S.car ? S.car.h : S.yaw }));
 if (hot && hot.ready) hot.ready(d => { S.hot = d; });
 // everything that is not needed at the start, one piece after the other; small devices get a breath in between to tidy up their memory
-async function later() { for (const f of [fleetLoad, seaLoad, bitsLoad, motoLoad, fleet2Load, skiLoad, portLoad, marktLoad, yachtLoad, padLoad, torLoad, ufoLoad]) { try { await f(); } catch (e) { Guard.hit(e, 'Nachladen'); } await rest(TOUCH ? 700 : 60); } }
+async function later() { for (const f of [fleetLoad, seaLoad, bitsLoad, motoLoad, fleet2Load, skiLoad, portLoad, marktLoad, yachtLoad, luftLoad, padLoad, torLoad, ufoLoad]) { try { await f(); } catch (e) { Guard.hit(e, 'Nachladen'); } await rest(TOUCH ? 700 : 60); } }
 function begin() {
   if (S.mode !== 'title') return; sndVol(Opt.vol); fade(() => {
     S.mode = 'walk'; if (S.hot && S.hot.play && isFinite(S.hot.x) && isLand(S.hot.x, S.hot.y)) { S.x = S.hot.x; S.y = S.hot.y; S.yaw = S.hot.yaw || 0; } else if (Stage.h > Stage.w) S.yaw = -.93; S.time = Math.max(S.time, 1); document.body.classList.add('play'); if (Save.get('knows', 0)) document.body.classList.add('knows');
