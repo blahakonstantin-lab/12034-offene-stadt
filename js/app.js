@@ -16,7 +16,7 @@ const App = { ask: null, got: 0, all: 0, run: false, bad: '', here: matchMedia('
   if (!('serviceWorker' in navigator) || location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') { show(); return; }
   opts.append(rowO); let was = !!sw();
   navigator.serviceWorker.addEventListener('message', e => { const m = e.data; if (!m || typeof m.all !== 'number') return; const end = App.run && m.run === false; App.got = m.got; App.all = m.all; if (m.run !== undefined) { App.run = m.run; App.bad = m.bad || ''; } show(); if (end && App.got >= App.all && S.mode !== 'title') toastLater('Das ganze Spiel ist gespeichert. Es läuft jetzt auch ohne Internet.', 5); });
-  navigator.serviceWorker.addEventListener('controllerchange', () => { sw().postMessage('stand'); if (was && S.mode !== 'title') toastLater('Es gibt eine neue Fassung. Beim nächsten Start ist sie da.', 6); was = true; });
+  navigator.serviceWorker.addEventListener('controllerchange', () => { sw().postMessage('stand'); if (was) { if (S.mode === 'title' && typeof Boot !== 'undefined' && !Boot.want) { location.reload(); return; } toastLater('Es gibt eine neue Fassung. Lade die Seite neu, dann ist sie da.', 6); } was = true; });
   addEventListener('load', () => navigator.serviceWorker.register('sw.js').then(() => { if (sw()) sw().postMessage('stand'); }, e => console.warn('Offline', e)));
   if (App.here) { const t = setInterval(() => { if (S.mode === 'title' || !sw() || typeof Ufo === 'undefined' || Ufo.state !== 2) return; clearInterval(t); if (App.got < App.all) save(); }, 5000); } // the installed game completes itself
   show();
