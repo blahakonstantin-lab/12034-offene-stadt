@@ -1,0 +1,16 @@
+{
+  "name": "12034 – Offene Stadt",
+  "short_name": "12034",
+  "description": "Eine offene 3D-Stadt am Meer: fahren, fliegen und bis ins Weltall.",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "background_color": "#170d25",
+  "theme_color": "#170d25",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

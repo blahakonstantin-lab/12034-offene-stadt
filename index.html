@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>12034 – Offene Stadt</title>
+<meta name="description" content="Eine offene 3D-Stadt am Meer im Browser: zu Fuß gehen, Auto, Motorrad und Boot fahren, fliegen, Raketen starten und bis ins Weltall. Für Handy und Computer.">
+<meta name="theme-color" content="#170d25">
+<meta property="og:type" content="website"><meta property="og:locale" content="de_DE"><meta property="og:url" content="https://blahakonstantin-lab.github.io/12034-offene-stadt/">
+<meta property="og:title" content="12034 – Offene Stadt"><meta property="og:description" content="Eine offene 3D-Stadt am Meer im Browser: zu Fuß gehen, Auto, Motorrad und Boot fahren, fliegen, Raketen starten und bis ins Weltall. Für Handy und Computer.">
+<meta property="og:image" content="https://blahakonstantin-lab.github.io/12034-offene-stadt/vorschau.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="icon" href="icon-192.png" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="css/ui.css">
+</head>
+<body data-mode="title">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="M4 8l8-4 8 4v8.4l-8 4-8-4zM4 8l8 4 8-4M12 12v8.4M8 6l8 4"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13.4 3L5.5 13.6h5.7L10.4 21l8.1-10.8h-5.8z"/></symbol>
+  <symbol id="i-glass" viewBox="0 0 24 24"><path d="M7.4 3h9.2l-.8 5.6a3.8 3.8 0 0 1-7.6 0zM12 12.4V20M8.4 20.4h7.2"/></symbol>
+  <symbol id="i-wing" viewBox="0 0 24 24"><path d="M2.5 13.6c4.6-.6 7.4-5 13-5.8 3.2-.4 5.4.8 6 2.8-.9 3-4.2 4.2-9.6 4.2H5.6zM8.4 14.9v3.3M15.4 14.4v3.8M6.4 18.4h4M13.4 18.4h4"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4.4L3.4 6.6v13L9 17.4l6 2.2 5.6-2.2v-13L15 6.6zM9 4.4v13M15 6.6v13"/></symbol>
+  <symbol id="i-car" viewBox="0 0 24 24"><path d="M5.2 10.8l1.5-4.3A1.9 1.9 0 0 1 8.5 5.2h7a1.9 1.9 0 0 1 1.8 1.3l1.5 4.3M4.4 10.8h15.2a1.2 1.2 0 0 1 1.2 1.2v5H3.2v-5a1.2 1.2 0 0 1 1.2-1.2zM5.6 17v2.2M18.4 17v2.2M6.8 13.9h1M16.2 13.9h1"/></symbol>
+  <symbol id="i-set" viewBox="0 0 24 24"><path d="M4 7h8.4M17.6 7H20M4 17h2.4M11.6 17H20"/><circle cx="15" cy="7" r="2.5"/><circle cx="9" cy="17" r="2.5"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.4 9.4a2.7 2.7 0 1 1 3.9 2.5c-.9.4-1.3 1-1.3 1.9M12 16.8v.1"/></symbol>
+  <symbol id="i-boat" viewBox="0 0 24 24"><path d="M3 14.6h18l-2.3 4a2.2 2.2 0 0 1-1.9 1.1H7.2a2.2 2.2 0 0 1-1.9-1.1z"/><path d="M6.6 14.6V9.8h6.3l4 4.8M9.4 9.8V6"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.6l2.9 6.2 6.7.8-5 4.6 1.4 6.7-6-3.4-6 3.4 1.4-6.7-5-4.6 6.7-.8z"/></symbol>
+  <symbol id="i-crown" viewBox="0 0 24 24"><path d="M4.4 17.6L3.4 8l4.7 3.6L12 5.4l3.9 6.2L20.6 8l-1 9.6z"/></symbol>
+  <symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.4 15.6V8.7l3.6 4.4 3.6-4.4v6.9"/></symbol>
+  <symbol id="i-shop" viewBox="0 0 24 24"><path d="M5 8.4h14l1 11.6H4zM8.4 10.8V7.4a3.6 3.6 0 0 1 7.2 0v3.4"/></symbol>
+  <symbol id="i-gate" viewBox="0 0 24 24"><path d="M4.6 20.4V11a7.4 7.4 0 0 1 14.8 0v9.4M8.4 20.4V11.4a3.6 3.6 0 0 1 7.2 0v9M2.8 20.4h18.4"/></symbol>
+  <symbol id="i-ufo" viewBox="0 0 24 24"><path d="M2.6 13.2c0-1.9 4.2-3.3 9.4-3.3s9.4 1.4 9.4 3.3-4.2 3.3-9.4 3.3-9.4-1.4-9.4-3.3zM7.6 10.3a4.4 4.4 0 0 1 8.8 0M7.4 18.4l-1.2 2.2M16.6 18.4l1.2 2.2M12 19v2.4"/></symbol>
+  <symbol id="i-hub" viewBox="0 0 24 24"><path d="M12 2.8v18.4M12 5h6.2l2.3 2.4-2.3 2.4H12zM12 11.6H5.8L3.5 14l2.3 2.4H12z"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M5.5 5.5l13 13M18.5 5.5l-13 13"/></symbol>
+  <symbol id="i-cam" viewBox="0 0 24 24"><path d="M3.4 8h3.4l1.6-2.6h7.2L17.2 8h3.4v11H3.4z"/><circle cx="12" cy="13.2" r="3.4"/></symbol>
+  <symbol id="i-horn" viewBox="0 0 24 24"><path d="M4 9.8v4.4h3.2L13 18.4V5.6L7.2 9.8zM16.4 9a4.4 4.4 0 0 1 0 6M19 6.6a8 8 0 0 1 0 10.8"/></symbol>
+  <symbol id="i-note" viewBox="0 0 24 24"><path d="M9.4 17.2V5.6l9.4-1.9v11.6M9.4 9.4l9.4-1.9"/><circle cx="6.9" cy="17.4" r="2.5"/><circle cx="16.3" cy="15.5" r="2.5"/></symbol>
+  <symbol id="i-exit" viewBox="0 0 24 24"><path d="M10 4.6H4.8v14.8H10M9.6 12h10.6M16 7.8l4.2 4.2-4.2 4.2"/></symbol>
+  <symbol id="i-jump" viewBox="0 0 24 24"><path d="M12 16.4V4.6M6.8 9.8L12 4.6l5.2 5.2M5.6 20.4h12.8"/></symbol>
+  <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.6 5.2a4.6 4.6 0 0 1 5.6 5.9l-3-.6-1.7-1.7-.9-3.6zM14.9 11.4 6.4 20a2.05 2.05 0 0 1-2.9-2.9l8.6-8.5M20.2 11.1a4.6 4.6 0 0 1-5.3 1.6M11.3 9.1a4.6 4.6 0 0 1 3.3-3.9"/></symbol>
+  <symbol id="i-ski" viewBox="0 0 24 24"><path d="M2.5 14.5h13.2l5.3-3.1c-1.3-1.6-3.2-2.4-5.4-2.4h-1.8l-2.4 3H5.6M12.6 9l-1.9-2.6h-2M2.5 14.5c.4 1.6 1.4 2.4 3 2.4h9.3c2.6 0 4.8-1.8 6.2-5.5M2.5 20.2c1.6 0 1.6-1 3.2-1s1.6 1 3.2 1 1.6-1 3.2-1 1.6 1 3.2 1 1.6-1 3.2-1 1.6 1 3 1"/></symbol>
+  <symbol id="i-moto" viewBox="0 0 24 24"><circle cx="5.3" cy="15.8" r="3.5"/><circle cx="18.7" cy="15.8" r="3.5"/><path d="M5.3 15.8l3.6-4.9h6.3l3.5 4.9M8.9 10.9l3 4.9h2.9M16.2 7.3h2.5l1.1 1.9M15.2 10.9l1.9-3.6M7 8.8h4.2"/></symbol>
+  <symbol id="i-park" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M12 8.8v4M12 15.3v.1M4.3 6.3a9.8 9.8 0 0 0 0 11.4M19.7 6.3a9.8 9.8 0 0 1 0 11.4"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M5.5 15.2L12 8.7l6.5 6.5"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M5.5 8.8L12 15.3l6.5-6.5"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M15.2 5.5L8.7 12l6.5 6.5"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M8.8 5.5l6.5 6.5-6.5 6.5"/></symbol>
+  <symbol id="i-low" viewBox="0 0 24 24"><path d="M2.8 18.4h18.4M6.6 18.4a5.4 5.4 0 0 1 10.8 0M12 5.2v3.6M4.6 9.2l2.4 2.2M19.4 9.2L17 11.4"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.6M12 18.8v2.6M2.6 12h2.6M18.8 12h2.6M5.4 5.4l1.8 1.8M16.8 16.8l1.8 1.8M18.6 5.4l-1.8 1.8M7.2 16.8l-1.8 1.8"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.6 14.6A8 8 0 1 1 9.8 4.4a6.4 6.4 0 0 0 9.8 10.2z"/></symbol>
+  <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3.4c3.6 4.4 5.8 7.4 5.8 10.6a5.8 5.8 0 0 1-11.6 0c0-3.2 2.2-6.2 5.8-10.6z"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M6 21V3.8M6 4.8h11.4l-2.6 3.8 2.6 3.8H6"/></symbol>
+  <symbol id="i-me" viewBox="0 0 24 24"><path d="M12 3.2l6.8 17-6.8-3.8-6.8 3.8z"/></symbol>
+  <symbol id="i-taxi" viewBox="0 0 24 24"><path d="M9.4 5.4V3h5.2v2.4M5.2 11.2l1.5-4.5a1.9 1.9 0 0 1 1.8-1.3h7a1.9 1.9 0 0 1 1.8 1.3l1.5 4.5M4.4 11.2h15.2a1.2 1.2 0 0 1 1.2 1.2v4.8H3.2v-4.8a1.2 1.2 0 0 1 1.2-1.2zM5.6 17.2v2.2M18.4 17.2v2.2"/></symbol>
+  <symbol id="i-rail" viewBox="0 0 24 24"><path d="M7 3.6h10a2.4 2.4 0 0 1 2.4 2.4v8.4a3 3 0 0 1-3 3H7.6a3 3 0 0 1-3-3V6A2.4 2.4 0 0 1 7 3.6zM4.6 11h14.8M12 3.8V11M8.2 14.2h.1M15.8 14.2h.1M3 20.8h18"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><path d="M6 10.8h12v9H6zM8.4 10.8V7.6a3.6 3.6 0 0 1 7.2 0v3.2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M4.8 12.6l4.8 4.8L19.2 7"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7.6 4.8l11.2 7.2-11.2 7.2z"/></symbol>
+  <symbol id="i-wheel" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.6"/><path d="M3.4 10.6c3.4-.8 5.2-.8 6.2 0M20.6 10.6c-3.4-.8-5.2-.8-6.2 0M12 14.6V21"/></symbol>
+  <symbol id="i-turn" viewBox="0 0 24 24"><rect x="3" y="9" width="14" height="8.5" rx="1.6"/><path d="M13.6 4.6a7.2 7.2 0 0 1 6.8 6.8M20.5 11.6l1.7-2.5M20.5 11.6l-2.6-1.6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-rocket" viewBox="0 0 24 24"><path d="M12 2.6c3 2.3 4.4 5.4 4.4 9.2v4.4H7.6v-4.4c0-3.8 1.4-6.9 4.4-9.2zM7.6 12.6l-3 3.2v3.4l3-1.6M16.4 12.6l3 3.2v3.4l-3-1.6M10.2 19.2l1.8 2.6 1.8-2.6"/><circle cx="12" cy="9.6" r="1.7"/></symbol>
+  <symbol id="i-plane" viewBox="0 0 24 24"><path d="M12 2.8c.9 0 1.5 1 1.5 2.4v4.2l7 4.6v2l-7-2.2v4.4l2.2 1.6v1.4L12 20.2l-3.7 1v-1.4l2.2-1.6v-4.4l-7 2.2v-2l7-4.6V5.2c0-1.4.6-2.4 1.5-2.4z"/></symbol>
+  <symbol id="i-del" viewBox="0 0 24 24"><path d="M8.6 5.4h11.8v13.2H8.6L3 12zM11.6 9.2l5.6 5.6M17.2 9.2l-5.6 5.6"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="12" r="4"/><path d="M12 12h9M17.6 12v3.4M20.6 12v2.6"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></symbol>
+  <symbol id="i-earth" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3.6 9.4c3 .6 4.4 2 4.2 4.2-.2 2 1.6 2.4 1.8 4.8M20.4 9.2c-2.6 0-4.6.8-4.4 2.8.2 2.2 2.8 1.6 2.6 4.4M9 3.6c.6 1.6 2.2 2.2 4 1.6"/></symbol>
+  <symbol id="i-dock" viewBox="0 0 24 24"><path d="M9.4 9.4h5.2v5.2H9.4zM2.6 8.2h4.2v7.6H2.6zM17.2 8.2h4.2v7.6h-4.2zM6.8 12h2.6M14.6 12h2.6M12 9.4V5.6M12 14.6v3.8"/></symbol>
+</defs></svg>
+
+<div id="stage">
+  <canvas id="c" aria-label="3D-Ansicht der Stadt"></canvas>
+
+  <div id="hud">
+    <div id="nav"><canvas id="radar" width="240" height="240" role="button" aria-label="Karte öffnen"></canvas><span id="plate"></span></div>
+    <button id="task" hidden><span class="pic"><svg><use id="taskI" href="#i-box"/></svg></span><span class="txt"><b id="taskT"></b><span id="taskA"></span></span><em id="taskC" hidden></em></button>
+    <div id="top"><span id="law" role="img" aria-label="Fahndung" hidden><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg></span><span id="purse"><b id="cr">0</b><svg><use href="#i-coin"/></svg></span><button id="hubB" class="rb" aria-label="Hub öffnen"><svg><use href="#i-menu"/></svg></button></div>
+    <div id="side">
+      <button id="out" class="rb car fly" aria-label="Aussteigen"><svg><use href="#i-exit"/></svg></button>
+      <button id="cam" class="rb car fly" aria-label="Kamera wechseln"><svg><use href="#i-cam"/></svg></button>
+      <button id="radio" class="rb car" aria-label="Radiosender wechseln"><svg><use href="#i-note"/></svg></button>
+      <button id="horn" class="rb car" aria-label="Hupe"><svg><use href="#i-horn"/></svg></button>
+    </div>
+    <div id="hp" hidden role="status" aria-label="Zustand des Autos"><svg><use href="#i-car"/></svg><b id="hpN">100 %</b><i id="hpB"></i></div>
+    <div id="bag" hidden></div>
+    <div id="pin" hidden><span class="drop"><svg><use id="pinI" href="#i-flag"/></svg></span><b id="pinD"></b></div>
+    <div id="keys" aria-label="Tasten" hidden></div>
+    <div id="toast" role="status" hidden></div>
+    <div id="big" role="status" hidden><b id="bigT"></b><span id="bigS"></span></div>
+    <div id="gauge"><b id="kmh">0</b><span id="alt">km/h</span><i id="gaugeP"></i></div>
+    <button id="ask" hidden><span class="pic"><svg><use id="askI" href="#i-car"/></svg></span><span class="txt"><b id="askT">Einsteigen</b><span id="askN"></span></span><kbd>E</kbd></button>
+    <div id="stick" class="idle"><i></i><div id="knob"><svg><use href="#i-wheel"/></svg></div><span id="stickL">Gehen</span></div>
+    <div id="arrows"><span id="aL" role="button" aria-label="Nach links lenken"><svg><use href="#i-left"/></svg></span><span id="aR" role="button" aria-label="Nach rechts lenken"><svg><use href="#i-right"/></svg></span></div>
+    <button id="jump" class="rb big foot" aria-label="Springen"><svg><use href="#i-jump"/></svg></button>
+    <button id="brk" class="pedal car fly"><i></i><i></i><i></i><span>Bremse</span></button>
+    <button id="gas" class="pedal car fly"><i></i><i></i><i></i><i></i><i></i><span>Gas</span></button>
+    <button id="hbr" class="rb big car" aria-label="Handbremse"><svg><use href="#i-park"/></svg></button>
+    <button id="up" class="rb big fly" aria-label="Steigen"><svg><use href="#i-up"/></svg></button>
+    <button id="down" class="rb big fly" aria-label="Sinken"><svg><use href="#i-down"/></svg></button>
+    <button id="lift" class="disc" aria-label="Fliegen"><svg><use href="#i-wing"/></svg><span>Fliegen</span></button>
+    <button id="boost" aria-label="Raketenschub"><svg><use href="#i-rocket"/></svg><span>Rakete</span></button>
+  </div>
+
+  <section id="hub" hidden aria-label="Hub">
+    <header id="bar1"><b class="nr">12034</b><nav id="rail">
+      <button data-tab="go"><svg><use href="#i-gate"/></svg><span>Hub</span></button>
+      <button data-tab="map"><svg><use href="#i-map"/></svg><span>Karte</span></button>
+      <button data-tab="jobs"><svg><use href="#i-box"/></svg><span>Missionen</span></button>
+      <button data-tab="cars"><svg><use href="#i-car"/></svg><span>Garage</span></button>
+      <button data-tab="shop"><svg><use href="#i-shop"/></svg><span>Shop</span></button>
+      <button data-tab="set"><svg><use href="#i-set"/></svg><span>Einstellungen</span></button>
+      </nav>
+      <button id="purse2" aria-label="Münzen, Shop öffnen"><b id="cr2">0</b><svg><use href="#i-coin"/></svg></button><button id="hubX"><svg><use href="#i-play"/></svg><span>Weiter</span></button></header>
+
+    <div class="pane roll" data-pane="go">
+      <h2>Hub-Center</h2>
+      <p id="orteN" class="say" role="status"></p>
+      <div id="orte"></div>
+    </div>
+
+    <div class="pane" data-pane="map">
+      <canvas id="mapC" aria-label="Karte. Tippen setzt ein Ziel."></canvas>
+      <div id="mapZ"><button id="zIn" class="rb" aria-label="Näher"><svg><use href="#i-plus"/></svg></button><button id="zOut" class="rb" aria-label="Weiter weg"><svg><use href="#i-minus"/></svg></button><button id="zMe" class="rb" aria-label="Zu mir"><svg><use href="#i-me"/></svg></button></div>
+      <div id="spot"><span class="pic"><svg><use id="spotI" href="#i-flag"/></svg></span><span class="txt"><b id="spotT">Tippe auf die Karte</b><span id="spotA">Setz ein Ziel oder nimm ein Taxi dorthin.</span></span><button id="spotGo" class="main" hidden>Ziel setzen</button><button id="spotTaxi" class="alt" hidden></button></div>
+    </div>
+
+    <div class="pane roll" data-pane="jobs">
+      <div id="jobNow"></div>
+      <h2>Eigene Mission</h2>
+      <div class="opts" id="plan">
+        <div class="opt"><span>Fracht</span><div class="seg" id="planK" role="group" aria-label="Fracht"><button data-v="paket">Paket</button><button data-v="eil">Eilsendung</button><button data-v="glas">Zerbrechlich</button><button data-v="luft">Luftpost</button></div></div>
+        <div class="opt"><span>Wohin</span><div class="seg wrap" id="planW" role="group" aria-label="Wohin"></div></div>
+        <div class="opt" id="planFar"><span>Strecke</span><div class="seg" id="planF" role="group" aria-label="Strecke"><button data-v="0">Kurz</button><button data-v="1">Mittel</button><button data-v="2">Weit</button></div></div>
+        <div class="opt"><span>Pakete</span><div class="slide"><small>1</small><input type="range" id="planN" min="1" max="8" step="1" aria-label="Anzahl der Pakete"><small>8</small><b id="planNV">3</b></div></div>
+        <div class="opt"><span>Zeit</span><div class="seg" id="planT" role="group" aria-label="Zeit"><button data-v="0">Viel</button><button data-v="1">Normal</button><button data-v="2">Knapp</button><button data-v="3">Kein Limit</button></div></div>
+        <div class="opt"><span>Polizei</span><div class="seg" id="planL" role="group" aria-label="Polizei"><button data-v="0">Keine</button><button data-v="1">1 Stern</button><button data-v="2">2 Sterne</button><button data-v="3">3 Sterne</button></div></div>
+      </div>
+      <div id="planBox"><p id="planA" role="status"></p><span id="planM"><b id="planP"></b><svg><use href="#i-coin"/></svg></span><button id="planGo" class="main">Mission starten</button></div>
+      <h2>Fertige Aufträge</h2>
+      <div id="jobList"></div>
+      <div id="stats"></div>
+    </div>
+
+    <div class="pane" data-pane="cars">
+      <div id="carHead"><h2 id="carN"></h2><p id="carK"></p></div>
+      <button id="carP" class="rb big" aria-label="Voriges Auto"><svg><use href="#i-left"/></svg></button>
+      <button id="carQ" class="rb big" aria-label="Nächstes Auto"><svg><use href="#i-right"/></svg></button>
+      <div id="carBox"><div id="carS"></div><div id="carC" role="group" aria-label="Lackfarbe"></div><button id="carB" class="main"></button></div>
+    </div>
+
+    <div class="pane roll" data-pane="shop">
+      <div id="shopA">
+        <div id="shopL"><p id="shopTop"><b id="shopC">0</b><svg><use href="#i-coin"/></svg></p><p class="say">So viele Münzen hast du. Damit kaufst du in der Garage ein.</p>
+        <button id="shopCode"><svg><use href="#i-key"/></svg><span class="txt"><b>Code eingeben</b><span>+20 000 Münzen</span></span></button></div>
+        <div><h2>Münzen kaufen</h2><p id="shopN" role="status">Diese Münzen kosten echtes Geld. Bezahlen ist noch nicht eingerichtet, es wird also nichts abgebucht.</p><div id="packs"></div></div>
+      </div>
+    </div>
+
+    <div class="pane roll" data-pane="set">
+      <div class="seg" id="setS" role="group" aria-label="Bereich"><button data-v="opts"><svg><use href="#i-set"/></svg>Einstellungen</button><button data-v="guide"><svg><use href="#i-help"/></svg>Anleitung</button></div>
+      <div id="setA">
+      <div class="opts">
+        <div class="opt"><span>Tageszeit</span><div class="seg" id="tod2" role="group" aria-label="Tageszeit"><button data-v="0"><svg><use href="#i-low"/></svg>Abendsonne</button><button data-v="1"><svg><use href="#i-sun"/></svg>Mittag</button><button data-v="2"><svg><use href="#i-moon"/></svg>Dämmerung</button></div></div>
+        <div class="opt"><span>Straßen</span><div class="seg" id="wet" role="group" aria-label="Straßen"><button data-v="false">Trocken</button><button data-v="true"><svg><use href="#i-drop"/></svg>Nass</button></div></div>
+        <div class="opt touchonly"><span>Lenkung</span><div class="seg" id="ctl" role="group" aria-label="Lenkung"><button data-v="true">Zwei Pfeile</button><button data-v="false">Schieber</button></div></div>
+        <div class="opt"><span>Lenkstärke</span><div class="slide"><small>sanft</small><input type="range" id="steer" min="1" max="10" step="1" aria-label="Empfindlichkeit der Lenkung"><small>direkt</small><b id="steerV">6</b></div></div>
+        <div class="opt"><span>Fliegende Autos</span><div class="seg" id="fly" role="group" aria-label="Welche Autos fliegen können"><button data-v="one">Nur Raketenauto</button><button data-v="all">Alle Autos</button></div></div>
+        <div class="opt"><span>Unfallschäden</span><div class="seg" id="hurt" role="group" aria-label="Unfallschäden"><button data-v="yes">Echt</button><button data-v="no">Aus</button></div></div>
+        <div class="opt"><span>Umsehen</span><div class="seg" id="look" role="group" aria-label="Empfindlichkeit beim Umsehen"><button data-v="0.65">Ruhig</button><button data-v="1">Normal</button><button data-v="1.5">Flink</button></div></div>
+        <div class="opt keysonly"><span>Tastenliste im Bild</span><div class="seg" id="keyO" role="group" aria-label="Tastenliste im Bild"><button data-v="true">Zeigen</button><button data-v="false">Ausblenden</button></div></div>
+        <div class="opt"><span>Ton</span><div class="seg" id="snd" role="group" aria-label="Ton"><button data-v="0">Aus</button><button data-v="0.45">Leise</button><button data-v="1">Laut</button></div></div>
+        <div class="opt"><span>Anzeigen</span><div class="seg" id="size" role="group" aria-label="Größe der Anzeigen"><button data-v="0.88">Klein</button><button data-v="1">Normal</button><button data-v="1.14">Groß</button></div></div>
+        <div class="opt" id="turnO"><span>Bild</span><div class="seg" id="quer" role="group" aria-label="Ausrichtung"><button data-v="false">Hochformat</button><button data-v="true"><svg><use href="#i-turn"/></svg>Querformat</button></div></div>
+        <div class="opt"><span>Grafik</span><div class="seg" id="qual" role="group" aria-label="Grafik"><button data-v="auto">Auto</button><button data-v="low">Flüssig</button><button data-v="mid">Schön</button><button data-v="high">Maximal</button></div></div>
+      </div>
+      <p id="qualN" hidden>Die neue Grafikstufe gilt nach „Weiter“. Die Stadt lädt dann neu, dein Stand bleibt.</p>
+      </div>
+      <div id="setB" hidden>
+      <div class="how">
+        <div class="touchonly"><b>Zu Fuß</b><p>Links ziehen und gehen, ganz nach außen ziehen und laufen. Rechts wischen und umsehen.</p></div>
+        <div class="touchonly"><b>Im Auto</b><p>Mit den zwei Pfeilen links lenkst du: tippen oder halten. Rechts sind Gas und Bremse. Stehst du, fährt die Bremse rückwärts.</p></div>
+        <div class="touchonly"><b>Raketenauto</b><p>Halte „Rakete“ und in fünf Sekunden bist du auf 800 km/h. Der Schub geht nie aus. Tippe auf „Fliegen“ und das Auto hebt ab. Rechts steigst und sinkst du, mit Gas geht es vorwärts, mit den Pfeilen in die Kurve. „Landen“ setzt das Auto wieder auf. Wie stark die Lenkung reagiert, stellst du in den Einstellungen ein.</p></div>
+        <div class="touchonly"><b>Motorrad</b><p>Motorräder und Roller stehen am Straßenrand, zwei gleich neben dem Start. Tippe auf „Aufsteigen“. Die Pfeile legen dich in die Kurve, viel Gas hebt das Vorderrad. Bei einem harten Aufprall fliegst du vom Sitz und stehst wieder auf.</p></div>
+        <div class="touchonly"><b>Im Flugzeug</b><p>Gas halten, und wenn du schnell genug bist, den Pfeil nach oben. Die zwei Pfeile links legen dich in die Kurve. Tippst du auf „Autopilot“, landet das Flugzeug von selbst.</p></div>
+        <div class="touchonly"><b>Im Gleiter und im UFO</b><p>Mit den Pfeilen rechts steigen und sinken, mit Gas und Bremse vor und zurück. Zum Aussteigen landen.</p></div>
+        <div class="keysonly"><b>Zu Fuß</b><p><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> gehen, <kbd>←</kbd><kbd>→</kbd> oder Maus umsehen, <kbd>Umschalt</kbd> laufen, <kbd>Leer</kbd> springen, <kbd>E</kbd> einsteigen</p></div>
+        <div class="keysonly"><b>Im Auto</b><p><kbd>W</kbd> Gas, <kbd>S</kbd> Bremse, <kbd>A</kbd><kbd>D</kbd> lenken, <kbd>Leer</kbd> Handbremse, <kbd>V</kbd> Kamera, <kbd>H</kbd> Hupe, <kbd>R</kbd> Radio, <kbd>F</kbd> aussteigen, <kbd>E</kbd> reparieren</p></div>
+        <div class="keysonly"><b>Raketenauto</b><p><kbd>Umschalt</kbd> Rakete bis 800 km/h, <kbd>G</kbd> abheben und landen, <kbd>Leer</kbd> steigen, <kbd>C</kbd> sinken, <kbd>W</kbd> Schub, <kbd>S</kbd> bremsen, <kbd>A</kbd><kbd>D</kbd> Kurven</p></div>
+        <div class="keysonly"><b>Motorrad</b><p><kbd>E</kbd> aufsteigen, <kbd>W</kbd> Gas, <kbd>S</kbd> Bremse, <kbd>A</kbd><kbd>D</kbd> in die Kurve legen</p></div>
+        <div class="keysonly"><b>Im Flugzeug</b><p><kbd>W</kbd> Schub, <kbd>S</kbd> weniger Schub und Bremse, <kbd>Leer</kbd> steigen, <kbd>C</kbd> sinken, <kbd>A</kbd><kbd>D</kbd> Kurven, <kbd>E</kbd> Autopilot</p></div>
+        <div class="keysonly"><b>Im Gleiter und im UFO</b><p><kbd>Leer</kbd> steigen, <kbd>Umschalt</kbd> sinken, <kbd>W</kbd><kbd>S</kbd> vor und zurück, <kbd>A</kbd><kbd>D</kbd> drehen, <kbd>E</kbd> mit dem UFO ins All</p></div>
+        <div class="keysonly"><b>Im Weltall</b><p><kbd>W</kbd> Schub, <kbd>S</kbd> bremsen, <kbd>A</kbd><kbd>D</kbd> drehen, <kbd>Leer</kbd> und <kbd>C</kbd> Nase hoch und runter, <kbd>Umschalt</kbd> Rakete, <kbd>E</kbd> hinfliegen und andocken</p></div>
+        <div class="keysonly"><b>Immer</b><p><kbd>M</kbd> Karte, <kbd>P</kbd> oder <kbd>Esc</kbd> Hub, <kbd>T</kbd> blendet die Tastenliste rechts ein und aus. Reagieren die Tasten nicht, klick einmal ins Bild. Ein Gamepad geht auch.</p></div>
+        <div><b>Raketenplatz</b><p>Die Insel mit der Rakete liegt direkt vor dem Strand, am Ende der Sternwartestraße. Drück am Pult vor dem Leitstand den roten Knopf und schau dem Start zu. Oder steig unten am Turm in die Rakete und flieg selbst.</p></div>
+        <div><b>Weltall und UFOs</b><p>Oben schweben die Raumstation, die Ringstation und die UFO-Station. Dreh die Nase zu einer Station, tipp auf „Hinfliegen“ und der Bordrechner bringt dich bis ans Dock. In der UFO-Station suchst du dir ein UFO aus und steigst ein. Mit „Zur Erde“ fliegst du damit über die Stadt, ab 100 Metern Höhe geht es wieder ins All. Danach steht das UFO auch in deiner Garage.</p></div>
+        <div><b>Unfälle</b><p>Beulen, gerissene Scheiben und kaputte Lichter bleiben am Auto. Oben rechts siehst du, wie gut es noch ist. Je tiefer der Wert, desto weniger Leistung hat der Motor. Halt an und tippe auf „Reparieren“.</p></div>
+        <div><b>Hub-Center</b><p>Öffne das Menü oben rechts. Unter „Hub“ tippst du auf einen Stadtteil, den Flughafen oder das Weltall und bist sofort dort. In den Stadtteilen stehen auch Hub-Tore: Geh oder fahr hindurch, such dir ein Ziel aus und du kommst dort aus dem Tor.</p></div>
+        <div><b>Eigene Missionen</b><p>Unter „Missionen“ stellst du selbst ein, was du lieferst, wohin, wie viele Pakete es sind, wie knapp die Zeit ist und ob dich die Polizei jagt. Je schwerer, desto mehr Münzen gibt es.</p></div>
+        <div><b>Münzen</b><p>Münzen verdienst du mit Lieferungen. Im Shop gibt es 20 000 Münzen für den richtigen Code.</p></div>
+        <div><b>Polizei</b><p>Rammst du einen Streifenwagen oder nimmst vor seinen Augen ein Auto, jagt er dich. Bis zu drei Sterne zeigen, wie viele hinter dir her sind. Bleib außer Sicht, dann hängst du sie ab. Hältst du an, kostet es ein Bußgeld.</p></div>
+        <div><b>Radio</b><p>Der Knopf mit der Note wechselt im Auto und im Boot den Sender: Palmenwelle, Strandbar oder aus.</p></div>
+        <div><b>Boote und Jetskis</b><p>Zwei Jetskis liegen am Strand vor dem Start im Wasser, zwei weitere und zwei Motorboote am Steg. In der Garage kommst du mit einem Tipp direkt aufs Wasser. Gib Gas und lenk wie im Auto. Aussteigen kannst du am Steg, am Strand und auf der Flughafeninsel.</p></div>
+        <div><b>Garage</b><p>Kauf Autos und Motorräder, lackier sie um und fahr sofort los. Geparkte Autos und Autos im Verkehr kannst du auch einfach nehmen. Ein Auto gibt es nur mit Code.</p></div>
+      </div>
+      <p id="src">Fahrzeuge nach „Car Concept“ © Eric Chadwick und Darmstadt Graphics Group GmbH, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, verändert, auf Grundlage des freien Modells „Free Concept Car 004“ von Unity Fan. Figuren aus MakeHuman (CC0), Asphalt von Poly Haven (CC0), Schriften Sofia Sans (OFL). Alles andere ist für dieses Spiel entstanden. Läden, Marken und Fahrzeuge sind erfunden.</p>
+      </div>
+    </div>
+
+    <div id="code" role="dialog" aria-label="Code eingeben" hidden>
+      <div id="codeBox"><div id="codeTop"><svg><use href="#i-key"/></svg><span id="codeV" role="status"></span></div><p id="codeN">Gib den Code ein.</p>
+      <div id="codeK"></div>
+      <div class="act"><button id="codeX" class="alt">Abbrechen</button><button id="codeGo" class="main">Freischalten</button></div></div>
+    </div>
+  </section>
+
+  <section id="start">
+    <div id="pic"></div>
+    <div id="title"><h1>12034</h1><p id="lead">Deine Stadt am Meer. Fahr los, heb ab, flieg bis ins All.</p></div>
+    <div id="deck">
+      <p id="note" hidden></p>
+      <button id="go"><i id="bar"></i><svg><use href="#i-play"/></svg><span id="goT">Spielen</span></button>
+      <div class="seg" id="tod" role="group" aria-label="Tageszeit"><button data-v="0"><svg><use href="#i-low"/></svg>Abendsonne</button><button data-v="1"><svg><use href="#i-sun"/></svg>Mittag</button><button data-v="2"><svg><use href="#i-moon"/></svg>Dämmerung</button></div>
+      <button id="turn" class="rb" aria-label="Bild drehen"><svg><use href="#i-turn"/></svg></button>
+    </div>
+  </section>
+
+  <div id="fade"></div>
+  <section id="err" hidden><div><h2>Das hat nicht geklappt</h2><p id="errT"></p><div class="act"><button id="retry" class="main">Nochmal versuchen</button><button id="lean" class="alt">Sparsam starten</button></div><p id="errD"></p></div></section>
+</div>
+
+<script src="js/gl.js"></script>
+<script src="js/shaders.js"></script>
+<script src="js/world.js"></script>
+<script src="js/render.js"></script>
+<script src="js/cars.js"></script>
+<script src="js/people.js"></script>
+<script src="js/cockpit.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/game.js"></script>
+<script src="js/jobs.js"></script>
+<script src="js/plan.js"></script>
+<script src="js/hud.js"></script>
+<script src="js/hub.js"></script>
+<script src="js/law.js"></script>
+<script src="js/port.js"></script>
+<script src="js/space.js"></script>
+<script src="js/pad.js"></script>
+<script src="js/ufo.js"></script>
+<script src="js/sea.js"></script>
+<script src="js/radio.js"></script>
+<script src="js/wing.js"></script>
+<script src="js/crash.js"></script>
+<script src="js/orte.js"></script>
+<script src="js/tor.js"></script>
+<script src="js/moto.js"></script>
+<script src="js/input.js"></script>
+<script src="js/boot.js"></script>
+</body>
+</html>
