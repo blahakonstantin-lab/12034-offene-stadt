@@ -93,7 +93,7 @@ function netMine() {
     v = c.v || 0; q = quatOf(c.rot || carRot(c.h, 0, 0)); x = c.x; y = c.y; z = (c.z || 0) + (c.dz || 0) + (c.fly || 0); b = c.col || 0;
     if (S.mode === 'space') { if (!pl) { m = 9; } else { m = 6; a = c.ufo ? 1 : 0; d = c.boost || 0; } } else if (c.rover) { m = 7; d = c.steer || 0; } else if (c.boat) { m = 2; a = Math.max(0, HK.indexOf(hullKey(c))); d = c.steer || 0; f |= (c.siren ? 8 : 0) | (c.spray ? 4 : 0); } else if (c.ufo) { m = 4; f |= c.legs ? 1 : 0; } else if (c.plane) { m = 5; a = Math.max(0, NPLANE.indexOf(NPLANE.find(k => PLANES[k] === c.plane))); d = c.thr || 0; f |= (c.up ? 1 : 0) | (c.own ? 2 : 0) | (c.siren ? 8 : 0); } else if (c.glide) m = 3;
     else { m = 1; a = Math.max(0, NCAR.indexOf(c.model)); d = c.steer || 0; e = c.fold || 0; f |= (c.state & 1) | (c.boost > .05 ? 4 : 0) | (c.siren ? 8 : 0) | (c.chute > .1 ? 16 : 0) | (c.hover ? 32 : 0); }
-  } else if (S.mode === 'float') m = 8; else if (m) a = S.seat || 1; else { if (pl === 5) x = Ufo.ang * WHEEL.R; if (S.air) f |= 2; if (S.chute) f |= 4; }
+  } else if (S.mode === 'float') m = 8; else if (m) a = S.seat || 1; else { if (pl === 5) x = Ufo.ang * WHEEL.R; if (S.air) f |= 2; if (S.chute) f |= 4; if (Tun.dance) f |= 8; }
   return [pl, m, r2(x), r2(y), r2(z), r3(q[0]), r3(q[1]), r3(q[2]), r2(v), a, b, r2(d), r2(e), f];
 }
 function netTell(now, force) { // only when something has changed, and a sign of life every second
@@ -164,6 +164,7 @@ function netFrame(dt) { // once per picture: moves everybody and sorts them into
 }
 function netMan(p, o, dt, here) { // on foot: standing, walking or running, whatever fits the speed
   const m = p.man || (p.man = { ph: Math.random(), hs: 1, net: p }), v = Math.abs(o.v), clip = v < .35 ? 1 : v < 4 ? 0 : 2, inf = Men.info && Men.info[Men.kinds[p.kind]]; if (!inf) return; Object.assign(m, { kind: p.kind, seed: netSkin(p) + (here === 2 ? 128 : 0), clip, x: o.x, y: o.y, z: o.z, zz: o.z, h: o.a, rot: null }); m.ph = (m.ph + (clip === 1 ? dt * .16 : clip === 2 ? v / inf.run * dt : v / inf.walk * dt)) % 1;
+  if (o.m === 0 && o.f & 8 && Men.tanz && v < .6) Object.assign(m, { clip: tanzClip(p.kind, Math.floor(Haus.beat / 16 + p.n) % 3), ph: (Haus.beat / 4) % 1 }); // dances in the club
   if (o.m === 0 && o.f & 2 && !(o.f & 4) && o.u[2] < -14) { const r = carRot(o.a, -1.25, 0); Object.assign(m, { rot: r, clip: 1, z: o.z + 1, zz: o.z + 1 }); } // falls flat, arms and legs in the wind
   if (o.m === 8) { const r = carRot(o.a, o.b * .7 - .25, 0), q = at3(r, [0, -.1, -1.55], [o.x, o.y, o.z]); Object.assign(m, { x: q[0], y: q[1], z: q[2], zz: q[2], rot: r, clip: 1 }); p.up = .5; }
   else if (here === 5) { let a = (o.x / WHEEL.R - Ufo.ang) % 6.2832; if (a > Math.PI) a -= 6.2832; if (a < -Math.PI) a += 6.2832; if (Math.abs(a) > 1.1) { p.see = false; return; } const c = Math.cos(a), s = Math.sin(a), r = mul3([c, 0, -s, 0, 1, 0, s, 0, c], carRot(o.a, 0, 0)); Object.assign(m, { x: WHEEL.x + WHEEL.R * s, z: WHEEL.z + WHEEL.R * (1 - c), rot: r }); m.zz = m.z; p.x = m.x; p.z = m.z; }

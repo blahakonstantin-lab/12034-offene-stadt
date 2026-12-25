@@ -9,7 +9,7 @@ const FM = [
 const rHz = m => 440 * Math.pow(2, (m - 69) / 12);
 
 function radioBus() { // everything runs through a soft low-pass and an echo
-  const c = Snd.ctx, g = c.createGain(), lp = c.createBiquadFilter(), d = c.createDelay(1.5), fb = c.createGain(), dl = c.createBiquadFilter(); g.gain.value = 0; lp.type = dl.type = 'lowpass'; lp.frequency.value = 8200; dl.frequency.value = 2300; d.delayTime.value = .46; fb.gain.value = .30; g.connect(lp); lp.connect(Snd.out); d.connect(dl); dl.connect(fb); fb.connect(d); dl.connect(g); Object.assign(Radio, { bus: g, send: d, ctx: c });
+  const c = Snd.ctx, g = c.createGain(), lp = c.createBiquadFilter(), d = c.createDelay(1.5), fb = c.createGain(), dl = c.createBiquadFilter(); g.gain.value = 0; lp.type = dl.type = 'lowpass'; lp.frequency.value = 8200; dl.frequency.value = 2300; d.delayTime.value = .46; fb.gain.value = .30; g.connect(lp); lp.connect(Snd.out); d.connect(dl); dl.connect(fb); fb.connect(d); dl.connect(g); Object.assign(Radio, { bus: g, send: d, lp, ctx: c });
 }
 // one tone: pitch, start, length, loudness, wave, brightness, {a attack, end brightness, echo, detune, wob vibrato, dec fades like a string}
 function rNote(f, t, len, vol, type, cut, o = {}) {
@@ -48,8 +48,8 @@ function strandbar(n, t, d) {
 
 // ---------------------------------------------------------------- playing
 function radioTick() { // called ten times a second: writes the notes of the next moments into the sound system
-  const c = Snd.ctx; if (!c) return; const st = FM[Radio.i] || FM[0], on = !!(S.car && (S.mode === 'drive' || S.car.hover) && !S.car.rover && !R.space && st.play); if (!on && !Radio.on) return; if (Radio.ctx !== c) radioBus();
-  if (on !== Radio.on) { Radio.on = on; Radio.t = 0; Radio.bus.gain.cancelScheduledValues(c.currentTime); if (on && Radio.told !== Radio.i) { Radio.told = Radio.i; toastLater('Radio: ' + st.name, 2.2); } } ramp(Radio.bus.gain, on ? st.vol * (S.cam ? .62 : .85) : 0, on ? .5 : .12); if (!on) return;
+  const c = Snd.ctx; if (!c) return; const room = S.car ? null : hausTune(), st = room ? TUNES[room.q.tune] : FM[Radio.i] || FM[0], on = !!room || !!(S.car && (S.mode === 'drive' || S.car.hover) && !S.car.rover && !R.space && st.play); if (!on && !Radio.on) return; if (Radio.ctx !== c) radioBus(); if (on && Radio.st !== st) { Radio.st = st; Radio.step = 0; Radio.t = 0; }
+  if (on !== Radio.on) { Radio.on = on; Radio.t = 0; Radio.bus.gain.cancelScheduledValues(c.currentTime); if (on && !room && Radio.told !== Radio.i) { Radio.told = Radio.i; toastLater('Radio: ' + st.name, 2.2); } } ramp(Radio.bus.gain, on ? room ? st.vol * room.v : st.vol * (S.cam ? .62 : .85) : 0, on ? room ? .25 : .5 : .12); ramp(Radio.lp.frequency, room ? room.cut : 8200, .15); if (!on) return;
   const d = 60 / st.bpm / 4, now = c.currentTime; Radio.send.delayTime.value = d * 3; if (Radio.t < now) Radio.t = now + .06; for (let k = 0; k < 8 && Radio.t < now + .42; k++) { st.play(Radio.step, Radio.t + (st.swing && Radio.step % 2 ? d * st.swing : 0), d); Radio.step++; Radio.t += d; }
 }
 function radioSay(st) { for (let i = Later.length - 1; i >= 0; i--) if (Later[i][0].startsWith('Radio')) Later.splice(i, 1); toast(st.play ? 'Radio: ' + st.name : 'Radio aus', 2.2); }

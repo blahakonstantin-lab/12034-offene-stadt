@@ -2,7 +2,7 @@
 'use strict';
 const Hub = { on: false, tab: 'go', offT: -1e9 };
 function hubOpen(tab) {
-  if (S.mode === 'title' || S.fading) return; if (document.exitPointerLock) document.exitPointerLock(); inputRest(); Hub.on = true; S.paused = true; document.body.classList.add('hubbed'); show('hub', true); hud(); hubTab(tab || Hub.tab); if (Snd.ctx) ramp(Snd.out.gain, 0, .1);
+  if (S.mode === 'title' || S.fading) return; extraClose(); if (document.exitPointerLock) document.exitPointerLock(); inputRest(); Hub.on = true; S.paused = true; document.body.classList.add('hubbed'); show('hub', true); hud(); hubTab(tab || Hub.tab); if (Snd.ctx) ramp(Snd.out.gain, 0, .1);
 }
 function hubClose() {
   Tor.via = null;

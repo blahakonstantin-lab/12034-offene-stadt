@@ -100,14 +100,14 @@ function gridInst(list, colour) {
 }
 
 function buildWorld(j, buf) {
-  const gl = G.gl;
+  const gl = G.gl; hausPlan(j, buf);
   // facades
   const n = j.nv, vb = gl.createBuffer(), ib = gl.createBuffer(), idx = new Uint32Array(n / 4 * 6);
   for (let q = 0, o = 0; q < n; q += 4) { idx[o++] = q; idx[o++] = q + 1; idx[o++] = q + 2; idx[o++] = q; idx[o++] = q + 2; idx[o++] = q + 3; }
   gl.bindVertexArray(null);
   gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, new Uint8Array(buf, 0, n * 24), gl.STATIC_DRAW);
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
-  W.vao = gl.createVertexArray(); gl.bindVertexArray(W.vao);
+  W.vbo = vb; W.vao = gl.createVertexArray(); gl.bindVertexArray(W.vao);
   gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
   const at = (i, c, t, nm, o) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, c, t, nm, 24, o); };
   at(0, 3, gl.SHORT, true, 0); at(1, 2, gl.BYTE, true, 6); at(2, 2, gl.UNSIGNED_SHORT, false, 8); at(3, 2, gl.UNSIGNED_SHORT, true, 12); at(4, 4, gl.UNSIGNED_BYTE, true, 16); at(5, 2, gl.UNSIGNED_BYTE, false, 20);
@@ -127,7 +127,7 @@ function buildWorld(j, buf) {
   gl.bindVertexArray(null);
   W.gcount = gx.length;
   // instances
-  const gap = p => Math.abs(p.x - 235) < 9.4 && p.y < -421.5 && p.y > -521 || marGap(p), read = k => { const [o, c] = j.props[k] || [0, 0], a = new Int16Array(buf, o, c * 8), r = []; for (let i = 0; i < c; i++) r.push({ x: a[i * 8] / 50, y: a[i * 8 + 1] / 50, z: a[i * 8 + 2] / 40, r: a[i * 8 + 3] / 10000, s: a[i * 8 + 4] / 1000, p: a[i * 8 + 5], c: a[i * 8 + 6] }); return r.filter(p => !gap(p)); };
+  const gap = p => Math.abs(p.x - 235) < 9.4 && p.y < -421.5 && p.y > -521 || marGap(p) || hausGap(p), read = k => { const [o, c] = j.props[k] || [0, 0], a = new Int16Array(buf, o, c * 8), r = []; for (let i = 0; i < c; i++) r.push({ x: a[i * 8] / 50, y: a[i * 8 + 1] / 50, z: a[i * 8 + 2] / 40, r: a[i * 8 + 3] / 10000, s: a[i * 8 + 4] / 1000, p: a[i * 8 + 5], c: a[i * 8 + 6] }); return r.filter(p => !gap(p)); };
   for (const k in PROPS) W.inst[k] = gridInst(read(k), PROPS[k][3]);
   const trees = read('tree');
   for (let t = 0; t < 5; t++) W.inst['tree' + t] = gridInst(trees.filter(p => p.p === t), 'x');
@@ -154,7 +154,7 @@ function collide(p, rad, z) {
     const c = W.cg.get(i + ',' + k);
     if (!c) continue;
     for (const r of c.r) {
-      if (z > r[4]) continue;
+      if (z > r[4] || z < r[5] && rad < .6) continue; // r[5]: open below this height for people, not for cars
       const nx = clamp(p.x, r[0], r[2]), ny = clamp(p.y, r[1], r[3]);
       let dx = p.x - nx, dy = p.y - ny, d = Math.hypot(dx, dy);
       if (d >= rad) continue;
@@ -230,8 +230,8 @@ function buildSignMesh() {
     for (let q = 0; q < 4; q++) { const a = q === 1 || q === 2 ? 1 : -1, b = q >= 2 ? 1 : -1, o = (i * 4 + q) * 8; f[o] = cx + rx * a * ww / 2; f[o + 1] = cy + ry * a * ww / 2; f[o + 2] = cz + b * h / 2; f[o + 3] = uc + a * .25 * k; f[o + 4] = v0 + (b > 0 ? 1.5 : 78.5) / 2048; f[o + 5] = nx; f[o + 6] = ny; f[o + 7] = 0; }
     ix.set([i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3], i * 6);
   });
-  W.svao = gl.createVertexArray(); gl.bindVertexArray(W.svao);
-  const b = gl.createBuffer(), e = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, f, gl.STATIC_DRAW); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, e); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, ix, gl.STATIC_DRAW);
+  if (W.sbuf) { W.sbuf.forEach(x => gl.deleteBuffer(x)); gl.deleteVertexArray(W.svao); } W.svao = gl.createVertexArray(); gl.bindVertexArray(W.svao);
+  const b = gl.createBuffer(), e = gl.createBuffer(); W.sbuf = [b, e]; gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, f, gl.STATIC_DRAW); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, e); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, ix, gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 32, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 32, 12); gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 3, gl.FLOAT, false, 32, 20);
   gl.bindVertexArray(null); W.scount = ix.length;
 }

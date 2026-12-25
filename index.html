@@ -17,6 +17,15 @@
 <body data-mode="title">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <symbol id="i-box" viewBox="0 0 24 24"><path d="M4 8l8-4 8 4v8.4l-8 4-8-4zM4 8l8 4 8-4M12 12v8.4M8 6l8 4"/></symbol>
+  <symbol id="i-cup" viewBox="0 0 24 24"><path d="M5 8.6h11.4v5.6a4.6 4.6 0 0 1-4.6 4.6H9.6A4.6 4.6 0 0 1 5 14.2zM16.4 10h1.8a2.4 2.4 0 0 1 0 4.8h-1.9M4 21h13.4M8.4 3.2c-.8 1-.8 1.9 0 2.8M12.8 3.2c-.8 1-.8 1.9 0 2.8"/></symbol>
+  <symbol id="i-pizza" viewBox="0 0 24 24"><path d="M3.4 6.4C8.6 3 15.4 3 20.6 6.4L12 21zM4.9 9c4.3-2.6 9.9-2.6 14.2 0M9.6 11.4v.1M13.8 11v.1M11.8 15v.1"/></symbol>
+  <symbol id="i-bag" viewBox="0 0 24 24"><path d="M4.6 8h14.8l-1.3 12.4H5.9zM8.6 10.6V7a3.4 3.4 0 0 1 6.8 0v3.6M9 14.4c1.8 1.6 4.2 1.6 6 0"/></symbol>
+  <symbol id="i-game" viewBox="0 0 24 24"><path d="M7.4 7.4h9.2a5 5 0 0 1 4.9 4l.7 3.6a2.7 2.7 0 0 1-4.7 2.2l-1.6-2H8.1l-1.6 2A2.7 2.7 0 0 1 1.8 15l.7-3.6a5 5 0 0 1 4.9-4zM8 9.9v3.4M6.3 11.6h3.4M15.4 10.4v.1M17.4 12.6v.1"/></symbol>
+  <symbol id="i-frame" viewBox="0 0 24 24"><path d="M3.6 4h16.8v16H3.6zM6.8 7.2h10.4v9.6H6.8zM6.8 15l3-3.4 2.4 2.6 2-2 3 3.2"/></symbol>
+  <symbol id="i-shirt" viewBox="0 0 24 24"><path d="M8.6 3.6L3 7l2 4.2 2.4-1v10.2h9.2V10.2l2.4 1L21 7l-5.6-3.4a3.4 3.4 0 0 1-6.8 0z"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.4C10 4.8 7.2 4.4 3.4 4.8v13.6c3.8-.4 6.6 0 8.6 1.6 2-1.6 4.8-2 8.6-1.6V4.8C16.8 4.4 14 4.8 12 6.4zM12 6.4V20"/></symbol>
+  <symbol id="i-cat" viewBox="0 0 24 24"><path d="M5 20.4v-7.6L4 5l4.4 3.2a9 9 0 0 1 7.2 0L20 5l-1 7.8c0 4.6-3 7.6-7 7.6-1.6 0-7 0-7 0zM9 12.6v.1M15 12.6v.1M11 15.4l1 .8 1-.8"/></symbol>
+  <symbol id="i-bed" viewBox="0 0 24 24"><circle cx="7.4" cy="12.4" r="1.9"/><path d="M3 5.4v14M3 16h18v3.4M21 16v-2.6a3 3 0 0 0-3-3h-7V16M3 10.6h2.4"/></symbol>
   <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13.4 3L5.5 13.6h5.7L10.4 21l8.1-10.8h-5.8z"/></symbol>
   <symbol id="i-glass" viewBox="0 0 24 24"><path d="M7.4 3h9.2l-.8 5.6a3.8 3.8 0 0 1-7.6 0zM12 12.4V20M8.4 20.4h7.2"/></symbol>
   <symbol id="i-wing" viewBox="0 0 24 24"><path d="M2.5 13.6c4.6-.6 7.4-5 13-5.8 3.2-.4 5.4.8 6 2.8-.9 3-4.2 4.2-9.6 4.2H5.6zM8.4 14.9v3.3M15.4 14.4v3.8M6.4 18.4h4M13.4 18.4h4"/></symbol>
@@ -120,6 +129,7 @@
     <button id="fotoS" aria-label="Foto machen"><i></i></button>
     <div id="fotoP" hidden><img id="fotoI" alt="Dein Foto"><p id="fotoH"></p><div><button id="fotoSave" class="main">Foto sichern</button><button id="fotoPX" class="alt">Weiter fotografieren</button></div></div>
   </section>
+  <section id="extra" hidden role="dialog"><header id="exTop"><h2 id="exT"></h2><span id="exN" role="status"></span><button id="exX" class="rb" aria-label="Schließen"><svg><use href="#i-x"/></svg></button></header><div id="exB"></div></section>
   <section id="hub" hidden aria-label="Hub">
     <header id="bar1"><b class="nr">12034</b><nav id="rail">
       <button data-tab="go"><svg><use href="#i-gate"/></svg><span>Hub</span></button>
@@ -258,6 +268,7 @@
         <div><b>Online mit Freunden</b><p>Öffne im Menü „Online“. Ihr seht euch in derselben Stadt gehen, fahren und fliegen. Steht ein Freund mit seinem Auto neben dir, tippe auf „Mitfahren“. „Hin“ bringt dich direkt zu ihm. Mit der Sprechblase rufst du etwas zu, am Laptop mit den Tasten <kbd>1</kbd> bis <kbd>8</kbd>. Bei einem Rennen gewinnt der Schnellste Münzen.</p></div>
         <div><b>Yachthafen</b><p>An den Stegen westlich vom Kanal liegen vier Boote zum Kaufen: ein Rennboot mit 220 km/h, eine Segelyacht, eine Yacht und die Superyacht Aurelia mit Pool und Landeplatz. Tippe davor auf „Ansehen“, dort kannst du sie auch Probe fahren. Auf deiner Yacht kannst du an Bord gehen, über alle Decks laufen und mit „Rundfahrt“ den Kapitän durch die Bucht fahren lassen. Zum Selberfahren gehst du ganz nach oben ans Steuer oder steigst von der Seite ein. Am Ende der Mole steht ein Leuchtturm zum Hinaufsteigen.</p></div>
         <div><b>Heliport</b><p>Am Ende der Seepromenade führt ein Steg hinaus aufs Meer. Auf runden Plattformen stehen neun Hubschrauber zum Ansehen und Probefliegen, der rote Kolibri vorne ist für alle da. Im Monarch und im Palazzo tippst du in der Luft auf „In den Salon“: Du sitzt hinten im Sessel und der Pilot fliegt eine Runde. Falke und Samariter haben Blaulicht (<span class="touchonly">Hupe</span><span class="keysonly"><kbd>H</kbd></span>). Der Kranich wirft Wasser ab (<span class="touchonly">„Wasser“</span><span class="keysonly"><kbd>G</kbd></span>) und löscht brennende Autos. Schweb tief über dem Meer, dann füllt sich der Tank wieder.</p></div>
+        <div><b>Offene Häuser</b><p>An der Seepromenade kannst du neun Häuser betreten, die Türen gehen von selbst auf. Im Hotel Astoria Nova spielst du Klavier, schläfst bis zur nächsten Tageszeit oder fährst mit dem Lift auf die Dachterrasse mit Pool und Fernrohr. Im Club Nebel tippst du auf der leuchtenden Tanzfläche auf „Tanzen“. In der Spielhalle wirfst du eine Münze in den Automaten und gewinnst bei der Kometenjagd bis zu 400 Münzen am Tag. Dazu gibt es Galerie, Café, Pizzeria, Supermarkt, das Modehaus mit Umkleiden für neue Outfits und die Buchhandlung mit Geschichten und der Katze Komma. Essen und Trinken machen dich eine Zeit lang schneller.</p></div>
         <div><b>Piratensteg</b><p>Der lange Steg liegt am Strand zwischen Raketenplatz und Heliport. Geh an Bord der Roten Krake: Du läufst über alle Decks, schaust in die Kajüte und kletterst in den Ausguck. Neben einer Kanone tippst du auf „Feuer“, am Steuer schießt <span class="touchonly">der Knopf mit dem Blitz</span><span class="keysonly"><kbd>H</kbd></span> alle auf einmal ab. Auf dem Meer schwimmen Flöße mit Zielscheiben, jeder Treffer bringt Münzen. Am Steg liegen auch ein Hausboot zum Hineingehen, ein Löschboot mit Wasserwerfern, ein Polizeiboot und das Tragflügelboot, das ab 40 km/h über dem Wasser schwebt. Die Gondel und das Sumpfboot am Strand sind für alle da. Das Sumpfboot fährt auch an Land.</p></div>
         <div><b>Speedboot Flunder</b><p>Der flache Katamaran liegt ganz hinten am Heliport, dort beginnt das offene Meer. Mit Vollgas schafft er 1000 km/h in sechs Sekunden und 3000 km/h, wenn du weit genug geradeaus fährst. Taucht vorne Land auf, warnt er dich rechtzeitig.</p></div>
         <div><b>Flugzeughalle</b><p>Die Halle steht rechts auf der Flughafeninsel. Geh zu einer Maschine und tippe auf „Ansehen“, dort kaufst du sie oder machst einen Probeflug. Hubschrauber, Heißluftballon und Düsenrucksack starten überall, der Düsenrucksack fliegt mit <span class="touchonly">„Rakete“</span><span class="keysonly"><kbd>Umschalt</kbd></span> bis zu 5000 km/h. Mit dem Hubschrauber landest du auch auf Dächern und auf dem Deck der Aurelia. Das Wasserflugzeug startet im Yachthafen und landet auf dem Meer. Doppeldecker und Düsenjet fliegen Loopings und Rollen, <span class="touchonly">tippe dafür auf „Trick“</span><span class="keysonly">drück dafür <kbd>G</kbd></span>.</p></div>
@@ -317,6 +328,8 @@
 <script src="js/yacht.js"></script>
 <script src="js/boote.js"></script>
 <script src="js/boote2.js"></script>
+<script src="js/haus.js"></script>
+<script src="js/laeden.js"></script>
 <script src="js/luft.js"></script>
 <script src="js/heli.js"></script>
 <script src="js/welt.js"></script>

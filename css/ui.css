@@ -371,3 +371,30 @@ body:not(.touch) #netSays{counter-reset:s}body:not(.touch) #netSays button::befo
 #fotoP{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:.8rem;background:rgba(23,13,37,.95);padding:1rem}
 #fotoT{position:absolute;left:50%;top:calc(1.2rem + env(safe-area-inset-top));transform:translateX(-50%);margin:0;padding:.5rem 1rem;border-radius:.55rem;background:var(--see);font-weight:700;opacity:0;pointer-events:none;text-align:center;max-width:70%}#fotoT.on{animation:fot 5s ease-out}@keyframes fot{0%,80%{opacity:1}100%{opacity:0}}#fotoP img{max-width:min(92vw,60rem);max-height:62vh;border:.5rem solid #fff;border-bottom-width:1.6rem;border-radius:.2rem;-webkit-touch-callout:default}#fotoP p{margin:0;color:var(--g);text-align:center}#fotoP div{display:flex;gap:.7rem}#fotoP div button{min-height:3rem;padding:.2rem 1.3rem;border-radius:.55rem;font-weight:700}
 .turned #fotoP img{max-width:min(92vh,60rem);max-height:62vw}.upright #fotoC{width:auto;left:.8rem;right:.8rem;transform:none;bottom:calc(8.6rem + env(safe-area-inset-bottom))}.flat #fotoC{padding:.2rem .8rem .5rem}.flat #fotoC input{height:1.9rem}.flat #fotoG{grid-template-columns:repeat(3,2.7rem)}.flat #fotoG button{height:2.7rem}
+
+/* windows of the houses: machine, piano, book */
+.extraon #hud{visibility:hidden}
+#extra{position:absolute;inset:0;z-index:6;display:grid;grid-template-rows:auto minmax(0,1fr);background:linear-gradient(180deg,#170d25,#2a1240)}
+#exTop{display:flex;align-items:center;gap:.9rem;padding:.8rem .8rem .5rem 1.2rem}
+#exT{font-size:2rem;white-space:nowrap}
+#exN{flex:1;font-weight:700;font-size:1.05rem;color:var(--y)}
+#exB{position:relative;display:grid;place-items:center;min-height:0;padding:0 1rem 1rem}
+#exB .act{justify-content:center}
+#arc{display:block;border-radius:.6rem;touch-action:none;box-shadow:0 0 0 .16rem var(--p2),0 0 2.4rem rgba(255,77,141,.28)}
+#arcA{position:absolute;left:0;right:0;bottom:14%;flex-wrap:wrap}
+#extra.klavier{background:linear-gradient(180deg,rgba(23,13,37,0) 34%,rgba(23,13,37,.9) 62%);grid-template-rows:1fr auto auto}
+#extra.klavier #exTop{grid-row:2;padding-bottom:.3rem;text-shadow:var(--sh)}
+#extra.klavier #exB{grid-row:3;gap:.7rem}
+#klav{position:relative;display:flex;width:min(62rem,100%);height:min(13rem,38vh);border-radius:.5rem .5rem .8rem .8rem;background:#0c0713;padding:.5rem .4rem .4rem;touch-action:none;cursor:pointer}
+#klav span{display:flex;align-items:flex-end;justify-content:center;border-radius:0 0 .36rem .36rem}
+#klav .w{flex:1;margin:0 .06rem;background:linear-gradient(180deg,#d9d2e4,#fff 30%);color:#5a4a72}
+#klav .b{position:absolute;top:.5rem;height:58%;background:linear-gradient(180deg,#060309,#2a1f38);color:#cfc0e2;box-shadow:0 .16rem .3rem rgba(0,0,0,.5)}
+#klav .w.on{background:linear-gradient(180deg,#ffb27a,#ff4d8d)}#klav .b.on{background:#ff4d8d}
+#klav i{font-style:normal;font-weight:700;font-size:.9rem;padding-bottom:.4rem;pointer-events:none}
+#seite{width:min(40rem,100%);max-height:100%;overflow:auto;background:#f6ead2;color:#33203a;border-radius:.3rem .8rem .8rem .3rem;padding:1.6rem 1.8rem 1.1rem;box-shadow:inset .7rem 0 1rem -.6rem rgba(90,50,30,.45),0 .6rem 2rem rgba(0,0,0,.45);touch-action:pan-y}
+#seite h3{font:800 2rem/1.05 D,"Arial Narrow",sans-serif;margin:0 0 .7rem}
+#seite p{margin:0 0 1rem;font-size:1.16rem;line-height:1.5}
+#seite span{font-weight:700;font-size:.95rem;color:#8a5a4a}
+#extra.buch #exB{grid-template-rows:minmax(0,1fr) auto;gap:.8rem}
+.upright #exT{font-size:1.8rem}.upright #exN{font-size:.98rem}
+.flat #exTop{padding-top:.4rem;padding-bottom:.2rem}.flat #seite{padding:.9rem 1.3rem .6rem}.flat #seite p{font-size:1.02rem;line-height:1.36;margin-bottom:.5rem}.flat #seite h3{font-size:1.5rem;margin-bottom:.3rem}

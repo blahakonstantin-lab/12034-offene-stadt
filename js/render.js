@@ -203,7 +203,7 @@ function drawMesh(P, l, part) { // part 0 opaque, 1 glass
 function commonU(P, vp, cam) {
   const gl = G.gl, u = P.u, s = PRESET[R.preset], L = R.li; gl.useProgram(P.p); R.cu = [vp, cam];
   gl.uniformMatrix4fv(u.uVP, false, vp); gl.uniform3fv(u.uCam, cam); if (u.uSun) gl.uniform3fv(u.uSun, R.sun); if (u.uSunE) gl.uniform3fv(u.uSunE, L.sunE); if (u.uFogA) gl.uniform3fv(u.uFogA, R.fogA); if (u.uFogS) gl.uniform3fv(u.uFogS, R.fogS); if (u.uStreet) gl.uniform3fv(u.uStreet, R.street);
-  if (u.uSH) gl.uniform3fv(u.uSH, L.sh); if (u.uFogP) gl.uniform4f(u.uFogP, s.fog[0] * R.fogDensity, s.fog[1], R.preset === 2 ? 1 : 0, R.wet); if (u.uRoom) gl.uniform4fv(u.uRoom, s.room); if (u.uMisc) gl.uniform4f(u.uMisc, R.time % 7200, R.pix, R.hl || 0, L.sunE[0] > 0 ? 1 : 0);
+  if (u.uSH) gl.uniform3fv(u.uSH, L.sh); if (u.uFogP) gl.uniform4f(u.uFogP, s.fog[0] * R.fogDensity * (Tun.tele ? .3 : 1), s.fog[1], R.preset === 2 ? 1 : 0, R.wet); if (u.uRoom) gl.uniform4fv(u.uRoom, s.room); if (u.uMisc) gl.uniform4f(u.uMisc, R.time % 7200, R.pix, R.hl || 0, L.sunE[0] > 0 ? 1 : 0);
   if (u.uHall) { gl.uniform4fv(u.uHall, R.hall || [0, 0, 0, 0]); gl.uniform2fv(u.uHallP, R.hallP || [0, 0]); }
   if (u.uHLp) { gl.uniform3fv(u.uHLp, R.hlp || [0, 0, -99]); gl.uniform3fv(u.uHLd, R.hld || [0, 1, 0]); } if (u.uPanoMax) gl.uniform1f(u.uPanoMax, R.sk.max); if (u.uGndMax) gl.uniform1f(u.uGndMax, L.gnd); if (u.uBias) gl.uniform1f(u.uBias, .00002); if (u.uFacMax) gl.uniform1f(u.uFacMax, L.fac); if (u.uShM) gl.uniformMatrix4fv(u.uShM, false, R.shM);
   bindTex(P, 'uPano', gl.TEXTURE_2D, R.L.pano); bindTex(P, 'uGnd', gl.TEXTURE_2D, R.L.gnd); bindTex(P, 'uEnv', gl.TEXTURE_CUBE_MAP, R.cube[R.ci]); bindTex(P, 'uShT', gl.TEXTURE_2D, R.shD.t);
@@ -214,9 +214,14 @@ const SIGNR = { 1: [0, 1322 / 2048, 341.3 / 2048, 6], 7: [0, 1322 / 2048, 341.3 
 
 function drawQueue(P, part, only) {
   const gl = G.gl, D = P === R.prog.prop ? R.prog.dent : P === R.prog.glass ? R.prog.dentG : null; let kind = -1, bad = null;
-  for (const l of Q.list) { if (only && !only(l)) continue; if (l.dmg && D && D.u) { (bad = bad || []).push(l); continue; } const k = l.o.kind !== undefined ? l.o.kind : (l.o[2] || 0); if (k !== kind) { kind = k; if (P.u.uKind) gl.uniform1i(P.u.uKind, k); if (P.u.uSignR) gl.uniform4fv(P.u.uSignR, SIGNR[k] || SIGNR[1]); } if (P.u.uAlpha) gl.uniform1f(P.u.uAlpha, l.o.alpha || .55); drawMesh(P, l, part); }
+  const RM = P === R.prog.prop ? R.prog.room : null; let rooms = null;
+  for (const l of Q.list) { if (only && !only(l)) continue; if (l.o.room && RM && RM.u) { (rooms = rooms || []).push(l); continue; } if (l.dmg && D && D.u) { (bad = bad || []).push(l); continue; } const k = l.o.kind !== undefined ? l.o.kind : (l.o[2] || 0); if (k !== kind) { kind = k; if (P.u.uKind) gl.uniform1i(P.u.uKind, k); if (P.u.uSignR) gl.uniform4fv(P.u.uSignR, SIGNR[k] || SIGNR[1]); } if (P.u.uAlpha) gl.uniform1f(P.u.uAlpha, l.o.alpha || .55); drawMesh(P, l, part); }
+  if (rooms) { const cu = R.cu; commonU(RM, cu[0], cu[1]); gl.uniform1f(RM.u.uIn, 0); if (RM.u.uKind) gl.uniform1i(RM.u.uKind, 0); for (const l of rooms) { roomU(RM, l.o.room); drawMesh(RM, l, 0); } commonU(P, cu[0], cu[1]); }
   if (!bad) return; const cu = R.cu; commonU(D, cu[0], cu[1]); gl.uniform1f(D.u.uIn, 0); if (D.u.uOpen) gl.uniform1f(D.u.uOpen, R.uo || 0); if (D.u.uKind) gl.uniform1i(D.u.uKind, 0);
   for (const l of bad) { const d = l.dmg; gl.uniform1i(D.u.uDn, d.n); if (d.n) { gl.uniform4fv(D.u.uDa, d.A); gl.uniform4fv(D.u.uDb, d.B); } if (D.u.uAlpha) gl.uniform1f(D.u.uAlpha, l.o.alpha || .55); drawMesh(D, l, part); } commonU(P, cu[0], cu[1]);
+}
+async function roomLoad() { // rooms of houses
+  const a = program('room', VS_PROP, FS_PROP, ['ROOM'].concat(R.defs || fxDefs())), m = new Float32Array(108 * 4), n = new Float32Array(108 * 2); for (const k in MATS) { const q = MATS[k]; m.set(q.slice(0, 4), k * 4); n[k * 2] = q[4]; n[k * 2 + 1] = q[5] || 0; } await readyLater(a); if (R.lost) return; G.gl.useProgram(a.p); G.gl.uniform4fv(a.u.uMat, m); G.gl.uniform2fv(a.u.uMat2, n); R.prog.room = a;
 }
 // the two programs for damaged cars arrive after the start, in the background
 async function dentLoad() {
@@ -236,7 +241,7 @@ function shadowPass(cam, fwd, dyn) {
   const P = frustum(vp), N = R.q.shadow; gl.viewport(0, 0, N, N); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.depthFunc(gl.LESS); gl.disable(gl.BLEND); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.6, 3);
   if (key !== R.shKey) {
     R.shKey = key; gl.bindFramebuffer(gl.FRAMEBUFFER, R.shS.f); gl.clear(gl.DEPTH_BUFFER_BIT); let p = R.prog.shWorld; gl.useProgram(p.p); gl.uniformMatrix4fv(p.u.uVP, false, vp); gl.disable(gl.CULL_FACE); drawChunks(p, visChunks(P, cam, 2500));
-    clearQ(); gatherProps({ P, cam: c, max: 150, k: 1, low: true, skip: { sign: 1, bin: 1, planter: 1, dormer: 1, hvac: 1, chimney: 1, blade: 1 } }); gatherTrees({ P, cam: c, max: 190, shadow: true, low: true }); gatherNatur({ P, cam: c, shadow: true }); if (R.parkedShadow) R.parkedShadow(P, c); flushQ(); p = R.prog.shProp; gl.useProgram(p.p); gl.uniformMatrix4fv(p.u.uVP, false, vp); bindTex(p, 'uLA', gl.TEXTURE_2D, R.LA); drawQueue(p, 0);
+    clearQ(); gatherProps({ P, cam: c, max: 150, k: 1, low: true, skip: { sign: 1, bin: 1, planter: 1, dormer: 1, hvac: 1, chimney: 1, blade: 1 } }); gatherTrees({ P, cam: c, max: 190, shadow: true, low: true }); gatherNatur({ P, cam: c, shadow: true }); if (R.parkedShadow) R.parkedShadow(P, c); hausQueue(P, cam, true, false); flushQ(); p = R.prog.shProp; gl.useProgram(p.p); gl.uniformMatrix4fv(p.u.uVP, false, vp); bindTex(p, 'uLA', gl.TEXTURE_2D, R.LA); drawQueue(p, 0);
   }
   gl.bindFramebuffer(gl.READ_FRAMEBUFFER, R.shS.f); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, R.shD.f); gl.blitFramebuffer(0, 0, N, N, 0, 0, N, N, gl.DEPTH_BUFFER_BIT, gl.NEAREST);
   gl.bindFramebuffer(gl.FRAMEBUFFER, R.shD.f); if (dyn) { clearQ(); dyn(P, c, true); flushQ(); const p = R.prog.shProp; gl.useProgram(p.p); gl.uniformMatrix4fv(p.u.uVP, false, vp); bindTex(p, 'uLA', gl.TEXTURE_2D, R.LA); drawQueue(p, 0); if (R.drawMen) R.drawMen(R.prog.shMan, vp, P, c, true); }
