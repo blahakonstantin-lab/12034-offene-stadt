@@ -130,6 +130,7 @@ function initTargets() {
   const n = R.q.cube, cube = () => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_CUBE_MAP, t); gl.texStorage2D(gl.TEXTURE_CUBE_MAP, Math.floor(Math.log2(n)) + 1, gl.RGBA16F, n, n); texParams(gl.TEXTURE_CUBE_MAP, gl.LINEAR_MIPMAP_LINEAR, gl.LINEAR, gl.CLAMP_TO_EDGE); return t; };
   R.cube = [cube(), cube()]; R.ci = 0; R.cface = 0; R.cf = gl.createFramebuffer(); const d = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, d); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, n, n); gl.bindFramebuffer(gl.FRAMEBUFFER, R.cf); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, d);
   R.black = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, R.black); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255])); texParams(gl.TEXTURE_2D, gl.NEAREST, gl.NEAREST, gl.CLAMP_TO_EDGE);
+  R.white = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, R.white); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([255, 255, 255, 255])); texParams(gl.TEXTURE_2D, gl.NEAREST, gl.NEAREST, gl.CLAMP_TO_EDGE);
   R.fvao = gl.createVertexArray(); R.ib = gl.createBuffer(); R.ibN = 0;
   R.gvao = gl.createVertexArray(); gl.bindVertexArray(R.gvao); R.gb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, R.gb); for (let i = 0; i < 2; i++) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 4, gl.FLOAT, false, 32, i * 16); gl.vertexAttribDivisor(i, 1); } gl.bindVertexArray(null);
 }
@@ -207,7 +208,7 @@ function commonU(P, vp, cam) {
   if (u.uSH) gl.uniform3fv(u.uSH, L.sh); if (u.uFogP) gl.uniform4f(u.uFogP, s.fog[0] * R.fogDensity * (Tun.tele ? .3 : 1), s.fog[1], R.preset === 2 ? 1 : 0, R.wet); if (u.uRoom) gl.uniform4fv(u.uRoom, s.room); if (u.uMisc) gl.uniform4f(u.uMisc, R.time % 7200, R.pix, R.hl || 0, L.sunE[0] > 0 ? 1 : 0);
   if (u.uHall) { gl.uniform4fv(u.uHall, R.hall || [0, 0, 0, 0]); gl.uniform2fv(u.uHallP, R.hallP || [0, 0]); }
   if (u.uHLp) { gl.uniform3fv(u.uHLp, R.hlp || [0, 0, -99]); gl.uniform3fv(u.uHLd, R.hld || [0, 1, 0]); } if (u.uPanoMax) gl.uniform1f(u.uPanoMax, R.sk.max); if (u.uGndMax) gl.uniform1f(u.uGndMax, L.gnd); if (u.uBias) gl.uniform1f(u.uBias, .00002); if (u.uFacMax) gl.uniform1f(u.uFacMax, L.fac); if (u.uShM) gl.uniformMatrix4fv(u.uShM, false, R.shM);
-  bindTex(P, 'uPano', gl.TEXTURE_2D, R.L.pano); bindTex(P, 'uGnd', gl.TEXTURE_2D, R.L.gnd); bindTex(P, 'uEnv', gl.TEXTURE_CUBE_MAP, R.cube[R.ci]); bindTex(P, 'uShT', gl.TEXTURE_2D, R.shD.t);
+  bindTex(P, 'uPano', gl.TEXTURE_2D, R.L.pano); bindTex(P, 'uGnd', gl.TEXTURE_2D, R.L.gnd); bindTex(P, 'uLN', gl.TEXTURE_2D, Insel.tN || R.black); bindTex(P, 'uLD', gl.TEXTURE_2D, Insel.tD || R.white); if (u.uLand) gl.uniform1f(u.uLand, Insel.on && !R.space ? 1 : 0); bindTex(P, 'uEnv', gl.TEXTURE_CUBE_MAP, R.cube[R.ci]); bindTex(P, 'uShT', gl.TEXTURE_2D, R.shD.t);
   bindTex(P, 'uFA', gl.TEXTURE_2D_ARRAY, R.FA); bindTex(P, 'uFB', gl.TEXTURE_2D_ARRAY, R.FB); bindTex(P, 'uSA', gl.TEXTURE_2D_ARRAY, R.SA); bindTex(P, 'uSB', gl.TEXTURE_2D_ARRAY, R.SB); bindTex(P, 'uFac', gl.TEXTURE_2D, R.L.fac); bindTex(P, 'uRooms', gl.TEXTURE_2D, R.rooms); bindTex(P, 'uLA', gl.TEXTURE_2D, R.LA); bindTex(P, 'uLB', gl.TEXTURE_2D, R.LB); bindTex(P, 'uSign', gl.TEXTURE_2D, R.signT);
   if (R.bones) bindTex(P, 'uBones', gl.TEXTURE_2D, R.bones); fxU(P);
 }
@@ -237,12 +238,12 @@ function visChunks(P, cam, max) { const r = []; for (const c of W.chunks) { cons
 function shadowPass(cam, fwd, dyn) {
   const gl = G.gl; if (R.li.sunE[0] <= 0) { R.shM = R.shM || new Float32Array(16); return; }
   const l = R.sun, r = norm3(cross3([0, 0, 1], l)), u = cross3(l, r), E = R.q.shE || 62, st = 8, f = norm3([fwd[0], fwd[1], 0]);
-  let c = [cam[0] + f[0] * E * .52, cam[1] + f[1] * E * .52, 0]; const a = Math.round(dot3(c, r) / st) * st, b = Math.round(dot3(c, u) / st) * st, d = dot3([c[0], c[1], 0], l), ds = Math.round(d / 40) * 40;
+  let c = [cam[0] + f[0] * E * .52, cam[1] + f[1] * E * .52, 0]; c[2] = Math.round(shadeZ(c[0], c[1]) / 4) * 4; const a = Math.round(dot3(c, r) / st) * st, b = Math.round(dot3(c, u) / st) * st, d = dot3(c, l), ds = Math.round(d / 40) * 40;
   const o = [0, 1, 2].map(i => r[i] * a + u[i] * b + l[i] * ds), view = M4.view(o, r, u, [-l[0], -l[1], -l[2]]), pr = M4.ortho(E, E, -950, 260), vp = M4.mul(pr, view), key = [a, b, ds, R.preset].join(); R.shM = vp;
   const P = frustum(vp), N = R.q.shadow; gl.viewport(0, 0, N, N); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.depthFunc(gl.LESS); gl.disable(gl.BLEND); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.6, 3);
   if (key !== R.shKey) {
     R.shKey = key; gl.bindFramebuffer(gl.FRAMEBUFFER, R.shS.f); gl.clear(gl.DEPTH_BUFFER_BIT); let p = R.prog.shWorld; gl.useProgram(p.p); gl.uniformMatrix4fv(p.u.uVP, false, vp); gl.disable(gl.CULL_FACE); drawChunks(p, visChunks(P, cam, 2500));
-    clearQ(); gatherProps({ P, cam: c, max: 150, k: 1, low: true, skip: { sign: 1, bin: 1, planter: 1, dormer: 1, hvac: 1, chimney: 1, blade: 1 } }); gatherTrees({ P, cam: c, max: 190, shadow: true, low: true }); gatherNatur({ P, cam: c, shadow: true }); if (R.parkedShadow) R.parkedShadow(P, c); hausQueue(P, cam, true, false); flushQ(); p = R.prog.shProp; gl.useProgram(p.p); gl.uniformMatrix4fv(p.u.uVP, false, vp); bindTex(p, 'uLA', gl.TEXTURE_2D, R.LA); drawQueue(p, 0);
+    clearQ(); gatherProps({ P, cam: c, max: 150, k: 1, low: true, skip: { sign: 1, bin: 1, planter: 1, dormer: 1, hvac: 1, chimney: 1, blade: 1 } }); gatherTrees({ P, cam: c, max: 190, shadow: true, low: true }); gatherNatur({ P, cam: c, shadow: true }); if (R.parkedShadow) R.parkedShadow(P, c); hausQueue(P, cam, true, false); flushQ(); p = R.prog.shProp; gl.useProgram(p.p); gl.uniformMatrix4fv(p.u.uVP, false, vp); bindTex(p, 'uLA', gl.TEXTURE_2D, R.LA); drawQueue(p, 0); waldShade(vp, c);
   }
   gl.bindFramebuffer(gl.READ_FRAMEBUFFER, R.shS.f); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, R.shD.f); gl.blitFramebuffer(0, 0, N, N, 0, 0, N, N, gl.DEPTH_BUFFER_BIT, gl.NEAREST);
   gl.bindFramebuffer(gl.FRAMEBUFFER, R.shD.f); if (dyn) { clearQ(); dyn(P, c, true); flushQ(); const p = R.prog.shProp; gl.useProgram(p.p); gl.uniformMatrix4fv(p.u.uVP, false, vp); bindTex(p, 'uLA', gl.TEXTURE_2D, R.LA); drawQueue(p, 0); if (R.drawMen) R.drawMen(R.prog.shMan, vp, P, c, true); }
@@ -254,10 +255,10 @@ const FACES = [[[1, 0, 0], [0, 0, -1], [0, -1, 0]], [[-1, 0, 0], [0, 0, 1], [0, 
 function cubePass(pos, dyn) {
   const gl = G.gl, n = R.q.cube, back = 1 - R.ci, todo = R.cubeInit || R.q.small ? 1 : 12;
   for (let k = 0; k < todo; k++) {
-    if (R.cface === 0) R.cpos = pos.slice(); const cp = R.cpos || pos, [f, r, u] = FACES[R.cface], b = 1 - R.ci, vp = M4.mul(M4.persp(Math.PI / 2, 1, .4, 6000), M4.view(cp, r, u, f)), P = frustum(vp);
+    if (R.cface === 0) R.cpos = pos.slice(); const cp = R.cpos || pos, [f, r, u] = FACES[R.cface], b = 1 - R.ci, vp = M4.mul(M4.persp(Math.PI / 2, 1, .4, 9000), M4.view(cp, r, u, f)), P = frustum(vp);
     gl.bindFramebuffer(gl.FRAMEBUFFER, R.cf); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_CUBE_MAP_POSITIVE_X + R.cface, R.cube[b], 0); gl.viewport(0, 0, n, n); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.depthFunc(gl.LEQUAL); gl.clear(gl.DEPTH_BUFFER_BIT); gl.enable(gl.CULL_FACE); gl.disable(gl.BLEND); const sp = R.pix; R.pix = 2 / n; const hl = R.hl; R.hl = 0;
-    let p = R.prog.worldLo; commonU(p, vp, cp); drawChunks(p, visChunks(P, cp, 420)); p = R.prog.ground; commonU(p, vp, cp); gl.bindVertexArray(W.gvao); gl.drawElements(gl.TRIANGLES, W.gcount, gl.UNSIGNED_INT, 0); if (R.prog.isle && cp[1] < -430) portGround(vp, cp, P);
-    clearQ(); gatherTrees({ P, cam: cp, max: 170, imp: true }); if (dyn) dyn(P, cp, false, true); flushQ(); p = R.prog.prop; commonU(p, vp, cp); gl.uniform1f(p.u.uIn, 0); gl.disable(gl.CULL_FACE); drawQueue(p, 0); skyDraw(vp, cp, f, r, u, 1, 1); R.pix = sp; R.hl = hl;
+    let p = R.prog.worldLo; commonU(p, vp, cp); drawChunks(p, visChunks(P, cp, 420)); if (Insel.on && (cityOut(cp[0], cp[1]) || cp[2] > 25)) landDraw(vp, cp, P, 1.5); p = R.prog.ground; commonU(p, vp, cp); gl.bindVertexArray(W.gvao); gl.drawElements(gl.TRIANGLES, W.gcount, gl.UNSIGNED_INT, 0); if (Insel.sea && (cp[1] < -400 || cityOut(cp[0], cp[1]))) seaDraw(cp); if (R.prog.isle && cp[1] < -430) portGround(vp, cp, P);
+    clearQ(); gatherTrees({ P, cam: cp, max: 170, imp: true }); if (dyn) dyn(P, cp, false, true); flushQ(); p = R.prog.prop; commonU(p, vp, cp); gl.uniform1f(p.u.uIn, 0); gl.disable(gl.CULL_FACE); drawQueue(p, 0); if (cityOut(cp[0], cp[1])) waldDraw(vp, cp, P, 1); skyDraw(vp, cp, f, r, u, 1, 1); R.pix = sp; R.hl = hl;
     R.cface++; if (R.cface === 6) { R.cface = 0; gl.bindTexture(gl.TEXTURE_CUBE_MAP, R.cube[b]); gl.generateMipmap(gl.TEXTURE_CUBE_MAP); R.ci = b; }
   }
   R.cubeInit = true; (void back);
@@ -272,17 +273,18 @@ function renderFrame(v, hooks, dt) {
   const gl = G.gl, w = R.w, h = R.h, asp = w / h, ty = Math.tan(v.fovy / 2), tx = ty * asp; R.stats.draws = 0; R.stats.tris = 0; R.pix = 2 * ty / h; R.frame++;
   FX.waveOn = false; FX.mirOn = 0; fxLamps(v.p); natGrow(v.p); shadowPass(v.p, v.f, hooks.dyn); if (!R.q.lazy || !R.cubeInit || R.frame % 2) cubePass(hooks.cubePos || v.p, hooks.dyn);
   if (hooks.cockpit) hooks.cockpit(v, asp, 2); mirrorPass(v, hooks, asp); wavePlan(v.p);
-  const vp = M4.mul(M4.persp(v.fovy, asp, .22, 7000), M4.view(v.p, v.r, v.u, v.f)), P = frustum(vp); R.vp = vp;
+  const vp = M4.mul(M4.persp(v.fovy, asp, .22, R.farZ = 14000 + 2 * Math.max(0, v.p[2] - 900)), M4.view(v.p, v.r, v.u, v.f)), P = frustum(vp); R.vp = vp;
   gl.bindFramebuffer(gl.FRAMEBUFFER, R.ms ? R.ms.f : R.hdr.f); gl.viewport(0, 0, w, h); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true); gl.disable(gl.BLEND); gl.clearDepth(1); gl.clear(gl.DEPTH_BUFFER_BIT);
   if (hooks.cockpit) { gl.depthRange(0, .02); hooks.cockpit(v, asp, 0); gl.depthRange(.02, 1); }
   // props and vehicles first (they cover a lot of expensive ground)
   clearQ(); hooks.dyn(P, v.p, false); Q.layer = 1; gatherProps({ P, cam: v.p, max: 1200, k: R.q.far, n: R.q.nah }); gatherNatur({ P, cam: v.p }); if (!R.q.lazy && R.q.pom) gatherGrass({ P, cam: v.p }); Q.layer = 2; gatherTrees({ P, cam: v.p, max: 900, k: R.q.far, n: R.q.nah }); flushQ(); const all = Q.list, layer = n => Q.list = all.filter(l => l.layer === n);
   let p = R.prog.prop; commonU(p, vp, v.p); gl.uniform1f(p.u.uIn, 0); gl.enable(gl.CULL_FACE); layer(0); drawQueue(p, 0); gl.disable(gl.CULL_FACE); layer(1); drawQueue(p, 0); if (R.drawMen) { R.drawMen(R.prog.man, vp, P, v.p, false); }
   p = R.q.pom ? R.prog.world : R.prog.worldLo; commonU(p, vp, v.p); gl.enable(gl.CULL_FACE); drawChunks(p, visChunks(P, v.p, 4000));
-  p = R.prog.ground; commonU(p, vp, v.p); if (p.u.uWn) { gl.uniform1i(p.u.uWn, Sea.n); gl.uniform1f(p.u.uWs, Sea.ws); if (Sea.n) gl.uniform4fv(p.u.uWk, Sea.u); } gl.bindVertexArray(W.gvao); gl.drawElements(gl.TRIANGLES, W.gcount, gl.UNSIGNED_INT, 0); R.stats.draws++; if (R.prog.isle) portGround(vp, v.p, P); waveDraw(vp, v.p);
+  landDraw(vp, v.p, P); halmDraw(vp, v.p, P); p = R.prog.ground; commonU(p, vp, v.p); if (p.u.uWn) { gl.uniform1i(p.u.uWn, Sea.n); gl.uniform1f(p.u.uWs, Sea.ws); if (Sea.n) gl.uniform4fv(p.u.uWk, Sea.u); } gl.bindVertexArray(W.gvao); gl.drawElements(gl.TRIANGLES, W.gcount, gl.UNSIGNED_INT, 0); R.stats.draws++; if (Insel.sea) seaDraw(v.p); if (R.prog.isle) portGround(vp, v.p, P); waveDraw(vp, v.p);
   if (hooks.blobs) { const b = hooks.blobs(P, v.p); if (b.length) { p = R.prog.blob; gl.useProgram(p.p); gl.uniformMatrix4fv(p.u.uVP, false, vp); gl.bindVertexArray(R.gvao); gl.bindBuffer(gl.ARRAY_BUFFER, R.gb); gl.bufferData(gl.ARRAY_BUFFER, b, gl.STREAM_DRAW); gl.disable(gl.CULL_FACE); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -2); gl.enable(gl.BLEND); gl.blendFunc(gl.DST_COLOR, gl.ZERO); gl.depthMask(false); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, b.length / 8); gl.depthMask(true); gl.disable(gl.BLEND); gl.disable(gl.POLYGON_OFFSET_FILL); gl.enable(gl.CULL_FACE); R.stats.draws++; } }
   p = R.prog.sign; commonU(p, vp, v.p); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-2, -4); gl.bindVertexArray(W.svao); gl.drawElements(gl.TRIANGLES, W.scount, gl.UNSIGNED_INT, 0); gl.disable(gl.POLYGON_OFFSET_FILL);
   p = R.prog.prop; commonU(p, vp, v.p); gl.uniform1f(p.u.uIn, 0); gl.disable(gl.CULL_FACE); if (R.ms) gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); layer(2); drawQueue(p, 0); gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
+  waldDraw(vp, v.p, P);
   skyDraw(vp, v.p, v.f, v.r, v.u, tx, ty); if (R.prog.cloud && v.p[2] > 420) cloudDraw(vp, v.p, v.f, v.r, v.u, tx, ty);
   // transparent
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); p = R.prog.glass; commonU(p, vp, v.p); gl.uniform1f(p.u.uIn, 0); Q.list = all.filter(l => l.layer < 2); drawQueue(p, 1);
@@ -312,7 +314,7 @@ function post(dt, v) {
 async function loadScene(step) {
   const gl = G.gl, base = R.q.small ? 'a/s/' : 'a/', im = n => loadImage(base + n + '.webp'); let h, b;
   await step('Licht'); R.light = await loadJSON('a/light.json'); R.sky = await loadJSON('a/sky.json');
-  await step('Häuser'); [h, b] = await loadPack('a/world.json'); R.atlas = h.atlas; await rest(); buildWorld(h, b); b = null; await rest();
+  await step('Häuser'); [h, b] = await loadPack(Stadt.offen ? 'a/world.json' : 'a/world0.json'); R.atlas = h.atlas; await rest(); buildWorld(h, b); b = null; await rest();
   await step('Autos'); [h, b] = await loadPack('a/cars.json'); W.carInfo = h.cars; W.info = h.info; buildMeshes(h, b); b = null; await rest();
   await step('Straßen'); [h, b] = await loadPack('a/props.json'); W.propInfo = h.info; buildMeshes(h, b); buildImpostors([[9.551, 10.085], [8.142, 8.581], [8.067, 11.779], [7.180, 6.789], [12.900, 14.256], [2.649, 1.794]]); b = null; await rest();
   await step('Menschen'); [h, b] = await loadPack('a/people.json'); buildPeople(h, b); b = null; await rest();

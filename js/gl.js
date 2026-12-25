@@ -58,7 +58,7 @@ function ready(P) {
   for (let i = 0; i < n; i++) {
     const f = gl.getActiveUniform(P.p, i), key = f.name.replace('[0]', '');
     P.u[key] = gl.getUniformLocation(P.p, f.name);
-    if ([gl.SAMPLER_2D, gl.SAMPLER_2D_ARRAY, gl.SAMPLER_2D_SHADOW, gl.SAMPLER_CUBE].includes(f.type)) {
+    if ([gl.SAMPLER_2D, gl.SAMPLER_2D_ARRAY, gl.SAMPLER_2D_SHADOW, gl.SAMPLER_CUBE, gl.UNSIGNED_INT_SAMPLER_2D].includes(f.type)) {
       if (key === 'uShZ') { P.units[key] = 15; gl.uniform1i(P.u[key], 15); continue; } // plain depth of the shadow map: always the last place, with a sampler of its own
       P.units[key] = unit;
       gl.uniform1i(P.u[key], unit++);

@@ -96,7 +96,7 @@ function fxLamps(cam) {
 // ---------------------------------------------------------------- the mirror picture: the world seen from below the water
 function mirrorPass(v, hooks, asp) {
   FX.mirOn = 0; if (!FX.on.spiegel || !FX.ready || FX.tier < 2 && !Foto.on || R.space || Sea.state === 1) return; const p0 = v.p, canal = Math.abs(p0[0] + 190) < 150 && p0[1] > -440 && p0[1] < 480, near = canal || p0[1] < -395; if (!near || p0[2] < SEA + .25 || p0[2] > 130) return; if (v.f[2] > .55) return;
-  const gl = G.gl, M = mirSize(), z0 = SEA, flip = a => [a[0], a[1], -a[2]], p = [p0[0], p0[1], 2 * z0 - p0[2]], f = flip(v.f), r = flip(v.r), u = flip(v.u), view = M4.view(p, r, u, f), pr = M4.persp(v.fovy, asp, .22, 7000);
+  const gl = G.gl, M = mirSize(), z0 = SEA, flip = a => [a[0], a[1], -a[2]], p = [p0[0], p0[1], 2 * z0 - p0[2]], f = flip(v.f), r = flip(v.r), u = flip(v.u), view = M4.view(p, r, u, f), pr = M4.persp(v.fovy, asp, .22, 14000);
   // near plane laid onto the water, so that nothing below it gets into the picture
   const d = p[2] - z0 - .015, C = [r[2], u[2], -f[2], d], q = [(Math.sign(C[0]) + pr[8]) / pr[0], (Math.sign(C[1]) + pr[9]) / pr[5], -1, (1 + pr[10]) / pr[14]], k = 2 / (C[0] * q[0] + C[1] * q[1] + C[2] * q[2] + C[3] * q[3]); const P0 = frustum(M4.mul(pr, view)); pr[2] = C[0] * k; pr[6] = C[1] * k; pr[10] = C[2] * k + 1; pr[14] = C[3] * k; const vp = M4.mul(pr, view);
   gl.bindFramebuffer(gl.FRAMEBUFFER, M.f); gl.viewport(0, 0, M.w, M.h); gl.clearColor(0, 0, 0, 0); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.depthFunc(gl.LEQUAL); gl.disable(gl.BLEND); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.frontFace(gl.CW); gl.enable(gl.CULL_FACE); const sp = R.pix, w0 = FX.waveOn; R.pix = 2 * Math.tan(v.fovy / 2) / M.h; FX.waveOn = false; R.mirroring = true;
@@ -106,13 +106,14 @@ function mirrorPass(v, hooks, asp) {
 }
 
 // ---------------------------------------------------------------- the moving sea
-function wavePlan(cam) { FX.waveOn = !!(FX.on.wellen && FX.ready && R.prog.wave && !R.space && cam[1] < -330 && cam[2] < 160); FX.wx = cam[0]; FX.wy = cam[1]; FX.wr = 300 + Math.max(0, cam[2]) * 1.5; FX.waveK = FX.on.wellen ? 1 : .55; }
+const nearSea = cam => { if (cam[1] < -330 && Math.abs(cam[0]) < 900 || farOut(cam[0], cam[1])) return true; if (!Insel.on || !cityOut(cam[0], cam[1])) return false; for (let i = 0; i < 8; i++) if (terH(cam[0] + Math.cos(i * .785) * 260, cam[1] + Math.sin(i * .785) * 260) < SEA) return true; return terH(cam[0], cam[1]) < SEA; };
+function wavePlan(cam) { FX.waveOn = !!(FX.on.wellen && FX.ready && R.prog.wave && !R.space && cam[2] < 160 && nearSea(cam)); FX.wx = cam[0]; FX.wy = cam[1]; FX.wr = 300 + Math.max(0, cam[2]) * 1.5; FX.waveK = FX.on.wellen ? 1 : .55; }
 function waveDraw(vp, cam) { if (!FX.waveOn) return; const gl = G.gl, p = R.prog.wave; commonU(p, vp, cam); if (p.u.uWn) { gl.uniform1i(p.u.uWn, Sea.n); gl.uniform1f(p.u.uWs, Sea.ws); if (Sea.n) gl.uniform4fv(p.u.uWk, Sea.u); } gl.disable(gl.CULL_FACE); gl.bindVertexArray(FX.net); gl.drawElements(gl.TRIANGLES, FX.netN, gl.UNSIGNED_INT, 0); gl.enable(gl.CULL_FACE); R.stats.draws++; R.stats.tris += FX.netN / 3; }
 
 // ---------------------------------------------------------------- light in the air and dark corners, laid over the finished frame
 function fxPost(v, cock) {
   if (!FX.ready || !FX.fa || !R.depT || R.space || FX.tier < 1) return; const ao = FX.on.ecken && !R.space, vo = (FX.on.strahl || FX.on.nebel) && !R.space; if (!ao && !vo) return; const gl = G.gl, asp = R.w / R.h, ty = Math.tan(v.fovy / 2), tx = ty * asp, s = PRESET[R.preset]; let p = R.prog.fxa; gl.bindVertexArray(R.fvao);
-  commonU(p, R.vp, v.p); const A = FX.fa, B = FX.fb, dr = cock ? [.02, 1 / .98] : [0, 1], n = .22, fr = 7000; gl.bindFramebuffer(gl.FRAMEBUFFER, A.f); gl.viewport(0, 0, A.w, A.h); bindTex(p, 'uD', gl.TEXTURE_2D, R.depT); gl.uniform4f(p.u.uDr, dr[0], dr[1], 1 / n, 1 / n - 1 / fr);
+  commonU(p, R.vp, v.p); const A = FX.fa, B = FX.fb, dr = cock ? [.02, 1 / .98] : [0, 1], n = .22, fr = R.farZ; gl.bindFramebuffer(gl.FRAMEBUFFER, A.f); gl.viewport(0, 0, A.w, A.h); bindTex(p, 'uD', gl.TEXTURE_2D, R.depT); gl.uniform4f(p.u.uDr, dr[0], dr[1], 1 / n, 1 / n - 1 / fr);
   gl.uniform3f(p.u.uF, v.f[0], v.f[1], v.f[2]); gl.uniform3f(p.u.uR, v.r[0] * tx, v.r[1] * tx, v.r[2] * tx); gl.uniform3f(p.u.uU, v.u[0] * ty, v.u[1] * ty, v.u[2] * ty); gl.uniform4f(p.u.uAo, ao ? FX.amt('ecken', .5, 1.7) : 0, .85, 1 / A.w, 1 / A.h);
   const low = (1 - sstep(140, 420, v.p[2])) * (Tun.tele ? .25 : 1); gl.uniform4f(p.u.uVo, vo ? FX.amt('strahl', 1, 1) * [.00095, .0007, 0][R.preset] * low : 0, vo ? FX.amt('nebel', .003, .045) * [1, .55, 1.1][R.preset] * low : 0, FX.tier > 1 ? 150 : 110, FX.on.strahl ? .012 : 0);
   let sn = [0, 0, 0]; if (R.sun[2] > 0 && R.li.sunE[0] > 0) { const c = dot3(R.sun, v.f); if (c > .12) { sn = [dot3(R.sun, v.r) / c / tx * .5 + .5, dot3(R.sun, v.u) / c / ty * .5 + .5, sstep(.12, .45, c) * 30 * [1, .8, 0][R.preset]]; } } gl.uniform4f(p.u.uSn, sn[0], sn[1], sn[2], 0); gl.drawArrays(gl.TRIANGLES, 0, 3);

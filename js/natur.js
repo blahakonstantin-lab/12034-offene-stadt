@@ -38,6 +38,7 @@ function pave(x, y) {
 }
 function natCell(ci, cj) {
   const key = ci + ',' + cj, x0 = ci * NC, y0 = cj * NC, I = {}, low = R.q.fx < 2, dens = low ? .62 : 1, add = (m, x, y, z, r, s, c, o) => { (I[m] = I[m] || []).push([x, y, z, r, s, c || WHITE, 0, ...(o || [])]); };
+  if (Insel.on && cityOut(x0 + NC / 2, y0 + NC / 2) && inBox(x0, y0) && (y0 > -560 || Math.abs(x0) > 1300)) landNat(ci, cj, add, dens); else {
   const n = 8, st = NC / n, water = x0 > -224 && x0 < -160 && y0 > -448 && y0 < 470;
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
     const gi = ci * n + i, gj = cj * n + j, a = nh(gi, gj, 1), b = nh(gi, gj, 2), c = nh(gi, gj, 3), d = nh(gi, gj, 4), e = nh(gi, gj, 5), x = (gi + a) * st, y = (gj + b) * st, rot = c * 6.283;
@@ -72,24 +73,38 @@ function natCell(ci, cj) {
   for (const ax of [0, 1]) for (let i = 0; i < 9; i++) for (const sd of [-1, 1]) { const t = ax ? YT[i] : XT[i], hw = HW[t], l = (ax ? YR : XR)[i], k = l + sd * (hw + .55), p0 = ax ? y0 : x0, c0 = ax ? x0 : y0; if (k < p0 || k >= p0 + NC) continue; const face = ax ? (sd > 0 ? 0 : Math.PI) : (sd > 0 ? -Math.PI / 2 : Math.PI / 2), at = (o, c) => ax ? [c, l + sd * (hw + o)] : [l + sd * (hw + o), c];
     for (let al = Math.ceil(c0 / 13.5 - .5); (al + .5) * 13.5 < c0 + NC; al++) { const c = (al + .5) * 13.5, p = at(.55, c), u = nh(al, i * 2 + ax + (sd > 0 ? 40 : 0), 9), v = pave(p[0], p[1]); if (!v || onEntry(p[0], p[1]) || occupied(p[0], p[1], .5)) continue; const many = (n, m, o, g, z, f, col) => { for (let q = 0; q < n; q++) { const r = at(o, c + q * g); if (pave(r[0], r[1]) && !occupied(r[0], r[1], .3)) add(m, r[0], r[1], .15, f, z, col); } };
       if (u < .40 && t) add('uhr', p[0], p[1], .15, face, 1); else if (u < .48) add('hydrant', p[0], p[1], .15, face, 1, u < .445 ? [.55, .05, .03] : [.64, .42, .03]); else if (u < .60) many(u > .55 ? 3 : 2, 'eroll0', .78, .62, 1, face + Math.PI / 2 + .35, [[.02, .42, .30], [.60, .32, .02], [.42, .03, .20]][Math.floor(u * 97) % 3]); else if (u < .68) many(2, 'zbox', .60, .56, 1, face, LITTER[Math.floor(u * 77) % 5]); else if (u < .72) many(4, 'kegel', .40, 1.15, 1, u * 40, WHITE); } }
+  }
   // small flowers around the trees of the pavement
   for (let t = 0; t < 5; t++) { const D = W.inst['tree' + t].data, L = Nat.trees[t]; for (const k of L.get(key) || []) { const x = D[k * 16 + 3], y = D[k * 16 + 7], z = D[k * 16 + 11]; for (let i = 0; i < 4; i++) { const a = i * 1.571 + nh(k, i, 3), r = .44 + .14 * nh(k, i, 4); add(nh(k, 1, 6) < .5 ? 'blum0' : 'lav0', x + Math.cos(a) * r, y + Math.sin(a) * r, z, a, .62 + .3 * nh(k, i, 5), nh(k, 1, 6) < .5 ? PETAL[Math.floor(nh(k, 2, 7) * 6.99)] : PETAL[3]); } } }
-  const C = { x: x0 + NC / 2, y: y0 + NC / 2, I: {}, L: [], t: 0 }; let zz = 0; for (const m in I) { const A = I[m], D = new Float32Array(A.length * 16); A.forEach((q, i) => { rows(D, i * 16, q[0], q[1], q[2], q[3], q[4], q[5], 0); if (q[7]) lay(D, i * 16, q[3], q[4]); if (NM[m][1]) C.L.push({ m, i, x: q[0], y: q[1], z: q[2], r: q[3], c: q[5], s: q[4], down: q[7] }); zz += q[2]; }); C.I[m] = D; } C.z = Object.keys(I).length ? zz / Object.values(I).reduce((a, q) => a + q.length, 0) : 0; Nat.cells.set(key, C); return C;
+  const C = { x: x0 + NC / 2, y: y0 + NC / 2, I: {}, L: [], t: 0 }; let zz = 0; for (const m in I) { const A = I[m], D = new Float32Array(A.length * 16); A.forEach((q, i) => { rows(D, i * 16, q[0], q[1], q[2], q[3], q[4], q[5], 0); if (q[7]) lay(D, i * 16, q[3], q[4]); if (NM[m][1]) C.L.push({ m, i, x: q[0], y: q[1], z: q[2], r: q[3], c: q[5], s: q[4], down: q[7] }); zz += q[2]; }); C.I[m] = D; } C.z = Object.keys(I).length ? zz / Object.values(I).reduce((a, q) => a + q.length, 0) : 0; let hz = 1.8; for (const m in I) for (const q of I[m]) hz = Math.max(hz, Math.abs(q[2] - C.z) + 1.4); C.hz = hz; Nat.cells.set(key, C); return C;
+}
+// what grows on the island: flowers in patches, tufts of tall grass, bushes, reeds in shallow water, dry grass on the dunes, ferns and leaves under the trees
+function landNat(ci, cj, add, dens) {
+  const n = 8, st = NC / n; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    const gi = ci * n + i, gj = cj * n + j, a = nh(gi, gj, 1), b = nh(gi, gj, 2), d = nh(gi, gj, 4), e = nh(gi, gj, 5), x = (gi + a) * st, y = (gj + b) * st, rot = nh(gi, gj, 3) * 6.283; if (!cityOut(x, y) || !inBox(x, y)) continue; const z = terH(x, y); if (z < SEA - .5 || z > 640) continue;
+    const sw = seeZ(x, y); if (sw !== undefined) { const t = sw - z; if (t > .05 && t < .75 && nv2(x * .035, y * .035) > .46 && d < .85 * dens) add('halm0', x, y, z, rot, 1.35 + e * .8, [.085, .130, .035]); continue; }
+    if (roadAt(x, y, 2.3)) continue; const wood = densAt(x, y, 0), rock = densAt(x, y, 1), N = terN(x, y, 2);
+    if (z < .9) { if (z > -1.4 && nv2(x * .05, y * .05 + 9) > .53 && d < .55 * dens) add('halm0', x, y, z, rot, .8 + e * .7, [.13, .16, .05]); else if (z < -1.6 && d < .10) add('muschel', x, y, z + .004, rot, .7 + e, e < .5 ? [1, 1, 1] : [1, .8, .7]); else if (d > .994) add('kokos', x, y, z, rot, 1); continue; }
+    if (N[2] < .74 || rock > .62) continue; const G = colAt(x, y, 1.15), hill = z > 330;
+    if (wood > .40) { if (d < .10) add('gras0', x, y, z, rot, .7 + e * .5, [.055, .095, .022]); else if (d > .955) add('laub0', x, y, z + .01, rot, 1, e < .5 ? [.42, .24, .08] : [.34, .20, .06]); continue; }
+    if (feldAt(x, y) && z < 90 && N[2] > .985) continue; const f = nv2(x * .038 + 3, y * .038), g = nv2(x * .16 - 9, y * .16 + 5), k = PETAL[Math.floor(nv2(x * .021 + 90, y * .021 - 30) * 6.99)];
+    if (f > .60 && g > .42 && d < .62 * dens) add(f > .74 && !hill ? 'lav0' : 'blum0', x, y, z, rot, 1 + e * .6, f > .74 ? PETAL[3] : k); else if (d < .30 * dens) add('gras0', x, y, z, rot, 1 + e * .9, G); else if (d > .994 && z < 160) add('hib0', x, y, z - .05, rot, 1.2 + e * .9, k); else if (d > .985 && z < 200 && f < .4) add('halm0', x, y, z, rot, .9 + e * .5, [.15, .155, .05]);
+  }
 }
 // a cup or can that lies on its side
 function lay(D, o, r, s) { const c = Math.cos(r) * s, n = Math.sin(r) * s; D[o] = 0; D[o + 1] = -n; D[o + 2] = c; D[o + 4] = 0; D[o + 5] = c; D[o + 6] = n; D[o + 8] = -s; D[o + 9] = 0; D[o + 10] = 0; }
 function natCells(cx, cy, r, f) { const a = Math.floor((cx - r) / NC), b = Math.floor((cx + r) / NC), c = Math.floor((cy - r) / NC), d = Math.floor((cy + r) / NC); for (let j = c; j <= d; j++) for (let i = a; i <= b; i++) { const dx = Math.max(0, Math.abs(cx - (i + .5) * NC) - NC / 2), dy = Math.max(0, Math.abs(cy - (j + .5) * NC) - NC / 2), q = Math.hypot(dx, dy); if (q < r) f(i, j, q); } }
 // new cells are worked out a few at a time, nearest first
 function natGrow(cam) {
-  if (Nat.state !== 2 || cam[2] > 120) return; if (!Nat.trees) { Nat.trees = []; for (let t = 0; t < 5; t++) { const m = new Map(), D = W.inst['tree' + t].data; for (let k = 0; k < D.length / 16; k++) if (D[k * 16 + 11] < 1 && !isGrass(D[k * 16 + 3], D[k * 16 + 7]) && D[k * 16 + 7] > -431) { const c = Math.floor(D[k * 16 + 3] / NC) + ',' + Math.floor(D[k * 16 + 7] / NC); (m.get(c) || m.set(c, []).get(c)).push(k); } Nat.trees.push(m); } }
+  if (Nat.state !== 2 || cam[2] - shadeZ(cam[0], cam[1]) > 120) return; if (!Nat.trees) { Nat.trees = []; for (let t = 0; t < 5; t++) { const m = new Map(), D = W.inst['tree' + t].data; for (let k = 0; k < D.length / 16; k++) if (D[k * 16 + 11] < 1 && !isGrass(D[k * 16 + 3], D[k * 16 + 7]) && D[k * 16 + 7] > -431) { const c = Math.floor(D[k * 16 + 3] / NC) + ',' + Math.floor(D[k * 16 + 7] / NC); (m.get(c) || m.set(c, []).get(c)).push(k); } Nat.trees.push(m); } }
   const r = R.q.fx > 1 ? 112 : 58, todo = []; natCells(cam[0], cam[1], r, (i, j, q) => { if (!Nat.cells.has(i + ',' + j)) todo.push([q, i, j]); }); if (!todo.length) return; todo.sort((a, b) => a[0] - b[0]); const t0 = performance.now(); for (let k = 0; k < todo.length && (k < 2 || performance.now() - t0 < 3.5 || Nat.now); k++) natCell(todo[k][1], todo[k][2]); Nat.now = false; if (todo[0][0] < 40) R.shKey = '';
   if (Nat.cells.size > 520) for (const [k, c] of Nat.cells) { if (Math.hypot(c.x - cam[0], c.y - cam[1]) > 260) Nat.cells.delete(k); if (Nat.cells.size < 420) break; }
 }
 const NGREEN = new Set(['gras', 'halm', 'blum', 'lav', 'hib', 'agav', 'strel', 'rose', 'laub', 'wedel']), NKIND = {}; for (const m in NM) NKIND[m] = m.replace(/\d$/, '');
 function gatherNatur(ps) {
-  if (Nat.state !== 2 || R.space) return; const c = ps.cam; if (c[2] > 120) return; const pf = FX.on.pflanzen, kr = FX.on.kram; if (!pf && !kr) return; const k = (R.q.fx > 1 ? 1 : .62) * (ps.k || 1) * (FX.tier > 0 ? 1 : .7), g = pf ? lerp(.55, 1.35, FX.k.pflanzen) : 0, up = Math.max(0, c[2] - 6);
+  if (Nat.state !== 2 || R.space) return; const c = ps.cam, cg = shadeZ(c[0], c[1]); if (c[2] - cg > 120) return; const pf = FX.on.pflanzen, kr = FX.on.kram; if (!pf && !kr) return; const k = (R.q.fx > 1 ? 1 : .62) * (ps.k || 1) * (FX.tier > 0 ? 1 : .7), g = pf ? lerp(.55, 1.35, FX.k.pflanzen) : 0, up = Math.max(0, c[2] - cg - 6);
   natCells(c[0], c[1], ps.shadow ? 46 : 150 * k, (i, j, q0) => {
-    const C = Nat.cells.get(i + ',' + j); if (!C || !boxIn(ps.P, C.x, C.y, C.z + .6, NC / 2 + 1, NC / 2 + 1, 1.8)) return; const q = Math.hypot(q0, up);
+    const C = Nat.cells.get(i + ',' + j); if (!C || !boxIn(ps.P, C.x, C.y, C.z + .6, NC / 2 + 1, NC / 2 + 1, C.hz || 1.8)) return; const q = Math.hypot(q0, up);
     for (const m in C.I) { const D = C.I[m], n = D.length / 16, b = NKIND[m], green = NGREEN.has(b); if (green ? !pf : !kr) continue; if (ps.shadow && (m === 'gras0' || m === 'laub0' || m === 'muschel' || m === 'stern' || m === 'zeitung' || m === 'tuch')) continue; const f = green ? k * g : k; let M = m; if (NLOD[b]) { const l = b + '1', near = NLOD[b] * f; if (ps.shadow || q > near) { if (!NM[l] || q > NM[l][0] * f) continue; M = l; } } else if (q > NM[m][0] * f) continue; if (n > 1) queue(M, D, 0, n, KNAT); else queue(M, D, 0, 1, KNAT); }
   });
   if (kr && !ps.shadow) for (const o of Nat.loose) { const s = o.gone ? Math.max(0, 1 - o.gone * 2) : 1; put(TP, o.R, o.x, o.y, o.z, o.s * s, o.c, 0); queue(o.m, TP, 0, 1, KNAT); }

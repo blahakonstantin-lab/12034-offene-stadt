@@ -1,0 +1,94 @@
+// Driving and moving about on the island: slopes, jumps, loose ground, lane help on country roads, other cars out there, shores for boats, hills for planes.
+'use strict';
+const Umland = { cars: [], n: { mini: 5, low: 7, mid: 10, high: 12 }, t: 0, rnd: rng(4711), jump: 0 };
+const outOf = c => Insel.on && !R.space && inBox(c.x, c.y) && cityOut(c.x, c.y);
+// grip and rolling resistance: road, gravel, meadow, field, sand, rock, snow, wood
+const GRUND = { strasse: [1, 0, 0], kies: [.80, .35, 1], wiese: [.70, .85, .45], feld: [.66, 1.4, 1], sand: [.60, 1.8, .9], fels: [.78, .5, .5], schnee: [.42, .8, 1], wald: [.68, .95, .5] }, OFFR = { suv: .55, suv2: .45, pick: .7, van: .1 };
+function grundAt(x, y) {
+  const o = roadAt(x, y, 1.6); if (o) return Math.abs(o.d) < o.hw + .1 || o.br ? 'strasse' : 'kies'; const z = terH(x, y), w = densAt(x, y, 0), r = densAt(x, y, 1); if (z > 610) return r > .55 ? 'fels' : 'schnee'; if (z < -.6) return 'sand'; if (r > .45) return 'fels'; if (w > .45) return 'wald'; const n = terN(x, y); return z < 60 && n[2] > .994 && feldAt(x, y) ? 'feld' : 'wiese';
+}
+
+// on foot: uphill takes longer
+function hangK(vx, vy) { const v = Math.hypot(vx, vy); if (v < .1) return 1; const s = (landZ(S.x + vx / v, S.y + vy / v) - landZ(S.x, S.y)); return s > 0 ? 1 / (1 + s * 1.7) : 1 + Math.min(.12, -s * .25); }
+
+// ---------------------------------------------------------------- cars and motorbikes on real ground
+function flugJump(c, zz, dt) { // moves the car up and down; true while the wheels are in the air
+  const g = 9.81, was = c.z || 0; if (!isFinite(c.zv)) c.zv = 0; if (c.zl === undefined || !isFinite(c.zl) || Math.abs(was - zz) > 60) { c.zl = c.z = zz; c.zv = 0; c.jmp = 0; return false; }
+  const vt = clamp((zz - c.zl) / Math.max(dt, .004), -60, 60), zf = was + c.zv * dt - .5 * g * dt * dt, vf = c.zv - g * dt; c.zl = zz;
+  if (zf > zz + .004) { c.z = zf; c.zv = vf; if (zf - zz < .14 && !c.jmp) return false; if (!c.jmp) { c.jx = c.x; c.jy = c.y; } c.jmp = (c.jmp || 0) + dt; return true; } // the ground falls away faster than the car can; the springs bridge the first centimetres
+  const t = c.jmp || 0, hit = t ? Math.max(0, clamp(Math.abs(c.v) * Math.tan(clamp(Math.atan2(vt, Math.max(4, Math.abs(c.v))), -.7, .7)), -30, 30) - vf) : 0; c.jmp = 0; c.zv = lerp(t ? Math.max(vf * .1, vt) : c.zv, vt, 1 - Math.exp(-dt * 26)); c.z = lerp(was + c.zv * dt, zz, t ? 1 : 1 - Math.exp(-dt * 24)); if (!t || c !== S.car || t < .22) return false;
+  const d = Math.hypot(c.x - c.jx, c.y - c.jy); sndHit(420, .3, clamp(hit * .06, .15, .8)); S.shake = Math.max(S.shake || 0, Math.min(.42, hit * .032)); if (c.pv !== undefined) c.pv += hit * .10; if (hit > 12 && c.model && !isBike(c)) { const f = fwdOf(c.h); hurt(c, c.x + f[0] * 1.6, c.y + f[1] * 1.6, -f[0], -f[1], Math.min(hit * .5, 15), 0); } if (t > .95 && d > 22) { const m = Math.min(600, Math.round(d * 2)); coinsAdd(m); toast('Sprung: ' + Math.round(d) + ' m weit, ' + t.toLocaleString('de-AT', { maximumFractionDigits: 1 }) + ' s in der Luft, ' + m + ' Münzen', 3.2); }
+  return false;
+}
+function landGround(c, dt, inf) {
+  const ch = Math.cos(c.h), sh = Math.sin(c.h), z = []; for (let i = 0; i < 4; i++) { const w = inf.ws[i]; z.push(groundZ(c.x + ch * w[0] - sh * w[1], c.y + sh * w[0] + ch * w[1])); }
+  const zz = (z[0] + z[1] + z[2] + z[3]) / 4, L = inf.ws[0][1] - inf.ws[2][1], T = inf.ws[1][0] - inf.ws[0][0], p = clamp(Math.atan2((z[0] + z[1] - z[2] - z[3]) / 2, L), -1.1, 1.1), r = clamp(Math.atan2((z[0] + z[2] - z[1] - z[3]) / 2, T), -1, 1), up = flugJump(c, zz, dt), k = 1 - Math.exp(-dt * 15);
+  if (c.fold) c.fold = Math.max(0, c.fold - dt * 2.6); if (up) { c.gp = lerp(c.gp || 0, clamp(Math.atan2(c.zv, Math.max(8, Math.abs(c.v))) * .55 * Math.sign(c.v || 1), -.6, .5), 1 - Math.exp(-dt * 1.4)); c.gr = lerp(c.gr || 0, 0, 1 - Math.exp(-dt * .8)); } else { c.gp = lerp(c.gp || 0, p, k); c.gr = lerp(c.gr || 0, r, k); }
+  c.pitch = c.gp + clamp(c.pp || 0, -.07, .07); c.roll = c.gr + clamp(c.rr || 0, -.07, .07); if (c.dmg) { c.roll += c.dmg.sag[0]; c.pitch += c.dmg.sag[1]; } c.rot = carRot(c.h, c.pitch, c.roll); landRoll(c, dt, up);
+}
+// what the slope and the ground do to the speed
+function landRoll(c, dt, up) {
+  if (c !== S.car && !(c.loose > 0) && !c.chase) return; const s = Math.abs(c.v || 0); if (up) { c.sf = .05; c.rolw = 0; return; }
+  if ((c.gt = (c.gt || 0) - dt) <= 0) { c.gt = .12; c.gk = grundAt(c.x, c.y); } const q = GRUND[c.gk || 'strasse'], o = SPEC[c.model] && SPEC[c.model].crush ? 1 : OFFR[c.model] || 0; c.sf = lerp(q[0], 1, o * .7); c.rolw = q[1] * (1 - o * .8);
+  const a = -9.81 * Math.sin(c.gp || 0) * .92, idle = c === S.car && !(S.thr > .03) && s < .5 && Math.abs(c.gp || 0) < .42; if (idle) c.v *= Math.exp(-dt * 9); else c.v += a * dt; if (c.vl !== undefined && s > 2) c.vl += 9.81 * Math.sin(c.gr || 0) * .35 * dt; if (c.rolw && s > .1) c.v -= Math.sign(c.v) * Math.min(s, c.rolw * (1 + s * .035) * dt);
+  if (c === S.car && q[2] && s > 5) { const w = Math.min(1, s / 26); S.shake = Math.max(S.shake || 0, .035 * w * (1 - o * .5)); if (c.pv !== undefined) { c.pv += (Math.random() - .5) * w * .30; c.rv += (Math.random() - .5) * w * .34; } if (R.prog.puff && !(R.wet > .3 && c.gk !== 'schnee') && Math.random() < dt * (9 + s * .7) * q[2]) { const f = fwdOf(c.h), i = W.carInfo[c.model], e = Math.random() < .5 ? -1 : 1, col = c.gk === 'schnee' ? [1.5, 1.55, 1.62] : c.gk === 'feld' ? [.52, .38, .26] : c.gk === 'sand' ? [.95, .80, .60] : c.gk === 'kies' ? [.80, .74, .64] : [.55, .52, .34]; puff([c.x + f[0] * (i.back + .6) + f[1] * e * i.hw * .8, c.y + f[1] * (i.back + .6) - f[0] * e * i.hw * .8, (c.z || 0) + .15], [f[0] * c.v * .25 + (Math.random() - .5) * 2, f[1] * c.v * .25 + (Math.random() - .5) * 2, .9 + Math.random() * 1.6], .5, 2.4, 1.3 + Math.random() * .7, .20 * q[2] * w + .05, col); } }
+}
+// on country roads the wheel straightens itself along the road, not along the grid of the city
+function lineUp(c) {
+  if (!outOf(c)) return Math.round(c.h / (Math.PI / 2)) * Math.PI / 2; const o = roadAt(c.x, c.y, 1); if (!o) return null; const f = fwdOf(c.h), dir = o.tx * f[0] + o.ty * f[1] > 0 ? 1 : -1, d = o.d; let way = clamp(Math.abs(c.v) * .55, 5, 34), i = o.i + (dir > 0 ? 1 : 0); const P = RG.P, id = P[o.i * 8 + 6]; let x = c.x, y = c.y;
+  for (let k = 0; k < 30 && way > 0; k++) { const e = i * 8; if (e < 0 || e >= P.length || P[e + 6] !== id) return null; const l = Math.hypot(P[e] - x, P[e + 1] - y); if (l >= way) { x = lerp(x, P[e], way / l); y = lerp(y, P[e + 1], way / l); way = 0; } else { way -= l; x = P[e]; y = P[e + 1]; i += dir; } }
+  const j = clamp(i, 1, P.length / 8 - 1), a = P[j * 8] - P[j * 8 - 8], b = P[j * 8 + 1] - P[j * 8 - 7], l = Math.hypot(a, b) || 1; x += -b / l * d; y += a / l * d; return Math.atan2(-(x - c.x), y - c.y);
+}
+
+// a place for a car out here: on the nearest road, in the right-hand lane, else on a clearing
+function landSpot(x, y, L, w) {
+  const P = RG.P, n = P.length / 8, free = (X, Y, h) => { const f = fwdOf(h); for (let o = -L; o <= L + .1; o += L / 2) { const q = { x: X + f[0] * o, y: Y + f[1] * o }; if (!isDry(q.x, q.y) || collide(q, w + .15, landZ(q.x, q.y) + .6)) return false; } return !nearCars(X, Y, 14).some(c => { const rx = c.x - X, ry = c.y - Y; return Math.abs(rx * f[0] + ry * f[1]) < L + 5 && Math.abs(rx * f[1] - ry * f[0]) < 2.4; }); };
+  let b = -1, bd = 260; for (let i = 0; i < n - 1; i++) if (P[i * 8 + 6] === P[i * 8 + 14]) { const d = Math.hypot(P[i * 8] - x, P[i * 8 + 1] - y); if (d < bd) { bd = d; b = i; } }
+  if (b >= 0) for (let k = 0; k < 90; k++) { const i = b + (k & 1 ? 1 : -1) * (k + 1 >> 1); if (i < 0 || i >= n - 1 || P[i * 8 + 6] !== P[b * 8 + 6] || P[i * 8 + 14] !== P[b * 8 + 6]) continue; const q = i * 8, dx = P[q + 8] - P[q], dy = P[q + 9] - P[q + 1], l = Math.hypot(dx, dy) || 1; for (const s of [1, -1]) { const X = P[q] + dx / 2 + dy / l * s * P[q + 4] * .5, Y = P[q + 1] + dy / 2 - dx / l * s * P[q + 4] * .5, h = Math.atan2(-dx * s, dy * s); if (free(X, Y, h)) return { x: X, y: Y, h }; } }
+  for (let r = 4; r < 160; r += 4) for (let k = 0; k < 18; k++) { const a = k / 18 * 6.283 + r, X = x + Math.cos(a) * r, Y = y + Math.sin(a) * r, N = terN(X, Y, 3); if (!isDry(X, Y) || N[2] < .93) continue; const h = Math.atan2(-N[1], -N[0]) + (N[2] > .999 ? 0 : 0); if (free(X, Y, h)) return { x: X, y: Y, h }; }
+  return { x, y, h: S.yaw };
+}
+
+// ---------------------------------------------------------------- other people drive here too
+function uPlace(c, o) { // point, height and direction at c.s on its lane
+  const r = Insel.roads[c.rd], P = RG.P, a0 = r.o, n = r.p.length; let i = c.ri || 0; const S0 = k => P[(a0 + k) * 8 + 7]; while (i < n - 2 && S0(i + 1) < c.s) i++; while (i > 0 && S0(i) > c.s) i--; c.ri = i; const q = (a0 + i) * 8, t = clamp((c.s - P[q + 7]) / Math.max(.01, P[q + 15] - P[q + 7]), 0, 1), dx = P[q + 8] - P[q], dy = P[q + 9] - P[q + 1], l = Math.hypot(dx, dy) || 1, d = -c.dir * r.hw * .5 + (c.off || 0); o.x = P[q] + dx * t - dy / l * d; o.y = P[q + 1] + dy * t + dx / l * d; o.z = lerp(P[q + 2], P[q + 10], t) - lerp(P[q + 3], P[q + 11], t) * d; o.p = Math.atan2(P[q + 10] - P[q + 2], l) * c.dir; o.b = lerp(P[q + 3], P[q + 11], t) * c.dir;
+  const m = clamp(i + c.dir, 0, n - 2), e = (a0 + m) * 8, h0 = Math.atan2(-dx, dy), h1 = Math.atan2(-(P[e + 8] - P[e]), P[e + 9] - P[e + 1]), w = c.dir > 0 ? t : 1 - t; o.h = h0 + angDiff(h1, h0) * Math.max(0, w - .5) + (c.dir < 0 ? Math.PI : 0); o.k = Math.abs(angDiff(h1, h0)) / l; return o;
+}
+function uSpawn(c, px, py, first) {
+  const r = Umland.rnd; for (let k = 0; k < 14; k++) { const a = r() * 6.283, d = (first ? 60 : 260) + r() * 330, x = px + Math.cos(a) * d, y = py + Math.sin(a) * d, o = roadAt(x, y, 90) || null; let b = null, bd = 1e9; if (o) { b = o.i; } else for (let i = 0; i < RG.P.length / 8; i += 9) { const q = Math.hypot(RG.P[i * 8] - x, RG.P[i * 8 + 1] - y); if (q < bd) { bd = q; b = i; } } if (b === null) continue; const P = RG.P, rd = P[b * 8 + 6], e = Math.hypot(P[b * 8] - px, P[b * 8 + 1] - py); if (e < (first ? 45 : 230) || e > 680) continue; const s = P[b * 8 + 7]; if (s < 30 || s > Insel.roads[rd].len - 30) continue; if (Umland.cars.some(z => z !== c && z.rd === rd && Math.abs(z.s - s) < 40)) continue;
+    const m = pickModel(r()); Object.assign(c, { model: m === 'bus' ? 'van' : m, rd, s, dir: r() < .5 ? 1 : -1, ri: b - Insel.roads[rd].o, off: 0, v: 14, agg: .85 + r() * .35, loose: 0, turn: null, npc: true, land: true, state: 0, spin: 0, gone: false }); c.col = tone(c.model, r()); const q = uPlace(c, {}); Object.assign(c, { x: q.x, y: q.y, z: q.z, h: q.h }); c.rot = carRot(q.h, q.p, 0); return true; } return false;
+}
+function umlandStep(dt) {
+  const U = Umland; if (!Insel.on || !RG.P) return; const near = S.x > LX0 - 500 && S.x < LX0 + LS + 500 && S.y > -900 && S.y < LY0 + LS + 500 && Math.max(Math.abs(S.x) - 508, S.y - 490) > -330 && S.mode !== 'space' && !(S.car && S.car.fly > 500), want = near && !Net.on ? U.n[R.q.id] || 8 : 0;
+  if (U.cars.length > want) { const c = U.cars.pop(); const i = Cars.list.indexOf(c); if (i >= 0) Cars.list.splice(i, 1); } U.cars = U.cars.filter(c => Cars.list.includes(c) && c.land); if (U.cars.length < want && (U.t -= dt) < 0) { U.t = .12; const c = { id: 300 + Math.floor(U.rnd() * 999) }; if (uSpawn(c, S.x, S.y, U.fresh)) { U.cars.push(c); Cars.list.push(c); } } if (U.cars.length >= want) U.fresh = false;
+  const o = {}, me = S.car && !(S.car.fly > 2.5) ? S.car : S.mode === 'walk' ? S : null, mv = me && me !== S ? velOf(me) : [0, 0];
+  for (const c of U.cars) {
+    if (c.mine || c === S.car) { c.land = false; continue; } const dp = Math.hypot(c.x - S.x, c.y - S.y); if (dp > 760) { uSpawn(c, S.x, S.y, false); continue; } if (c.stun > 0 && !(c.loose > 0)) { c.stun -= dt; c.v = 0; c.state = 4; c.back = 1.4; continue; }
+    if (c.loose > 0) { carLoose(c, dt); c.state = 1 | 4; if (c.loose <= 0) { c.back = 1.4; const q = roadAt(c.x, c.y, 60); void q; } continue; }
+    const r = Insel.roads[c.rd], f = fwdOf(c.h); let want = Math.min(24 * c.agg, 27), gap = 1e9;
+    if (c.turn) { // from one road into the other
+      const T = c.turn; T.t += Math.max(1.5, c.v) * dt / T.len; c.v = lerp(c.v, 5.2, 1 - Math.exp(-dt * 2)); if (T.t >= 1) { c.turn = null; } else { const t = T.t, u = 1 - t, B = (a, b, e, g) => u * u * u * a + 3 * u * u * t * b + 3 * u * t * t * e + t * t * t * g, D = (a, b, e, g) => 3 * u * u * (b - a) + 6 * u * t * (e - b) + 3 * t * t * (g - e), x = B(...T.x), y = B(...T.y); c.h = Math.atan2(-D(...T.x), D(...T.y)); c.x = x; c.y = y; c.z = lerp(c.z, landZ(x, y), 1 - Math.exp(-dt * 14)); c.steer = clamp(angDiff(T.h1, c.h) * .6, -.5, .5); c.spin -= c.v / W.carInfo[c.model].r * dt; c.rot = carRot(c.h, 0, 0); continue; } }
+    for (const z of U.cars) if (z !== c && z.rd === c.rd && z.dir === c.dir && !z.turn) { const g = (z.s - c.s) * c.dir; if (g > 0 && g < gap) gap = g; } gap -= 6; if (me && dp < 70) { const i = me === S ? null : W.carInfo[me.model], ex = me.x - c.x, ey = me.y - c.y, al = ex * f[0] + ey * f[1], lt = Math.abs(ex * f[1] - ey * f[0]); if (al > 0 && lt < (i ? i.hw : .4) + 1.35) { const g = al - 3.6 - (i ? 2.2 : .5); if (g < gap) { gap = g; want = Math.min(want, Math.max(0, mv[0] * f[0] + mv[1] * f[1]) + Math.max(0, g) * .55); } if (g < 3 && c.v < 1 && S.time > (c.honk || 0)) { c.honk = S.time + 6 + U.rnd() * 6; if (dp < 40) sndHit(330, .30, .22); } } }
+    if (gap < 40) want = Math.min(want, Math.max(0, gap - 2) * .75); { const s0 = c.s, i0 = c.ri; let k = 0; for (const a of [8, 20, 36]) { c.s = clamp(s0 + c.dir * a, 1, r.len - 1); k = Math.max(k, uPlace(c, o).k * (a < 30 ? 1 : .8)); } c.s = s0; c.ri = i0; if (k > .004) want = Math.min(want, Math.sqrt(3.4 * c.agg / k)); } const end = c.dir > 0 ? r.len - c.s : c.s; if (end < 60) want = Math.min(want, 5 + end * .28);
+    const acc = clamp((want - c.v) * 1.6, -7.5, 2.6); c.v = Math.max(0, c.v + acc * dt); c.state = (acc < -1.2 || c.v < .3 ? 1 : 0) | (R.preset === 2 ? 2 : 0); c.s += c.dir * c.v * dt;
+    if (end < 3) { uEnd(c, r); continue; } uPlace(c, o); const b = c.back > 0 ? 1 - Math.exp(-dt * 3) : 1; if (c.back > 0) c.back -= dt; const h0 = c.h; c.x = lerp(c.x, o.x, b); c.y = lerp(c.y, o.y, b); c.z = lerp(c.z, o.z, b); c.h += angDiff(o.h, c.h) * (b < 1 ? b : 1 - Math.exp(-dt * 9)); c.steer = clamp(angDiff(c.h, h0) / Math.max(dt, .005) * 2.6 / Math.max(3, c.v), -.5, .5); c.spin -= c.v / W.carInfo[c.model].r * dt; c.gp = o.p; c.rot = carRot(c.h, o.p, -o.b); if (isBike(c)) c.rot = carRot(c.h, o.p, clamp(c.steer * c.v * .05, -.5, .5));
+  }
+}
+function uEnd(c, r) { // end of a road: turn into the next one, or on into the city
+  const p = c.dir > 0 ? r.p[r.p.length - 1] : r.p[0]; let m = null; for (const q of Insel.roads) if (q !== r) for (let i = 0; i < q.p.length; i++) { const d = Math.hypot(q.p[i][0] - p[0], q.p[i][1] - p[1]); if (d < 11 && (!m || d < m.d)) m = { d, q, i }; }
+  if (m) { const dir = Umland.rnd() < .5 ? 1 : -1, P = RG.P, s1 = P[(m.q.o + m.i) * 8 + 7] + dir * 11; if (s1 > 6 && s1 < m.q.len - 6) { const old = { x: c.x, y: c.y, h: c.h }; c.rd = m.q.id; c.dir = dir; c.s = s1; c.ri = m.i; const o = uPlace(c, {}), k = Math.hypot(o.x - old.x, o.y - old.y) * .45, a = fwdOf(old.h), b = fwdOf(o.h); c.turn = { t: 0, len: k * 2.4, h1: o.h, x: [old.x, old.x + a[0] * k, o.x - b[0] * k, o.x], y: [old.y, old.y + a[1] * k, o.y - b[1] * k, o.y] }; return; } }
+  if (!cityOut(c.x + fwdOf(c.h)[0] * 14, c.y + fwdOf(c.h)[1] * 14)) { let bi = 0, bj = 0, bd = 1e9; for (let i = 0; i < 9; i++) for (let j = 0; j < 9; j++) { const d = Math.hypot(XR[i] - c.x, YR[j] - c.y); if (d < bd) { bd = d; bi = i; bj = j; } } const opt = [0, 1, 2, 3].filter(d => nodeOK(bi + DIR[d][0], bj + DIR[d][1])), d = opt[Math.floor(Umland.rnd() * opt.length)], cls = DIR[d][0] === 0 ? XT[bi] : YT[bj], s = straight(bi, bj, d, 0); void cls; Object.assign(c, { land: false, piece: s, s: 0, next: nextStraight(s, Traffic.rnd), rejoin: 1.6, off: 0, dg: 0, wait: 0 }); c.curve = through(s, c.next); if (Cars.list.length > Traffic.n + 8) { const z = Cars.list.find(q => q.npc && q.piece && q !== c && Math.hypot(q.x - S.x, q.y - S.y) > 200); if (z) Cars.list.splice(Cars.list.indexOf(z), 1); } return; }
+  c.dir *= -1; c.back = 1.2; // a dead end: turn round
+}
+
+// ---------------------------------------------------------------- boats run aground at every coast, planes hit the hills
+function shorePush(p, r, push) { const lim = SEA - .55, z = terH(p.x, p.y); if (z < lim - r * .12) return; const e = 4, gx = terH(p.x + e, p.y) - terH(p.x - e, p.y), gy = terH(p.x, p.y + e) - terH(p.x, p.y - e), l = Math.hypot(gx, gy); if (l < 1e-4) return; push(-gx / l, -gy / l, Math.min(3, (z - lim + r * .12) / Math.max(.05, l / (2 * e)) * .5 + .02)); }
+// fast and low over the hills: whatever flies climbs by itself, so that it clears what lies ahead
+function bergHilf(c, vz) {
+  const v = Math.abs(c.v); if (!Insel.on || v < 4 || c.fly > 900 || R.space) return vz; const f = fwdOf(c.h), m = clamp((v - 6) * .2, 0, 2) + Math.min(v * .03, 40); let n = vz;
+  for (const t of [.12, .25, .5, .9, 1.5, 2.4, 3.6]) { const x = c.x + f[0] * c.v * t, y = c.y + f[1] * c.v * t; if (!inBox(x, y) || !cityOut(x, y)) continue; const q = (Math.max(terH(x, y), SEA) + m - c.fly) / t; if (q > n) n = q; } return n > vz ? Math.min(n, 30 + v * 1.3) : vz;
+}
+const bergVor = (c, m) => { if (!Insel.on) return -99; const f = fwdOf(c.h); let z = -99; for (let s = 0; s <= m; s += 90) { const x = c.x + f[0] * s, y = c.y + f[1] * s; if (inBox(x, y)) z = Math.max(z, terH(x, y)); } return z; }; // highest ground in the next m metres
+// ---------------------------------------------------------------- names
+const ORTSNAMEN = [['Pinzner See', -2150, 1580, 640], ['Schneckenberg', -1150, 1400, 420], ['Leuchtturmkap', -1640, -740, 260], ['Falkensteig', -2830, 500, 380], ['Hochtal', -2380, 3150, 520], ['Silberspitze', -3150, 3000, 560], ['Karlskogel', -1560, 3300, 620], ['Goldfelder', 1300, 850, 900], ['Nordhafen', -1450, 5100, 480], ['Ostbucht', 850, 4150, 460], ['Westbucht', -3900, 1650, 460], ['Südbucht', -2350, -250, 520], ['Lavendeltal', 1900, 2900, 620], ['Steilküste', -4600, 3200, 700]];
+function ortName(x, y) { const o = roadAt(x, y, 1); if (o) return { Kueste: 'Küstenstraße', Nord: 'Nordstraße', See: 'Seestraße', Sued: 'Südring', Ost: 'Oststraße', Quer: 'Feldweg', Pass: 'Passstraße', Tafelberg: 'Schneckenstraße', Huegel: 'Falkensteig', Leuchtturm: 'Leuchtturmweg' }[o.r.n]; let b = null, bd = 1; for (const q of ORTSNAMEN) { const d = Math.hypot(x - q[1], y - q[2]) / q[3]; if (d < bd) { bd = d; b = q[0]; } } if (b) return b; const z = terH(x, y); return z < SEA ? 'Meer' : z < 1 ? 'Strand' : z > 620 ? 'Gletscher' : z > 380 ? 'Hochgebirge' : densAt(x, y, 0) > .45 ? 'Wald' : z > 130 ? 'Bergwiesen' : 'Hügelland'; }

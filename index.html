@@ -243,8 +243,9 @@
         <div class="opt touchonly"><span>Bilder pro Sekunde</span><div class="seg" id="takt" role="group" aria-label="Bilder pro Sekunde"><button data-v="60">60, flüssig</button><button data-v="30">30, spart Akku</button></div></div>
         <div class="opt touchonly" id="vibO"><span>Vibration</span><div class="seg" id="vib" role="group" aria-label="Vibration"><button data-v="true">An</button><button data-v="false">Aus</button></div></div>
         <div class="opt"><span>Grafik</span><div class="seg" id="qual" role="group" aria-label="Grafik"><button data-v="auto">Auto</button><button data-v="low">Flüssig</button><button data-v="mid">Schön</button><button data-v="high">Maximal</button></div></div>
+        <div class="opt touchonly"><span>Große Insel</span><div class="seg" id="insO" role="group" aria-label="Große Insel"><button data-v="auto">Auto</button><button data-v="an">An</button><button data-v="aus">Aus</button></div></div>
       </div>
-      <p id="qualN" hidden>Die neue Grafikstufe gilt nach „Weiter“. Die Stadt lädt dann neu, dein Stand bleibt.</p>
+      <p id="qualN" hidden>Das gilt nach „Weiter“. Die Stadt lädt dann neu, dein Stand bleibt.</p>
       </div>
       <div id="setB" hidden>
       <div class="how">
@@ -266,6 +267,7 @@
         <div class="keysonly"><b>Im Gleiter und im UFO</b><p><kbd>Leer</kbd> steigen, <kbd>Umschalt</kbd> sinken, <kbd>W</kbd><kbd>S</kbd> vor und zurück, <kbd>A</kbd><kbd>D</kbd> drehen, <kbd>E</kbd> mit dem UFO ins All</p></div>
         <div class="keysonly"><b>Im Weltall</b><p><kbd>W</kbd> Schub, <kbd>S</kbd> bremsen, <kbd>A</kbd><kbd>D</kbd> drehen, <kbd>Leer</kbd> und <kbd>C</kbd> Nase hoch und runter, <kbd>Umschalt</kbd> Rakete, <kbd>E</kbd> hinfliegen und andocken</p></div>
         <div class="keysonly"><b>Immer</b><p><kbd>M</kbd> Karte, <kbd>P</kbd> oder <kbd>Esc</kbd> Hub, <kbd>T</kbd> blendet die Tastenliste rechts ein und aus. Reagieren die Tasten nicht, klick einmal ins Bild. Ein Gamepad geht auch.</p></div>
+        <div><b>Die große Insel</b><p>Fünf Straßen führen aus der Stadt hinaus: im Westen und im Osten über die Seepromenade und die Ringplatzstraße, im Norden über die Meridianallee. Draußen warten 61 Kilometer Straße, Berge bis 863 Meter, ein Bergsee, Wälder, Felder und Strände. Fahr die Passstraße hinauf oder rund um die Insel an der Küste entlang. Unter „Hub“ kommst du auch sofort hin.<span class="touchonly"> Am Handy ist die Insel am Anfang aus, damit das Spiel sicher läuft. Unter „Einstellungen“, „Große Insel“ schaltest du sie ein.</span></p></div>
         <div><b>Raketenplatz</b><p>Die Insel mit der Rakete liegt direkt vor dem Strand, am Ende der Sternwartestraße. Drück am Pult vor dem Leitstand den roten Knopf und schau dem Start zu. Oder steig unten am Turm in die Rakete und flieg selbst.</p></div>
         <div><b>Weltall und UFOs</b><p>Oben schweben die Raumstation, die Ringstation und die UFO-Station. Dreh die Nase zu einer Station, tipp auf „Hinfliegen“ und der Bordrechner bringt dich bis ans Dock. In der UFO-Station suchst du dir ein UFO aus und steigst ein. Mit „Zur Erde“ fliegst du damit über die Stadt, ab 100 Metern Höhe geht es wieder ins All. Danach steht das UFO auch in deiner Garage.</p></div>
         <div><b>Unfälle</b><p>Beulen, gerissene Scheiben und kaputte Lichter bleiben am Auto. Oben rechts siehst du, wie gut es noch ist. Je tiefer der Wert, desto weniger Leistung hat der Motor. Halt an und tippe auf „Reparieren“.</p></div>
@@ -348,6 +350,11 @@
 <script src="js/luft.js"></script>
 <script src="js/heli.js"></script>
 <script src="js/welt.js"></script>
+<script src="js/land.js"></script>
+<script src="js/landbild.js"></script>
+<script src="js/wald.js"></script>
+<script src="js/umland.js"></script>
+<script src="js/halme.js"></script>
 <script src="js/natur.js"></script>
 <script src="js/foto.js"></script>
 <script src="js/radio.js"></script>

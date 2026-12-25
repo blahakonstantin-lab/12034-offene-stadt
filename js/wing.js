@@ -6,7 +6,7 @@ const canFly = c => !!(c && c.model && !c.rover && (SPEC[c.model].flug || !SPEC[
 // what lies below: height and kind (0 ground, 1 water, 2 roof)
 const Floor = { z: 0, k: 0 };
 function floorAt(x, y, z) {
-  let g = groundZ(x, y), k = 0; if (g < -2.58) { g = -2.62; k = 1; } const l = W.cg.get(Math.floor(x / 20) + ',' + Math.floor(y / 20)); if (l) { for (const r of l.r) if (!r.innen && r[4] <= z + .9 && r[4] > g + .6 && x > r[0] - .4 && x < r[2] + .4 && y > r[1] - .4 && y < r[3] + .4) { g = r[4] + .08; k = 2; } }
+  let g = groundZ(x, y), k = 0; if (g < -2.58) { g = -2.62; k = 1; } else if (Insel.on && cityOut(x, y)) { const w = seeZ(x, y); if (w !== undefined && w > g) { g = w + .08; k = 1; } } const l = W.cg.get(Math.floor(x / 20) + ',' + Math.floor(y / 20)); if (l) { for (const r of l.r) if (!r.innen && r[4] <= z + .9 && r[4] > g + .6 && x > r[0] - .4 && x < r[2] + .4 && y > r[1] - .4 && y < r[3] + .4) { g = r[4] + .08; k = 2; } }
   Floor.z = g; Floor.k = k; return Floor;
 }
 
@@ -29,7 +29,7 @@ function stepHover(dt) {
   for (let i = 0, n = Math.max(1, c.fly > 860 || farOut(c.x, c.y) ? 1 : Math.min(240, Math.ceil(s * dt / .8))), d = dt / n; i < n; i++) { c.h += c.yr * d; const f = fwdOf(c.h); c.x += (f[0] * c.v - Math.cos(c.h) * c.vl) * d; c.y += (f[1] * c.v - Math.sin(c.h) * c.vl) * d; im = Math.max(im, carWalls(c)); }
   F = floorAt(c.x, c.y, c.fly); h = c.fly - F.z; if (h < 2.2 && F.k !== 2) for (const o of nearCars(c.x, c.y, 13)) { const q = carCar(c, o); if (q && o.parked && !LooseL.includes(o)) LooseL.push(o); im = Math.max(im, q); }
   // over water and roofs the car floats a little above the surface
-  if (c.lift > 0) c.lift -= dt; let vt = up * (7 + Math.min(s, 60) * .17 + clamp(s - 220, 0, 3000) * .06) * (1 + boost * .8); if (!up && c.lift > 0) vt = 3.4; if (c.land) vt = -clamp(h * .9, 1.1, 12); const low = F.k ? .55 : 0; if (vt < 0) vt = Math.max(vt, -Math.max(0, h - low) * (h > 6 ? 3 : 1.6) - (F.k ? 0 : .7)); c.vz = lerp(c.vz, vt, e(3.2)); c.fly += c.vz * dt; if (c.fly < F.z + low) { c.fly = lerp(c.fly, F.z + low, e(12)); if (c.vz < 0) c.vz = 0; }
+  if (c.lift > 0) c.lift -= dt; let vt = up * (7 + Math.min(s, 60) * .17 + clamp(s - 220, 0, 3000) * .06) * (1 + boost * .8); if (!up && c.lift > 0) vt = 3.4; if (c.land) vt = -clamp(h * .9, 1.1, 12); const low = F.k ? .55 : 0; if (vt < 0) vt = Math.max(vt, -Math.max(0, h - low) * (h > 6 ? 3 : 1.6) - (F.k ? 0 : .7)); c.vz = bergHilf(c, lerp(c.vz, vt, e(3.2))); c.fly += c.vz * dt; if (c.fly < F.z + low) { c.fly = lerp(c.fly, F.z + low, e(12)); if (c.vz < 0) c.vz = 0; }
   if (c.fly > (jet ? 9000 : 1200)) { c.fly = jet ? 9000 : 1200; c.vz = Math.min(0, c.vz); if (up > 0 && S.time > (c.top || 0)) { c.top = S.time + 20; toast('Höher geht es nur mit der Rakete, sie steht auf dem Raketenplatz vor dem Strand.'); } } c.fold = clamp((c.fold || 0) + dt * (h < 2.6 && (c.land || up < 0) && !F.k ? -2.4 : 1.9), 0, 1);
   if (im > 1.2 && S.time > (S.hitT || 0)) { sndCrash(im); S.shake = Math.min(.5, im * .035); S.hitT = S.time + .35; jobBump(im); }
   weltWrap(c); if (jet) tempoStep(c, c.fly);

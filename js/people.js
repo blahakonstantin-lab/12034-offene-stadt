@@ -42,7 +42,7 @@ function peopleInit(px, py, n) {
 // neighbour block reached over the zebra at a corner: corner index -> two possible crossings [di, dj, new corner]
 const CROSS = [[[-1, 0, 1], [0, -1, 3]], [[1, 0, 0], [0, -1, 2]], [[1, 0, 3], [0, 1, 1]], [[-1, 0, 2], [0, 1, 0]]];
 function peopleStep(dt, px, py, cars, onFoot) {
-  const now = R.time % 7200, r = Men.rnd; for (const m of Men.seats) m.ph = (m.ph + dt * .055) % 1;
+  const now = R.time % 7200, r = Men.rnd; for (const m of Men.seats) m.ph = (m.ph + dt * .055) % 1; if (cityDist(px, py) > 170) return; if (S.mode !== 'title' && Men.list.length < R.q.men && (Men.f = (Men.f || 0) - dt) < 0) { Men.f = .15; const m = { kind: Math.floor(r() * 3), seed: r(), hs: .94 + r() * .12, sp: 1.15 + r() * .5 }; if (manSpawn(m, px, py, false)) Men.list.push(m); }
   for (const m of Men.list) {
     const dp = Math.hypot(m.x - px, m.y - py); if (dp > 150) { manSpawn(m, px, py, false); continue; }
     let sp = m.sp, clip = 0;

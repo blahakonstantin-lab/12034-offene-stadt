@@ -72,4 +72,4 @@ function ui(dt) {
 }
 // names of streets and places
 const Areas = []; // {x0, y0, x1, y1, name} from the parts of the map outside the city
-function areaAt(x, y) { if (farOut(x, y)) return weltName(x, y); for (const a of Areas) if (x > a.x0 && x < a.x1 && y > a.y0 && y < a.y1) return a.name; return y < -527 ? 'Meer' : streetAt(x, y); }
+function areaAt(x, y) { if (farOut(x, y)) return weltName(x, y); if (Insel.on && cityOut(x, y) && (y > -540 || Math.abs(x) > 1300)) return ortName(x, y); for (const a of Areas) if (x > a.x0 && x < a.x1 && y > a.y0 && y < a.y1) return a.name; return y < -527 ? 'Meer' : streetAt(x, y); }

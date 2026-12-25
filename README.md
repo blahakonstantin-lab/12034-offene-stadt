@@ -10,6 +10,8 @@ Browser, ohne Installation, auf dem Handy und am Computer.
 ## Was du machen kannst
 
 - **Zu Fuß durch die Stadt:** Strand, Hotels, Hochhäuser, ein Park am Kanal, eine Magnetbahn
+- **Die große Insel:** fünf Straßen führen aus der Stadt hinaus zu Bergen bis 863 Meter, einem Bergsee, Wäldern,
+  Feldern und Stränden, dazu 61 Kilometer Straße mit Pässen und Küstenabschnitten
 - **Häuser zum Hineingehen:** neun Läden an der Promenade mit eingerichteten Räumen und Licht: Hotel mit Klavier, Lift und Dachterrasse mit Pool, Club zum Tanzen, Spielhalle mit eigenem Minispiel, Galerie, Café, Pizzeria, Modehaus zum Umziehen, Buchhandlung mit Geschichten und Katze, Supermarkt
 - **Fahren:** jedes geparkte Auto, dazu Motorräder mit Wheelie, Roller, Motorboote und Jetskis
 - **Yachthafen:** Rennboot, Segelyacht, Yacht und eine 64 Meter lange Superyacht mit Pool kaufen, über die Decks laufen, den Kapitän eine Rundfahrt machen lassen, auf den Leuchtturm steigen
@@ -35,6 +37,7 @@ Browser, ohne Installation, auf dem Handy und am Computer.
 
 | | |
 | --- | --- |
+| ![Der Pinzner See auf der großen Insel](bilder/insel.jpg) | ![Die Küstenstraße](bilder/kueste.jpg) |
 | ![Hub-Tor im Kanalpark](bilder/tor.jpg) | ![Mit dem UFO über der Stadt](bilder/ufo.jpg) |
 | ![Raketenstart](bilder/rakete.jpg) | ![Die UFO-Station](bilder/all.jpg) |
 

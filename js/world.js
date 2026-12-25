@@ -124,7 +124,7 @@ function buildWorld(j, buf) {
   gl.bindVertexArray(null);
   W.gcount = gx.length;
   // instances
-  const gap = p => Math.abs(p.x - 235) < 9.4 && p.y < -421.5 && p.y > -521 || marGap(p) || hausGap(p), read = k => { const [o, c] = j.props[k] || [0, 0], a = new Int16Array(buf, o, c * 8), r = []; for (let i = 0; i < c; i++) r.push({ x: a[i * 8] / 50, y: a[i * 8 + 1] / 50, z: a[i * 8 + 2] / 40, r: a[i * 8 + 3] / 10000, s: a[i * 8 + 4] / 1000, p: a[i * 8 + 5], c: a[i * 8 + 6] }); return r.filter(p => !gap(p)); };
+  const gap = p => inGate(p.x, p.y, 1.2) || Math.abs(p.x - 235) < 9.4 && p.y < -421.5 && p.y > -521 || marGap(p) || hausGap(p), read = k => { const [o, c] = j.props[k] || [0, 0], a = new Int16Array(buf, o, c * 8), r = []; for (let i = 0; i < c; i++) r.push({ x: a[i * 8] / 50, y: a[i * 8 + 1] / 50, z: a[i * 8 + 2] / 40, r: a[i * 8 + 3] / 10000, s: a[i * 8 + 4] / 1000, p: a[i * 8 + 5], c: a[i * 8 + 6] }); return r.filter(p => !gap(p)); };
   for (const k in PROPS) W.inst[k] = gridInst(read(k), PROPS[k][3]);
   const trees = read('tree');
   for (let t = 0; t < 5; t++) W.inst['tree' + t] = gridInst(trees.filter(p => p.p === t), 'x');
@@ -145,7 +145,7 @@ function buildWorld(j, buf) {
 // pushes a circle out of walls, trees and posts; returns the hit normal or null
 const Hit = { post: 0 }; // 1 when the last thing touched was a post or a tree
 function collide(p, rad, z) {
-  let hit = null; Hit.post = 0;
+  let hit = null; Hit.post = 0; if (Insel.on && cityOut(p.x, p.y)) hit = landHit(p, rad, z);
   const gx = Math.floor(p.x / 20), gy = Math.floor(p.y / 20);
   for (let i = gx - 1; i <= gx + 1; i++) for (let k = gy - 1; k <= gy + 1; k++) {
     const c = W.cg.get(i + ',' + k);
@@ -171,10 +171,11 @@ function collide(p, rad, z) {
 
 // kerb height below a point: 0 on the carriageway, 0.15 on pavements, the slope of the beach, then what other parts of the map say
 const beachZ = y => .10 - 3.6 * Math.pow(clamp((-459.9 - y) / 74, 0, 1), 1.25);
+const inGate = (x, y, m = 0) => Stadt.offen && (Math.abs(x) > 485.9 - m && (Math.abs(y + 420) < 5.8 + m || Math.abs(y - 10) < 5.2 + m) || y > 465.9 - m && Math.abs(x) < 5.8 + m); // the five gates where roads lead out of the city
 const Grounds = []; // (x, y) => height or undefined
 function groundZ(x, y) {
   if (farOut(x, y)) return isleD(x, y) > 0 ? 0 : S.car && S.car.skim ? SEA + .06 : -3.5;
-  for (const f of Grounds) { const z = f(x, y); if (z !== undefined) return z; } if (y < -459.9) return beachZ(y); if (y < -425.9 && Math.abs(x) < 5.9) return 0;
+  for (const f of Grounds) { const z = f(x, y); if (z !== undefined) return z; } if (Insel.on && cityOut(x, y)) return landZ(x, y); if (inGate(x, y)) return 0; if (y < -459.9) return beachZ(y); if (y < -425.9 && Math.abs(x) < 5.9) return 0;
   let road = false;
   for (let i = 0; i < 9 && !road; i++) { const d = Math.abs(x - XR[i]); if (d < HW[XT[i]] && y > YR[0] - 6 && y < YR[8] + 6 && !(XT[i] === 0 && d < 1.8 && medianAt(y))) road = true; }
   for (let i = 0; i < 9 && !road; i++) if (Math.abs(y - YR[i]) < HW[YT[i]] && x > XR[0] - 6 && x < XR[8] + 6) road = true;

@@ -20,7 +20,7 @@ const Boot = {
     // a page that vanished without a goodbye was either closed by the player or ended by the system: only believe the second when it keeps happening
     const gone = v && Date.now() - v.t < 432e5, n = gone ? Save.get('kills', 0) + 1 : 0, killed = gone && n >= (v.s < 90 ? 2 : 4); Save.set('kills', killed ? 0 : n); if (gone) Save.set('live', null);
     if (stuck || killed) { cap = Math.max(0, Math.min(l, (stuck ? b : v).l) - 1); Save.set('cap', cap); Save.set('live', null); this.note = 'Beim letzten Mal ' + (stuck ? 'ist der Start hängen geblieben' : 'wurde das Spiel vom Gerät beendet') + '. Es läuft jetzt mit sparsamer Grafik.'; }
-    this.level = Math.min(l, cap); Object.assign(R.q, LEVELS[this.level]); if (!TOUCH && this.level === 3) R.q.cube = 512; feinLaden(); FX.init();
+    Stadt.offen = inselDarf(); this.level = Math.min(l, cap); Object.assign(R.q, LEVELS[this.level]); if (!TOUCH && this.level === 3) R.q.cube = 512; feinLaden(); FX.init();
   },
   start() {
     this.pick(); if (!protoZeigen() && this.note) { text('note', this.note); show('note', true); }
@@ -49,7 +49,7 @@ const Boot = {
   lean() { Save.set('cap', 0); Save.set('quality', 'auto'); Save.set('fein', null); this.reload(); },
   fail(t) { this.state = 'failed'; Save.set('boot', { l: this.level, s: 'left', t: Date.now() }); $('err').hidden = false; $('errT').textContent = t; $('errD').textContent = [LEVELS[this.level].id, this.stage, G.name || 'kein WebGL 2', Math.round(Load.got / 1e6) + ' MB', innerWidth + '×' + innerHeight + '@' + (devicePixelRatio || 1), Guard.last].filter(Boolean).join(', '); },
   // called now and then while playing, so that the next start knows if the page was killed
-  alive(now) { protoSave(); if (now - (this.at || 0) < 4000) return; this.at = now; if (TOUCH && S.time > 240 && !Save.get('fest', 0)) Save.set('fest', 1); Save.set('live', { l: this.level, t: Date.now(), s: Math.round(S.time) }); if (S.time > 60 && Save.get('again', 0)) Save.set('again', 0); },
+  alive(now) { protoSave(); if (now - (this.at || 0) < 4000) return; this.at = now; if (TOUCH && S.time > 240 && !this.gut) { this.gut = true; const f = Save.get('fest', 0); if (f < 2 && (f < 1 || this.level > 0)) { Save.set('fest', f + 1); if (f && !Stadt.offen && Opt.insel === 'auto') toastLater('Dein Handy schafft das gut. Beim nächsten Start ist die große Insel dabei.', 7); } } Save.set('live', { l: this.level, t: Date.now(), s: Math.round(S.time) }); if (S.time > 60 && Save.get('again', 0)) Save.set('again', 0); },
   away() { Save.set('live', null); if (this.state === 'loading') Save.set('boot', { l: this.level, s: 'left', t: Date.now() }); }
 };
 addEventListener('pagehide', () => Boot.away()); document.addEventListener('visibilitychange', () => { if (document.hidden) Boot.away(); });

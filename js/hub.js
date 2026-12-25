@@ -25,9 +25,9 @@ function spotShow() {
   const d = Math.hypot(p.x - S.x, p.y - S.y) || 0, c = Math.max(10, Math.round(d / 20)); p.cost = S.credits >= c ? c : 0; text('spotT', p.name); text('spotA', (p.note ? p.note + ', ' : '') + dist(p)); icon('spotI', p.icon); b.textContent = p.cost ? 'Taxi für ' + p.cost : 'Taxi, gratis';
 }
 // a free place to stand near a point
-function standNear(x, y) { for (let r = 0; r < 60; r += 1.5) for (let k = 0; k < (r ? 12 : 1); k++) { const a = k / 12 * 6.283 + r, p = { x: x + Math.cos(a) * r, y: y + Math.sin(a) * r }; if (!isLand(p.x, p.y) || onRoad(p.x, p.y) && p.y > -462 && r < 40) continue; const q = { ...p }; if (!collide(q, .5, .5) && !nearCars(p.x, p.y, 6).some(c => Math.hypot(c.x - p.x, c.y - p.y) < 2.6)) return p; } return { x: S.x, y: S.y }; }
+function standNear(x, y) { for (let r = 0; r < 60; r += 1.5) for (let k = 0; k < (r ? 12 : 1); k++) { const a = k / 12 * 6.283 + r, p = { x: x + Math.cos(a) * r, y: y + Math.sin(a) * r }; if (!isLand(p.x, p.y) || onRoad(p.x, p.y) && p.y > -462 && r < 40) continue; const q = { ...p }; if (!collide(q, .5, floorZ(q.x, q.y) + .5) && !nearCars(p.x, p.y, 6).some(c => Math.hypot(c.x - p.x, c.y - p.y) < 2.6)) return p; } return { x: S.x, y: S.y }; }
 const Lands = []; // extra parts of the map: functions (x, y) => true where one can stand
-function isLand(x, y) { if (Math.abs(x) < 506 && y > -512 && y < 486) return !(x > -209 && x < -171 && y > -432); return Lands.some(f => f(x, y)); }
+function isLand(x, y) { if (Math.abs(x) < 509.7 && y > -512 && y < 489.7) return !(x > -209 && x < -171 && y > -432); return Lands.some(f => f(x, y)); }
 function taxiTo(p) {
   if (Race.on && !Race.mine) { hubClose(); toast('Im Rennen wird selbst gefahren', 3.5); return; }
   if (Law.stars) { hubClose(); toast('Kein Taxi hält, solange dich die Polizei jagt'); return; }
