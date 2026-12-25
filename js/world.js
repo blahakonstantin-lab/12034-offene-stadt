@@ -32,10 +32,7 @@ function meshVAO(vbo, ibo, m) {
   const gl = G.gl, v = gl.createVertexArray();
   gl.bindVertexArray(v);
   gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
-  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.SHORT, true, 12, m.v);
-  gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 2, gl.BYTE, true, 12, m.v + 6);
-  gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 2, gl.UNSIGNED_BYTE, false, 12, m.v + 8);
-  gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 2, gl.UNSIGNED_BYTE, true, 12, m.v + 10);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.SHORT, true, 12, m.v); gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 4, gl.UNSIGNED_BYTE, true, 12, m.v + 8); // four bytes at a time: place and packed normal, then material, shade and picture
   for (let i = 4; i < 8; i++) { gl.enableVertexAttribArray(i); gl.vertexAttribDivisor(i, 1); }
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
   gl.bindVertexArray(null);
@@ -110,7 +107,7 @@ function buildWorld(j, buf) {
   W.vbo = vb; W.vao = gl.createVertexArray(); gl.bindVertexArray(W.vao);
   gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
   const at = (i, c, t, nm, o) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, c, t, nm, 24, o); };
-  at(0, 3, gl.SHORT, true, 0); at(1, 2, gl.BYTE, true, 6); at(2, 2, gl.UNSIGNED_SHORT, false, 8); at(3, 2, gl.UNSIGNED_SHORT, true, 12); at(4, 4, gl.UNSIGNED_BYTE, true, 16); at(5, 2, gl.UNSIGNED_BYTE, false, 20);
+  at(0, 4, gl.SHORT, true, 0); at(2, 2, gl.UNSIGNED_SHORT, false, 8); at(3, 2, gl.UNSIGNED_SHORT, true, 12); at(4, 4, gl.UNSIGNED_BYTE, true, 16); at(5, 2, gl.UNSIGNED_BYTE, false, 20);
   W.chunks = j.chunks.map(c => ({ a: c[0] / 4 * 6 * 4, n: c[1] / 4 * 6, x: c[2], y: c[3], z: c[4], s: c[5], sz: c[6], d: 0 }));
   // tighter boxes for culling
   const i16 = new DataView(buf);
@@ -123,7 +120,7 @@ function buildWorld(j, buf) {
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gi); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, gx, gl.STATIC_DRAW);
   W.gvao = gl.createVertexArray(); gl.bindVertexArray(W.gvao); gl.bindBuffer(gl.ARRAY_BUFFER, gb); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gi);
   const ag = (i, c, t, nm, o) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, c, t, nm, 32, o); };
-  ag(0, 3, gl.FLOAT, false, 0); ag(1, 2, gl.FLOAT, false, 12); ag(2, 2, gl.BYTE, true, 20); ag(3, 2, gl.UNSIGNED_BYTE, false, 22); ag(4, 2, gl.UNSIGNED_SHORT, false, 24); ag(5, 4, gl.UNSIGNED_BYTE, false, 28);
+  ag(0, 3, gl.FLOAT, false, 0); ag(1, 2, gl.FLOAT, false, 12); ag(2, 4, gl.UNSIGNED_BYTE, true, 20); ag(4, 2, gl.UNSIGNED_SHORT, false, 24); ag(5, 4, gl.UNSIGNED_BYTE, false, 28);
   gl.bindVertexArray(null);
   W.gcount = gx.length;
   // instances

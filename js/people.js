@@ -7,7 +7,7 @@ function buildPeople(j, buf) {
   Men.buf = gl.createBuffer(); Men.mesh = {}; Men.info = j.men;
   for (const k in j.men) Men.mesh[k] = j.men[k].lod.map(m => {
     const v = gl.createVertexArray(); gl.bindVertexArray(v); gl.bindBuffer(gl.ARRAY_BUFFER, vbo); const at = (i, c, t, n, o) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, c, t, n, 20, m.v + o); };
-    at(0, 3, gl.SHORT, true, 0); at(1, 2, gl.BYTE, true, 6); at(2, 2, gl.UNSIGNED_BYTE, false, 8); at(3, 4, gl.UNSIGNED_BYTE, false, 10); at(8, 4, gl.UNSIGNED_BYTE, true, 14);
+    at(0, 4, gl.SHORT, true, 0); at(2, 4, gl.UNSIGNED_BYTE, true, 8); at(3, 4, gl.UNSIGNED_BYTE, true, 12); at(8, 4, gl.UNSIGNED_BYTE, true, 16);
     for (let i = 4; i < 8; i++) { gl.enableVertexAttribArray(i); gl.vertexAttribDivisor(i, 1); } gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo); gl.bindVertexArray(null); return { v, i: m.i, c: m.c, s: m.s };
   });
   const b = j.bones, w = b.b * 3, d = new Float32Array(buf, b.o, w * b.rows * 4); Men.bone = d; Men.row = w * 4; Men.sit = Men.kinds.map((k, i) => { const o = (i * 5 + 3) * 32 * w * 4 + 36, e = [0, .085, i ? 1.595 : 1.70]; return [0, 1, 2].map(r => d[o + r * 4] * e[0] + d[o + r * 4 + 1] * e[1] + d[o + r * 4 + 2] * e[2] + d[o + r * 4 + 3]); });

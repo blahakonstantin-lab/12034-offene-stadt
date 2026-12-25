@@ -17,7 +17,8 @@ function brauch(k) { // fetches a part and everything it stands on; always one a
 }
 function teileStart() { (async () => { for (const k in TEILE) if (!TOUCH || TEILE[k][2] === 1) await brauch(k); })(); if (TOUCH) setInterval(teileSchau, 1300); }
 function teileSchau() {
-  if (S.mode === 'title' || Teil.now || document.hidden || Boot.state !== 'ready') return; for (const k in TEILE) { const c = TEILE[k][2]; if (!Teil.p[k] && typeof c === 'function' && c()) { brauch(k); return; } }
+  if (S.mode === 'title' || Teil.now || document.hidden || Boot.state !== 'ready') return; const eilig = S.car && Math.abs(S.car.v || 0) > 42 || S.mode === 'walk' && S.roof && S.air; // rushing past: only what can be seen from far away, the rest when the player slows down
+  for (const k in TEILE) { const c = TEILE[k][2]; if (!Teil.p[k] && typeof c === 'function' && (!eilig || k === 'sea' || k === 'port') && c()) { brauch(k); return; } }
   if (Net.on) for (const p of Net.P.values()) if (p.pl === 0 && p.m) { if (p.m === 1) { const m = NCAR[p.k0]; if (m && !W.carInfo[m]) { brauch(SPEC[m] && SPEC[m].bike ? 'moto' : 'fleet2'); } } else if (p.m === 2) brauch(bootTeil(p.k0 > 1 ? HK[p.k0] : p.k0 === 1 ? 'ski' : 'mb')); else if (p.m === 5) brauch(flugTeil(NPLANE[p.k0])); else if (p.m === 4) brauch('ufo'); }
 }
 const bootTeil = k => { const H = HULLS[k]; return !H || k === 'mb' ? 'sea' : k === 'ski' ? 'ski' : H.pk === 3 ? 'flott' : ['blitz', 'segel', 'jacht', 'mega'].includes(k) ? 'yacht' : 'boote'; }, flugTeil = k => !PLANES[k] || ['jet', 'biz', 'kit', 'orb'].includes(k) ? 'port' : PLANES[k].pk === 'heli' ? 'heli' : 'luft';

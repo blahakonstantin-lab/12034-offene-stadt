@@ -11,7 +11,7 @@ const CABIN = [ // leather, decor (0 walnut, 1 brushed metal, 2 carbon, 3 ash), 
 ];
 
 function cockInit() {
-  const gl = G.gl, k = Cock.k = TOUCH ? .75 : 1, c = document.createElement('canvas'); c.width = 1536 * k; c.height = 256 * k; Cock.cv = c; Cock.cx = c.getContext('2d'); Cock.cx.setTransform(k, 0, 0, k, 0, 0); Cock.cx.fillStyle = '#000'; Cock.cx.fillRect(0, 0, 1536, 256); Cock.tex = tex2D(c, { mip: false });
+  const gl = G.gl, k = Cock.k = TOUCH ? .75 : 1, c = document.createElement('canvas'); c.width = 1536 * k; c.height = 256 * k; Cock.cv = c; Cock.cx = c.getContext('2d', { willReadFrequently: true }); Cock.cx.setTransform(k, 0, 0, k, 0, 0); Cock.cx.fillStyle = '#000'; Cock.cx.fillRect(0, 0, 1536, 256); Cock.tex = tex2D(c, { mip: false });
   const vao = f => { const v = gl.createVertexArray(), b = gl.createBuffer(); gl.bindVertexArray(v); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(f), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 20, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 20, 12); gl.bindVertexArray(null); return { v, n: f.length / 5 }; };
   // the image follows the bend of the glass (same curve as in the model)
   const f = [], t = 11 * Math.PI / 180, n = 36; for (let i = 0; i <= n; i++) { const s = lerp(-.576, .176, i / n), y = .748 - .42 * Math.max(0, s + .17) ** 2; for (const q of [-1, 1]) f.push(s, y + q * .063 * Math.sin(t) - .0084 * Math.cos(t), -.2030 + q * .063 * Math.cos(t), i / n, (1 - q) / 2); } Cock.scr = vao(f);

@@ -91,11 +91,14 @@ vec3 headE(vec3 P,vec3 N){vec3 H=uHallP.y>0.?hallE(P,N):vec3(0);
 `;
 
 // ================================================================== buildings
-const VS_WORLD = `
-layout(location=0) in vec3 aP;layout(location=1) in vec2 aN;layout(location=2) in vec2 aUV;layout(location=3) in vec2 aL;layout(location=4) in vec4 aT;layout(location=5) in vec2 aY;
+// the two bytes of a normal travel as the fourth number of the place: phones read vertices in steps of four bytes
+const S_NB = `vec2 nb(float w){float s=floor(w*32767.+.5),h=floor(s/256.),l=s-h*256.;return max(vec2(l>127.?l-256.:l,h)/127.,-1.);}
+`;
+const VS_WORLD = S_NB + `
+layout(location=0) in vec4 aPn;layout(location=2) in vec2 aUV;layout(location=3) in vec2 aL;layout(location=4) in vec4 aT;layout(location=5) in vec2 aY;
 uniform vec3 uOrg;uniform vec2 uScl;uniform mat4 uVP;
 out vec3 vP;out vec2 vUV,vLM;flat out vec3 vN,vT;flat out vec4 vY;
-void main(){vP=uOrg+aP*vec3(uScl.xx,uScl.y);vUV=aUV/256.;vLM=aL;vec3 v=vec3(aN,1.-abs(aN.x)-abs(aN.y));if(v.z<0.)v.xy=(1.-abs(v.yx))*vec2(v.x>=0.?1.:-1.,v.y>=0.?1.:-1.);vN=normalize(v);vT=aT.rgb*(255./128.);vY=vec4(aY,floor(aT.a*255.+.5),0.);gl_Position=uVP*vec4(vP,1.);}`;
+void main(){vec3 aP=aPn.xyz;vec2 aN=nb(aPn.w);vP=uOrg+aP*vec3(uScl.xx,uScl.y);vUV=aUV/256.;vLM=aL;vec3 v=vec3(aN,1.-abs(aN.x)-abs(aN.y));if(v.z<0.)v.xy=(1.-abs(v.yx))*vec2(v.x>=0.?1.:-1.,v.y>=0.?1.:-1.);vN=normalize(v);vT=aT.rgb*(255./128.);vY=vec4(aY,floor(aT.a*255.+.5),0.);gl_Position=uVP*vec4(vP,1.);}`;
 
 const FS_WORLD = S_COMMON + `
 in vec3 vP;in vec2 vUV,vLM;flat in vec3 vN,vT;flat in vec4 vY;
@@ -165,9 +168,9 @@ vec3 farGround(vec3 d,out float t){t=(uCam.z+2.)/max(-d.z,1e-4);vec2 g=uCam.xy+d
 `;
 // ================================================================== streets, pavements, water
 const VS_GROUND = `
-layout(location=0) in vec3 aP;layout(location=1) in vec2 aA;layout(location=2) in vec2 aN;layout(location=3) in vec2 aT;layout(location=4) in vec2 aH;layout(location=5) in vec4 aF;
+layout(location=0) in vec3 aP;layout(location=1) in vec2 aA;layout(location=2) in vec4 aNt;layout(location=4) in vec2 aH;layout(location=5) in vec4 aF;
 uniform mat4 uVP;out vec3 vP;out vec2 vA;flat out vec3 vN;flat out vec4 vK;flat out vec2 vH;
-void main(){vP=aP;vA=aA;vec3 v=vec3(aN,1.-abs(aN.x)-abs(aN.y));if(v.z<0.)v.xy=(1.-abs(v.yx))*vec2(v.x>=0.?1.:-1.,v.y>=0.?1.:-1.);vN=normalize(v);vK=vec4(aT,aF.xy);vH=aH*.01;gl_Position=uVP*vec4(vP,1.);}`;
+void main(){vP=aP;vA=aA;vec4 b4=floor(aNt*255.+.5);vec2 aN=max((b4.xy-step(127.5,b4.xy)*256.)/127.,-1.),aT=b4.zw;vec3 v=vec3(aN,1.-abs(aN.x)-abs(aN.y));if(v.z<0.)v.xy=(1.-abs(v.yx))*vec2(v.x>=0.?1.:-1.,v.y>=0.?1.:-1.);vN=normalize(v);vK=vec4(aT,aF.xy);vH=aH*.01;gl_Position=uVP*vec4(vP,1.);}`;
 
 // the waves: five travelling sines, higher out at sea; sea.js has the same formula so that boats ride on them
 const S_WAVE = `
@@ -286,13 +289,13 @@ uniform int uDn;uniform vec4 uDa[12],uDb[12];
 vec3 dentP(vec3 q,out float W){vec3 s=vec3(0.);W=0.;for(int i=0;i<12;i++){if(i>=uDn)break;vec3 d=(q-uDa[i].xyz)/uDa[i].w;float k=1.-dot(d,d);if(k<=0.||uDb[i].w<0.)continue;k*=k;float L=length(uDb[i].xyz);vec3 c=sin(q.yzx*vec3(21.,27.,33.)+q.zxy*vec3(13.,19.,16.)+float(i)*2.1);s+=uDb[i].xyz*k*(.85+.30*c.x)+c*L*k*.13;W=max(W,k*min(1.,L*5.+uDb[i].w));}float l=length(s);if(l>.55)s*=.55/l;return s;}
 #endif
 `;
-const VS_PROP = S_DENT + `
-layout(location=0) in vec3 aP;layout(location=1) in vec2 aN;layout(location=2) in vec2 aM;layout(location=3) in vec2 aUV;
+const VS_PROP = S_DENT + S_NB + `
+layout(location=0) in vec4 aPn;layout(location=2) in vec4 aMu;
 layout(location=4) in vec4 iA;layout(location=5) in vec4 iB;layout(location=6) in vec4 iC;layout(location=7) in vec4 iD;
 uniform mat4 uVP;uniform float uS;uniform vec4 uMat[108];uniform vec2 uMat2[108];uniform vec4 uMisc;uniform int uKind;
 out vec3 vP,vN,vL;out vec2 vUV;out float vAO;flat out vec4 vC;flat out vec4 vK;
 vec3 un(vec2 e){vec3 v=vec3(e,1.-abs(e.x)-abs(e.y));if(v.z<0.)v.xy=(1.-abs(v.yx))*vec2(v.x>=0.?1.:-1.,v.y>=0.?1.:-1.);return normalize(v);}
-void main(){vec4 p=vec4(aP*uS,1.);vL=p.xyz;int m=int(aM.y+.5);
+void main(){vec3 aP=aPn.xyz;vec2 aN=nb(aPn.w),aM=floor(aMu.xy*255.+.5),aUV=aMu.zw;vec4 p=vec4(aP*uS,1.);vL=p.xyz;int m=int(aM.y+.5);
 #ifdef DENT
   {float W;p.xyz+=dentP(vL,W);}
 #endif
@@ -546,14 +549,14 @@ void main(){
 }`;
 
 // ================================================================== walking people (skinned from a bone texture)
-const VS_MAN = `
-layout(location=0) in vec3 aP;layout(location=1) in vec2 aN;layout(location=2) in vec2 aM;layout(location=3) in vec4 aB;layout(location=8) in vec4 aW;
+const VS_MAN = S_NB + `
+layout(location=0) in vec4 aPn;layout(location=2) in vec4 aQ;layout(location=3) in vec4 aR;layout(location=8) in vec4 aS;
 layout(location=4) in vec4 iA;layout(location=5) in vec4 iB;layout(location=6) in vec4 iC;layout(location=7) in vec4 iD;
 uniform mat4 uVP;uniform float uS;uniform vec4 uMisc;uniform sampler2D uBones;uniform vec2 uBS;
 out vec3 vP,vN,vL;out vec2 vUV;out float vAO;flat out vec4 vC;flat out vec4 vK;
 vec3 un(vec2 e){vec3 v=vec3(e,1.-abs(e.x)-abs(e.y));if(v.z<0.)v.xy=(1.-abs(v.yx))*vec2(v.x>=0.?1.:-1.,v.y>=0.?1.:-1.);return normalize(v);}
 mat4x3 bone(float b,float f){int y=int(f);int x=int(b+.5)*3;vec4 a=texelFetch(uBones,ivec2(x,y),0),c=texelFetch(uBones,ivec2(x+1,y),0),d=texelFetch(uBones,ivec2(x+2,y),0);return transpose(mat3x4(a,c,d));}
-void main(){
+void main(){vec3 aP=aPn.xyz;vec2 aN=nb(aPn.w),aM=floor(aQ.xy*255.+.5);vec4 aB=floor(vec4(aQ.zw,aR.xy)*255.+.5),aW=vec4(aR.zw,aS.xy);
   // iD: frame (with fraction), clothes seed, clip, height scale
   float n=uBS.y,f0=floor(iD.x),fr=iD.x-f0;float row0=iD.z*n+mod(f0,n),row1=iD.z*n+mod(f0+1.,n);
   mat4x3 M=mat4x3(0.);for(int i=0;i<3;i++){if(aW[i]<=0.)continue;M+=(bone(aB[i],row0)*(1.-fr)+bone(aB[i],row1)*fr)*aW[i];}
@@ -577,9 +580,9 @@ void main(){
 const VS_SH_WORLD = `layout(location=0) in vec3 aP;uniform vec3 uOrg;uniform vec2 uScl;uniform mat4 uVP;void main(){gl_Position=uVP*vec4(uOrg+aP*vec3(uScl.xx,uScl.y),1.);}`;
 const FS_SH = `void main(){}`;
 const VS_SH_PROP = `
-layout(location=0) in vec3 aP;layout(location=2) in vec2 aM;layout(location=3) in vec2 aUV;layout(location=4) in vec4 iA;layout(location=5) in vec4 iB;layout(location=6) in vec4 iC;
+layout(location=0) in vec3 aP;layout(location=2) in vec4 aMu;layout(location=4) in vec4 iA;layout(location=5) in vec4 iB;layout(location=6) in vec4 iC;
 uniform mat4 uVP;uniform float uS;out vec2 vUV;flat out float vM;
-void main(){vec4 p=vec4(aP*uS,1.);vUV=vec2(aUV.x*.5,aUV.y);vM=aM.y;gl_Position=uVP*vec4(dot(iA,p),dot(iB,p),dot(iC,p),1.);}`;
+void main(){vec4 p=vec4(aP*uS,1.);vUV=vec2(aMu.z*.5,aMu.w);vM=floor(aMu.y*255.+.5);gl_Position=uVP*vec4(dot(iA,p),dot(iB,p),dot(iC,p),1.);}`;
 const FS_SH_PROP = `in vec2 vUV;flat in float vM;uniform sampler2D uLA;void main(){if(vM>40.5&&vM<41.5&&texture(uLA,vUV,-1.5).a<.36)discard;}`;
 
 // ================================================================== sky

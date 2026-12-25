@@ -19,6 +19,8 @@ function glInit(canvas) {
   G.maxTex = gl.getParameter(gl.MAX_TEXTURE_SIZE);
   G.maxSamples = gl.getParameter(gl.MAX_SAMPLES);
   G.par = gl.getExtension('KHR_parallel_shader_compile');
+  // the flat values of a triangle are the same at all three corners here, so any corner may give them. Apple's chips take the first one; without this line every single draw call would first copy and turn its whole index list, which is slow and brings old iPhones down
+  const pv = G.pv = gl.getExtension('WEBGL_provoking_vertex'); if (pv) pv.provokingVertexWEBGL(pv.FIRST_VERTEX_CONVENTION_WEBGL);
   const inf = gl.getExtension('WEBGL_debug_renderer_info'); G.name = inf ? String(gl.getParameter(inf.UNMASKED_RENDERER_WEBGL)) : '';
   return gl;
 }
@@ -186,9 +188,9 @@ const freeImage = i => { if (i && i.close) i.close(); };
 
 // vertices and indices of a pack go into two tight buffers, straight from the unpacked file
 function splitPack(buf, meshes, stride) {
-  const gl = G.gl, src = new Uint8Array(buf); let nv = 0, ni = 0, a = 0, b = 0; for (const m of meshes) { nv += m.n * stride; ni += m.c * 2; }
+  const gl = G.gl, src = new Uint8Array(buf); let nv = 0, ni = 0, a = 0, b = 0; for (const m of meshes) { nv += m.n * stride; ni += m.c * 2 + 3 & -4; }
   const vbo = gl.createBuffer(), ibo = gl.createBuffer(); gl.bindVertexArray(null); gl.bindBuffer(gl.ARRAY_BUFFER, vbo); gl.bufferData(gl.ARRAY_BUFFER, nv, gl.STATIC_DRAW); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, ni, gl.STATIC_DRAW);
-  for (const m of meshes) { const v = m.n * stride, i = m.c * 2; gl.bufferSubData(gl.ARRAY_BUFFER, a, src, m.v, v); gl.bufferSubData(gl.ELEMENT_ARRAY_BUFFER, b, src, m.i, i); m.v = a; m.i = b; a += v; b += i; } return [vbo, ibo];
+  for (const m of meshes) { const v = m.n * stride, i = m.c * 2; gl.bufferSubData(gl.ARRAY_BUFFER, a, src, m.v, v); gl.bufferSubData(gl.ELEMENT_ARRAY_BUFFER, b, src, m.i, i); m.v = a; m.i = b; a += v; b += i + 3 & -4; } return [vbo, ibo];
 }
 
 // ---------------------------------------------------------------- maths (column major 4x4)

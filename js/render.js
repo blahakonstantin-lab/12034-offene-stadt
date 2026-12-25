@@ -11,7 +11,7 @@ const PRESET = [
 ];
 
 async function initPrograms() {
-  const hq = R.defs = fxDefs(), p = R.prog = {}; let k = 0; const breathe = () => ++k % 3 === 0 ? rest() : 0;
+  const hq = R.defs = fxDefs(), p = R.prog = {}; let k = 0; const breathe = async () => { if (!TOUCH) { if (++k % 3 === 0) await rest(); return; } const a = Object.values(p).filter(q => !q.u); if (a.length > 1) await readyLater(a[0]); }; // phones: never more than two in the compiler, each one takes a lot of memory
   p.world = program('world', VS_WORLD, FS_WORLD, hq.concat(R.q.pom ? ['POM'] : [], R.q.pom > 1 ? ['POMS'] : [])); await breathe();
   p.worldLo = program('worldLo', VS_WORLD, FS_WORLD, []); await breathe();
   p.ground = program('ground', VS_GROUND, FS_GROUND, hq); await breathe();
