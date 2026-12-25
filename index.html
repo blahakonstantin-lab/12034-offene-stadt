@@ -111,6 +111,14 @@
     <button id="boost" aria-label="Raketenschub"><svg><use href="#i-rocket"/></svg><span>Rakete</span></button>
   </div>
 
+  <section id="foto" hidden aria-label="Fotokamera">
+    <div id="fotoTouch"></div><i id="fotoR"></i><i id="fotoFl"></i><p id="fotoT">Tippe auf ein Motiv, um es scharf zu stellen</p>
+    <button id="fotoX" aria-label="Kamera schließen"><svg><use href="#i-x"/></svg></button>
+    <div id="fotoG"><button id="fotoU" aria-label="Höher"><svg><use href="#i-plus"/></svg></button><button id="fotoW" aria-label="Vor"><svg><use href="#i-up"/></svg></button><button id="fotoN" aria-label="Tiefer"><svg><use href="#i-minus"/></svg></button><button id="fotoA" aria-label="Nach links"><svg><use href="#i-left"/></svg></button><button id="fotoB" aria-label="Zurück"><svg><use href="#i-down"/></svg></button><button id="fotoD" aria-label="Nach rechts"><svg><use href="#i-right"/></svg></button></div>
+    <div id="fotoC"><label><span>Zoom</span><input type="range" id="fotoM" min="0" max="100" aria-label="Zoom"><b id="fotoMV"></b></label><label><span>Unschärfe</span><input type="range" id="fotoF" min="0" max="100" aria-label="Blende"><b id="fotoFV"></b></label><label><span>Helligkeit</span><input type="range" id="fotoE" min="0" max="100" aria-label="Helligkeit"><b id="fotoEV"></b></label><div id="fotoL" role="group" aria-label="Farbstimmung"></div></div>
+    <button id="fotoS" aria-label="Foto machen"><i></i></button>
+    <div id="fotoP" hidden><img id="fotoI" alt="Dein Foto"><p id="fotoH"></p><div><button id="fotoSave" class="main">Foto sichern</button><button id="fotoPX" class="alt">Weiter fotografieren</button></div></div>
+  </section>
   <section id="hub" hidden aria-label="Hub">
     <header id="bar1"><b class="nr">12034</b><nav id="rail">
       <button data-tab="go"><svg><use href="#i-gate"/></svg><span>Hub</span></button>
@@ -194,7 +202,13 @@
     </div>
 
     <div class="pane roll" data-pane="set">
-      <div class="seg" id="setS" role="group" aria-label="Bereich"><button data-v="opts"><svg><use href="#i-set"/></svg>Einstellungen</button><button data-v="guide"><svg><use href="#i-help"/></svg>Anleitung</button></div>
+      <div class="seg" id="setS" role="group" aria-label="Bereich"><button data-v="opts"><svg><use href="#i-set"/></svg>Einstellungen</button><button data-v="fx"><svg><use href="#i-star"/></svg>Effekte</button><button data-v="guide"><svg><use href="#i-help"/></svg>Anleitung</button></div>
+      <div id="setC" hidden>
+        <div id="fxT"><button id="fxCam" class="main"><svg><use href="#i-cam"/></svg>Fotokamera</button><button data-fxall="an" class="alt">Alles an</button><button data-fxall="std" class="alt">Empfohlen</button><button data-fxall="aus" class="alt">Alles aus</button></div>
+        <p id="fxN" hidden></p>
+        <h3>Farbstimmung</h3><div id="fxK" role="group" aria-label="Farbstimmung"></div>
+        <div id="fxL"></div>
+      </div>
       <div id="setA">
       <div class="opts">
         <div class="opt"><span>Tageszeit</span><div class="seg" id="tod2" role="group" aria-label="Tageszeit"><button data-v="0"><svg><use href="#i-low"/></svg>Abendsonne</button><button data-v="1"><svg><use href="#i-sun"/></svg>Mittag</button><button data-v="2"><svg><use href="#i-moon"/></svg>Dämmerung</button></div></div>
@@ -216,13 +230,13 @@
       <div class="how">
         <div class="touchonly"><b>Zu Fuß</b><p>Links ziehen und gehen, ganz nach außen ziehen und laufen. Rechts wischen und umsehen.</p></div>
         <div class="touchonly"><b>Im Auto</b><p>Mit den zwei Pfeilen links lenkst du: tippen oder halten. Rechts sind Gas und Bremse. Stehst du, fährt die Bremse rückwärts.</p></div>
-        <div class="touchonly"><b>Raketenauto</b><p>Halte „Rakete“ und in fünf Sekunden bist du auf 800 km/h. Der Schub geht nie aus. Tippe auf „Fliegen“ und das Auto hebt ab. Rechts steigst und sinkst du, mit Gas geht es vorwärts, mit den Pfeilen in die Kurve. „Landen“ setzt das Auto wieder auf. Wie stark die Lenkung reagiert, stellst du in den Einstellungen ein.</p></div>
+        <div class="touchonly"><b>Raketenauto</b><p>Halte „Rakete“ und das Auto wird immer schneller, ohne Grenze. Über dem Meer gleitet es auf dem Wasser, und wer weit genug rast, kommt einmal um die ganze Welt. Der Schub geht nie aus. Tippe auf „Fliegen“ und das Auto hebt ab. Rechts steigst und sinkst du, mit Gas geht es vorwärts, mit den Pfeilen in die Kurve. „Landen“ setzt das Auto wieder auf. Wie stark die Lenkung reagiert, stellst du in den Einstellungen ein.</p></div>
         <div class="touchonly"><b>Motorrad</b><p>Motorräder und Roller stehen am Straßenrand, zwei gleich neben dem Start. Tippe auf „Aufsteigen“. Die Pfeile legen dich in die Kurve, viel Gas hebt das Vorderrad. Bei einem harten Aufprall fliegst du vom Sitz und stehst wieder auf.</p></div>
         <div class="touchonly"><b>Im Flugzeug</b><p>Gas halten, und wenn du schnell genug bist, den Pfeil nach oben. Die zwei Pfeile links legen dich in die Kurve. Tippst du auf „Autopilot“, landet das Flugzeug von selbst.</p></div>
         <div class="touchonly"><b>Im Gleiter und im UFO</b><p>Mit den Pfeilen rechts steigen und sinken, mit Gas und Bremse vor und zurück. Zum Aussteigen landen.</p></div>
         <div class="keysonly"><b>Zu Fuß</b><p><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> gehen, <kbd>←</kbd><kbd>→</kbd> oder Maus umsehen, <kbd>Umschalt</kbd> laufen, <kbd>Leer</kbd> springen, <kbd>E</kbd> einsteigen</p></div>
         <div class="keysonly"><b>Im Auto</b><p><kbd>W</kbd> Gas, <kbd>S</kbd> Bremse, <kbd>A</kbd><kbd>D</kbd> lenken, <kbd>Leer</kbd> Handbremse, <kbd>V</kbd> Kamera, <kbd>H</kbd> Hupe, <kbd>R</kbd> Radio, <kbd>F</kbd> aussteigen, <kbd>E</kbd> reparieren</p></div>
-        <div class="keysonly"><b>Raketenauto</b><p><kbd>Umschalt</kbd> Rakete bis 800 km/h, <kbd>G</kbd> abheben und landen, <kbd>Leer</kbd> steigen, <kbd>C</kbd> sinken, <kbd>W</kbd> Schub, <kbd>S</kbd> bremsen, <kbd>A</kbd><kbd>D</kbd> Kurven</p></div>
+        <div class="keysonly"><b>Raketenauto</b><p><kbd>Umschalt</kbd> Rakete ohne Tempolimit, auch übers Meer und einmal um die Welt, <kbd>G</kbd> abheben und landen, <kbd>Leer</kbd> steigen, <kbd>C</kbd> sinken, <kbd>W</kbd> Schub, <kbd>S</kbd> bremsen, <kbd>A</kbd><kbd>D</kbd> Kurven</p></div>
         <div class="keysonly"><b>Motorrad</b><p><kbd>E</kbd> aufsteigen, <kbd>W</kbd> Gas, <kbd>S</kbd> Bremse, <kbd>A</kbd><kbd>D</kbd> in die Kurve legen</p></div>
         <div class="keysonly"><b>Im Flugzeug</b><p><kbd>W</kbd> Schub, <kbd>S</kbd> weniger Schub und Bremse, <kbd>Leer</kbd> steigen, <kbd>C</kbd> sinken, <kbd>A</kbd><kbd>D</kbd> Kurven, <kbd>E</kbd> Autopilot</p></div>
         <div class="keysonly"><b>Im Gleiter und im UFO</b><p><kbd>Leer</kbd> steigen, <kbd>Umschalt</kbd> sinken, <kbd>W</kbd><kbd>S</kbd> vor und zurück, <kbd>A</kbd><kbd>D</kbd> drehen, <kbd>E</kbd> mit dem UFO ins All</p></div>
@@ -235,13 +249,14 @@
         <div><b>Eigene Missionen</b><p>Unter „Missionen“ stellst du selbst ein, was du lieferst, wohin, wie viele Pakete es sind, wie knapp die Zeit ist und ob dich die Polizei jagt. Je schwerer, desto mehr Münzen gibt es.</p></div>
         <div><b>Münzen und Codes</b><p>Münzen verdienst du mit Lieferungen. Im Shop kannst du auch Codes einlösen: für Münzen, Autos und Überraschungen. Manche Codes gelten immer, andere nur einmal. Beim Eingeben sieht man nur Punkte, damit niemand mitliest.</p></div>
         <div><b>Polizei</b><p>Rammst du einen Streifenwagen oder nimmst vor seinen Augen ein Auto, jagt er dich. Bis zu drei Sterne zeigen, wie viele hinter dir her sind. Bleib außer Sicht, dann hängst du sie ab. Hältst du an, kostet es ein Bußgeld.</p></div>
+        <div><b>Effekte und Fotokamera</b><p>Unter „Einstellungen“, „Effekte“ schaltest du Lichtstrahlen, Nebel, weiche Schatten, Spiegelungen, Pflanzen und mehr einzeln an und aus und siehst sofort, was sich ändert. Dort wählst du auch die Farbstimmung. Mit „Fotokamera“<span class="keysonly"> oder der Taste <kbd>K</kbd></span> hältst du das Spiel an, zoomst, stellst mit einem Tipp scharf und machst Fotos.</p></div>
         <div><b>Radio</b><p>Der Knopf mit der Note wechselt im Auto und im Boot den Sender: Palmenwelle, Strandbar oder aus.</p></div>
         <div><b>Boote und Jetskis</b><p>Am Bootssteg, am Strand, am Raketenplatz und auf der Flughafeninsel liegen Boote für alle: Schlauchboot, Mahagoniboot, Kutter, Katamaran, Motorboote, Jetskis und Schwäne zum Treten. Geh hin, steig ein und fahr los. In der Garage kommst du mit einem Tipp direkt aufs Wasser. Aussteigen kannst du am Steg, am Strand und auf den Inseln. Draußen auf dem Meer fahren auch andere Boote und große Frachter.</p></div>
         <div><b>Luftkissenboot</b><p>Eines liegt am Strand, eines am Kreuzfahrtkai. Es fährt auf dem Wasser, über den Strand und durch die Straßen. Nur Wände halten es auf.</p></div>
         <div><b>Kreuzfahrtschiff</b><p>Die Stella Maris ist 242 Meter lang und liegt am Kreuzfahrtkai auf der Flughafeninsel. Ansehen und Probe fahren kann sie jeder. Gehört sie dir, gehst du über die Brücke am Kai an Bord. Der Aufzug bringt dich aufs Pooldeck, zum Steuer und zum Landeplatz am Bug, wo auch dein Hubschrauber landen kann.</p></div>
         <div><b>Online mit Freunden</b><p>Öffne im Menü „Online“. Ihr seht euch in derselben Stadt gehen, fahren und fliegen. Steht ein Freund mit seinem Auto neben dir, tippe auf „Mitfahren“. „Hin“ bringt dich direkt zu ihm. Mit der Sprechblase rufst du etwas zu, am Laptop mit den Tasten <kbd>1</kbd> bis <kbd>8</kbd>. Bei einem Rennen gewinnt der Schnellste Münzen.</p></div>
         <div><b>Yachthafen</b><p>An den Stegen westlich vom Kanal liegen vier Boote zum Kaufen: ein Rennboot mit 220 km/h, eine Segelyacht, eine Yacht und die Superyacht Aurelia mit Pool und Landeplatz. Tippe davor auf „Ansehen“, dort kannst du sie auch Probe fahren. Auf deiner Yacht kannst du an Bord gehen, über alle Decks laufen und mit „Rundfahrt“ den Kapitän durch die Bucht fahren lassen. Zum Selberfahren gehst du ganz nach oben ans Steuer oder steigst von der Seite ein. Am Ende der Mole steht ein Leuchtturm zum Hinaufsteigen.</p></div>
-        <div><b>Flugzeughalle</b><p>Die Halle steht rechts auf der Flughafeninsel. Geh zu einer Maschine und tippe auf „Ansehen“, dort kaufst du sie oder machst einen Probeflug. Hubschrauber, Heißluftballon und Düsenrucksack starten überall. Mit dem Hubschrauber landest du auch auf Dächern und auf dem Deck der Aurelia. Das Wasserflugzeug startet im Yachthafen und landet auf dem Meer. Doppeldecker und Düsenjet fliegen Loopings und Rollen, <span class="touchonly">tippe dafür auf „Trick“</span><span class="keysonly">drück dafür <kbd>G</kbd></span>.</p></div>
+        <div><b>Flugzeughalle</b><p>Die Halle steht rechts auf der Flughafeninsel. Geh zu einer Maschine und tippe auf „Ansehen“, dort kaufst du sie oder machst einen Probeflug. Hubschrauber, Heißluftballon und Düsenrucksack starten überall, der Düsenrucksack fliegt mit <span class="touchonly">„Rakete“</span><span class="keysonly"><kbd>Umschalt</kbd></span> bis zu 5000 km/h. Mit dem Hubschrauber landest du auch auf Dächern und auf dem Deck der Aurelia. Das Wasserflugzeug startet im Yachthafen und landet auf dem Meer. Doppeldecker und Düsenjet fliegen Loopings und Rollen, <span class="touchonly">tippe dafür auf „Trick“</span><span class="keysonly">drück dafür <kbd>G</kbd></span>.</p></div>
         <div><b>Fallschirm</b><p>Ab 45 Metern Höhe kannst du aussteigen und springst mit dem Fallschirm ab. <span class="touchonly">Mit dem Stick steuerst du, mit „Fallschirm öffnen“ bremst du.</span><span class="keysonly">Mit <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> steuerst du, <kbd>Leer</kbd> öffnet den Schirm.</span> Vergisst du es, geht er von selbst auf. Am Strand und neben der Flugzeughalle liegen Zielkreise. Wer die gelbe Mitte trifft, bekommt 800 Münzen. Du kannst auch von jedem Dach springen.</p></div>
         <div><b>Autohaus und Garage</b><p>Das Autohaus steht am Yachthafen, westlich vom Kanal. Drinnen drehen sich sechs Autos, draußen stehen die ganz großen. Geh hin und tippe auf „Ansehen“: Mit den Pfeilen blätterst du durch alle Autos, suchst dir eine Farbe aus und fährst 90 Sekunden Probe, auch ohne Münzen. Drei Probefahrten hast du jeden Tag, für Autos, Boote und Flugzeuge zusammen. Gekaufte Autos rufst du überall in der Garage, und du kannst sie für den halben Preis wieder verkaufen.</p></div>
         <div><b>Besondere Autos</b><p>Der Monstertruck rollt über geparkte Autos und drückt sie platt. Rettungswagen, Feuerwehr und Streifenwagen schalten mit der Hupe Blaulicht und Sirene ein. Der Rennwagen und das Hypercar fahren über 300 km/h, am besten auf der Startbahn. Geparkte Autos und Autos im Verkehr kannst du auch einfach nehmen. Ein Auto gibt es nur mit Code.</p></div>
@@ -276,6 +291,7 @@
 <script src="js/shaders.js"></script>
 <script src="js/world.js"></script>
 <script src="js/render.js"></script>
+<script src="js/fx.js"></script>
 <script src="js/cars.js"></script>
 <script src="js/people.js"></script>
 <script src="js/cockpit.js"></script>
@@ -297,6 +313,9 @@
 <script src="js/yacht.js"></script>
 <script src="js/boote.js"></script>
 <script src="js/luft.js"></script>
+<script src="js/welt.js"></script>
+<script src="js/natur.js"></script>
+<script src="js/foto.js"></script>
 <script src="js/radio.js"></script>
 <script src="js/wing.js"></script>
 <script src="js/crash.js"></script>

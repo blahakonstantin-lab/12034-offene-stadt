@@ -2,10 +2,10 @@
 'use strict';
 // small = the texture set for phones (about a quarter of the memory)
 const LEVELS = [
-  { id: 'mini', small: true, msaa: 0, shadow: 1024, cube: 64, cab: 512, pom: 0, hq: false, far: .60, tex: 256, stex: 256, maxPx: 960, scale: .80, maxScale: 1, cars: 26, men: 34 },
-  { id: 'low', small: true, msaa: 4, shadow: 1024, cube: 128, cab: 512, pom: 1, hq: false, far: .80, tex: 256, stex: 384, maxPx: 1280, scale: .80, maxScale: 1, cars: 38, men: 50 },
-  { id: 'mid', small: false, msaa: 4, shadow: 1536, cube: 256, cab: 1024, pom: 2, hq: false, far: 1, tex: 512, stex: 512, maxPx: 1560, scale: .75, maxScale: 1, cars: 46, men: 60 },
-  { id: 'high', small: false, msaa: 4, shadow: 2048, cube: 256, cab: 1024, pom: 2, hq: true, far: 1.15, tex: 512, stex: 512, maxPx: 1920, scale: .85, maxScale: 1, cars: 46, men: 78 }
+  { id: 'mini', fx: 0, fxl: 0, small: true, msaa: 0, shadow: 1024, cube: 64, cab: 512, pom: 0, hq: false, far: .60, tex: 256, stex: 256, maxPx: 960, scale: .80, maxScale: 1, cars: 26, men: 34 },
+  { id: 'low', fx: 1, fxl: 1, small: true, msaa: 4, shadow: 1024, cube: 128, cab: 512, pom: 1, hq: false, far: .80, tex: 256, stex: 384, maxPx: 1280, scale: .80, maxScale: 1, cars: 38, men: 50 },
+  { id: 'mid', fx: 2, fxl: 2, small: false, msaa: 4, shadow: 1536, cube: 256, cab: 1024, pom: 2, hq: false, far: 1, tex: 512, stex: 512, maxPx: 1560, scale: .75, maxScale: 1, cars: 46, men: 60 },
+  { id: 'high', fx: 2, fxl: 3, small: false, msaa: 4, shadow: 2048, cube: 256, cab: 1024, pom: 2, hq: true, far: 1.15, tex: 512, stex: 512, maxPx: 1920, scale: .85, maxScale: 1, cars: 46, men: 78 }
 ];
 const SIZE = [18.3e6, 18.3e6, 21.1e6, 21.1e6]; // bytes to load per level, for the progress display
 
@@ -20,7 +20,7 @@ const Boot = {
     // a page that vanished without a goodbye was either closed by the player or ended by the system: only believe the second when it keeps happening
     const gone = v && Date.now() - v.t < 432e5, n = gone ? Save.get('kills', 0) + 1 : 0, killed = gone && n >= (v.s < 90 ? 2 : 4); Save.set('kills', killed ? 0 : n); if (gone) Save.set('live', null);
     if (stuck || killed) { cap = Math.max(0, Math.min(l, (stuck ? b : v).l) - 1); Save.set('cap', cap); Save.set('live', null); this.note = 'Beim letzten Mal ' + (stuck ? 'ist der Start hängen geblieben' : 'wurde das Spiel vom Gerät beendet') + '. Es läuft jetzt mit sparsamer Grafik.'; }
-    this.level = Math.min(l, cap); Object.assign(R.q, LEVELS[this.level]); if (!TOUCH && this.level === 3) R.q.cube = 512;
+    this.level = Math.min(l, cap); Object.assign(R.q, LEVELS[this.level]); if (!TOUCH && this.level === 3) R.q.cube = 512; FX.init();
   },
   start() {
     this.pick(); if (this.note) { text('note', this.note); show('note', true); }
@@ -59,7 +59,7 @@ const hot = window.claude && window.claude.hot; // keeps the place when a new ve
 if (hot && hot.snapshot) hot.snapshot(() => ({ play: S.mode !== 'title', x: S.x, y: S.y, yaw: S.car ? S.car.h : S.yaw }));
 if (hot && hot.ready) hot.ready(d => { S.hot = d; });
 // everything that is not needed at the start, one piece after the other; small devices get a breath in between to tidy up their memory
-async function later() { for (const f of [fleetLoad, seaLoad, bitsLoad, motoLoad, fleet2Load, skiLoad, portLoad, marktLoad, yachtLoad, booteLoad, luftLoad, padLoad, torLoad, ufoLoad]) { try { await f(); } catch (e) { Guard.hit(e, 'Nachladen'); } await rest(TOUCH ? 700 : 60); } }
+async function later() { for (const f of [fxLoad, fleetLoad, seaLoad, naturLoad, fotoLoad, bitsLoad, motoLoad, fleet2Load, skiLoad, portLoad, marktLoad, yachtLoad, booteLoad, luftLoad, padLoad, torLoad, ufoLoad]) { try { await f(); } catch (e) { Guard.hit(e, 'Nachladen'); } await rest(TOUCH ? 700 : 60); } }
 function begin() {
   if (S.mode !== 'title') return; sndVol(Opt.vol); fade(() => {
     S.mode = 'walk'; if (S.hot && S.hot.play && isFinite(S.hot.x) && isLand(S.hot.x, S.hot.y)) { S.x = S.hot.x; S.y = S.hot.y; S.yaw = S.hot.yaw || 0; } else if (Stage.h > Stage.w) S.yaw = -.93; S.time = Math.max(S.time, 1); document.body.classList.add('play'); if (Save.get('knows', 0)) document.body.classList.add('knows');

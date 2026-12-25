@@ -176,6 +176,7 @@ function collide(p, rad, z) {
 const beachZ = y => .10 - 3.6 * Math.pow(clamp((-459.9 - y) / 74, 0, 1), 1.25);
 const Grounds = []; // (x, y) => height or undefined
 function groundZ(x, y) {
+  if (farOut(x, y)) return isleD(x, y) > 0 ? 0 : S.car && S.car.skim ? SEA + .06 : -3.5;
   for (const f of Grounds) { const z = f(x, y); if (z !== undefined) return z; } if (y < -459.9) return beachZ(y); if (y < -425.9 && Math.abs(x) < 5.9) return 0;
   let road = false;
   for (let i = 0; i < 9 && !road; i++) { const d = Math.abs(x - XR[i]); if (d < HW[XT[i]] && y > YR[0] - 6 && y < YR[8] + 6 && !(XT[i] === 0 && d < 1.8 && medianAt(y))) road = true; }

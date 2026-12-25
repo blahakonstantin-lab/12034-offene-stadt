@@ -78,7 +78,7 @@ Acts.unshift(() => {
 });
 
 // ---------------------------------------------------------------- the hovercraft: over water, sand, grass and road; only walls stop it
-const hoverOk = (x, y) => y < -523 || Math.abs(x) <= 508 && y <= 490 || Lands.some(f => f(x, y)), hoverZ = (x, y) => Math.max(SEA + swell(x, y, S.time) * .6, groundZ(x, y));
+const hoverOk = (x, y) => (farOut(x, y) ? isleD(x, y) < 2 : y < -523) || Math.abs(x) <= 508 && y <= 490 || Lands.some(f => f(x, y)), hoverZ = (x, y) => Math.max(SEA + swell(x, y, S.time) * .6, groundZ(x, y));
 function hoverHit(c) {
   let im = 0; const f = fwdOf(c.h), B = hullOf(c); c.land = groundZ(c.x, c.y) > SEA + .3; if (!hoverOk(c.x, c.y)) { c.x = c.hx; c.y = c.hy; im = Math.abs(c.v); c.v *= -.2; c.vl = 0; } c.hx = c.x; c.hy = c.y;
   const hit = (nx, ny, d) => { c.x += nx * d; c.y += ny * d; const v = [f[0] * c.v - Math.cos(c.h) * c.vl, f[1] * c.v - Math.sin(c.h) * c.vl], q = v[0] * nx + v[1] * ny; if (q < 0) { im = Math.max(im, -q); c.v *= Math.max(0, 1 + q / (Math.hypot(...v) + .5)); c.vl *= .3; } };

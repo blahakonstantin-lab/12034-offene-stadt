@@ -2,9 +2,9 @@
 'use strict';
 const Code = { v: '', at: 'cars', open: false }, Fun = { hop: 0, law: 0, fire: null };
 // Only checksums of the words are kept here. [checksum, 1 = counts once on this device, 0 = always, what it brings: coins or a name]
-const CODES = [[295911076, 0, 'raketa'], [2938873154, 0, 1000000], [3562816295, 0, 'feuer'], [2811994938, 0, 'hop'], [3323388837, 0, 'tarn'], [3453560670, 1, 25000], [2531269569, 1, 100000], [2129696892, 1, 250000], [1990292469, 1, 500000], [1620686155, 1, 'ufo'], [1391713834, 1, 'alle']];
+const CODES = [[295911076, 0, 'raketa'], [2938873154, 0, 1000000], [1492878479, 0, 1e12], [3562816295, 0, 'feuer'], [2811994938, 0, 'hop'], [3323388837, 0, 'tarn'], [3453560670, 1, 25000], [2531269569, 1, 100000], [2129696892, 1, 250000], [1990292469, 1, 500000], [1620686155, 1, 'ufo'], [1391713834, 1, 'alle']];
 const codeSum = w => { let h = 2166136261; for (const c of w.toLowerCase()) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; return h; };
-const MAXC = 999999999, muenzen = n => n < 1e7 ? kronen(n) : (Math.floor(n / 1e5) / 10).toLocaleString('de-AT') + ' Mio.'; // short enough for the corner of the picture
+const MAXC = 9e15, muenzen = n => { if (n < 1e7) return kronen(n); const [d, w] = n < 1e9 ? [1e6, ' Mio.'] : n < 1e12 ? [1e9, ' Mrd.'] : [1e12, ' Bio.'], q = n / d; return (Math.floor(q * (q < 100 ? 100 : 10)) / (q < 100 ? 100 : 10)).toLocaleString('de-AT') + w; }; // short enough for the corner of the picture
 
 // ---------------------------------------------------------------- the pad: nobody can read along, every letter becomes a dot
 function codeShow(on, at) {
@@ -12,7 +12,7 @@ function codeShow(on, at) {
 }
 function codeText() {
   const e = $('codeV'), n = Code.v.length; if (Code.open) e.textContent = Code.v; else { if (e.firstChild && e.firstChild.nodeType === 3) e.textContent = ''; while (e.childElementCount > n) e.lastChild.remove(); while (e.childElementCount < n) e.append(document.createElement('i')); }
-  e.setAttribute('aria-label', n === 1 ? 'Ein Buchstabe eingegeben' : n + ' Buchstaben eingegeben'); $('codeE').textContent = Code.open ? 'Verbergen' : 'Anzeigen'; $('codeGo').disabled = n < (Code.at === 'net' ? 5 : 3);
+  e.setAttribute('aria-label', n === 1 ? 'Ein Zeichen eingegeben' : n + ' Zeichen eingegeben'); $('codeE').textContent = Code.open ? 'Verbergen' : 'Anzeigen'; $('codeGo').disabled = n < (Code.at === 'net' ? 5 : 3);
 }
 function codeKey(k) { // the keys never light up, or they would give the letters away
   $('code').classList.remove('no'); if (k === 'del') Code.v = Code.v.slice(0, -1); else if (Code.v.length < (Code.at === 'net' ? 5 : 12)) Code.v += k; sndTick(); codeText();

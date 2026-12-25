@@ -58,7 +58,7 @@ const SPEC = {
   targa: { p: 15, top: 70, grip: 1.16, m: 1.38, name: 'Costa Spider' }, pol: { p: 13.5, top: 66, grip: 1.1, m: 1.85, name: 'Streifenwagen', v8: .6 }
 };
 const fwdOf = h => [-Math.sin(h), Math.cos(h)];
-const rocketPush = (v, s) => 14 + s.boost * clamp(1 - Math.pow(Math.max(0, v) / 246, 2.6), 0, 1); // still pushes at 800 km/h, where the limiter holds the speed
+const rocketPush = (v, s) => s.boost * 1.15 + Math.max(0, v) * .085; // pushes the harder the faster it gets: there is no limit
 
 const CHUTE = new Float32Array(16);
 function chuteQueue(c, d) { // the brake parachute behind the rocket car
@@ -72,7 +72,7 @@ function physInit(c) { // give a car dynamic state
 
 function carStep(c, inp, dt) {
   const S = SPEC[c.model], inf = W.carInfo[c.model], L = Math.abs(inf.ws[0][1] - inf.ws[2][1]), a = L * .5, b = L * .5, g = 9.81;
-  const kk = c.mine ? steerK() : 1, kq = Math.sqrt(kk), sp = Math.abs(c.v), dm0 = Math.min(.80, .60 * Math.pow(kk, .35)) / (1 + Math.pow(sp / (11 * kq), 1.55)) + .012, dm = S.vmax && sp > 60 ? Math.min(dm0, S.grip * g * (1 + .40 * (kk - 1)) * (1 + 2.6 * sp * sp / S.vmax / S.vmax) * L * .85 / (sp * sp)) : dm0, tgt = inp.steer * dm, rate = (Math.abs(tgt) < Math.abs(c.sa) ? 3.2 : 1.9) * kq * (kk > 1 ? kq : 1) / (1 + sp * .02);
+  const kk = c.mine ? steerK() : 1, kq = Math.sqrt(kk), sp = Math.abs(c.v), dm0 = Math.min(.80, .60 * Math.pow(kk, .35)) / (1 + Math.pow(sp / (11 * kq), 1.55)) + .012, dm = S.vmax && sp > 60 ? Math.min(dm0, S.grip * g * (1 + .40 * (kk - 1)) * (1 + 2.6 * sp * sp / S.vmax / S.vmax) * L * .85 / (sp * sp), sp > 200 ? .5 * L / sp : 9) : dm0, tgt = inp.steer * dm, rate = (Math.abs(tgt) < Math.abs(c.sa) ? 3.2 : 1.9) * kq * (kk > 1 ? kq : 1) / (1 + sp * .02);
   c.sa += clamp(tgt - c.sa, -rate * dt, rate * dt); c.steer = c.sa;
   const jet = S.vmax ? Math.min(1, sp / S.vmax) : 0, mu = S.grip * g * (R.wet > .3 ? .80 : 1) * (1 + .40 * (kk - 1)) * (1 + 2.6 * jet * jet), th = inp.throttle, br = inp.brake; // the wing presses the rocket car onto the road
   let ax = 0;
@@ -80,11 +80,11 @@ function carStep(c, inp, dt) {
   if (inp.boost > .02) ax += rocketPush(c.v, S) * inp.boost;
   if (br > 0) { if (c.v > .4) ax -= mu * .98 * br; else ax -= Math.min(4.2, S.p * .5) * br * clamp(1 - Math.max(0, -c.v) / 11, 0, 1); }
   if (th > 0 && c.v <= -.3) ax += mu * .9 * th;
-  ax -= Math.sign(c.v) * (.12 + sp * .012 + sp * sp * (S.vmax ? inp.boost > .2 ? .00022 : .00050 : S.cd || .00075)) * (sp > .05 ? 1 : 0); if (S.vmax && br > 0 && c.v > 40) ax -= br * 46 * jet * jet + br * 6; // flaps and parachute
+  ax -= Math.sign(c.v) * (.12 + sp * .012 + (S.vmax ? inp.boost > .2 ? 0 : Math.min(sp * sp * .00050, sp * .30) : sp * sp * (S.cd || .00075))) * (sp > .05 ? 1 : 0); if (S.vmax && br > 0 && c.v > 40) ax -= br * 46 * jet * jet + br * 6 + br * Math.max(0, sp - 200) * .55; // flaps and parachute
   if (S.vmax) { const on = br > .2 && c.v > 42; if (on && !c.chuted && c.mine) sndHit(260, .32, .55); c.chuted = on; c.chute = lerp(c.chute || 0, on ? 1 : 0, 1 - Math.exp(-dt * (on ? 8 : 5))); }
   if (!th && !br && sp < .6) ax -= c.v * 3; // roll to rest
   if (inp.hand && sp > .3) ax -= Math.sign(c.v) * mu * .42;
-  c.v += ax * dt; if (S.vmax && c.v > S.vmax) c.v = S.vmax; if (!th && !br && Math.abs(c.v) < .04) c.v = 0;
+  c.v += ax * dt; if (!th && !br && Math.abs(c.v) < .04) c.v = 0;
   // sideways: kinematic when slow, saturating tyres when fast
   const kin = c.v * Math.tan(c.sa) / L, bl = sstep(2.2, 6.5, sp);
   const vv = Math.max(sp, 2.5), af = Math.atan2(c.vl + a * c.yr, vv) - c.sa * Math.sign(c.v || 1), ar = Math.atan2(c.vl - b * c.yr, vv);

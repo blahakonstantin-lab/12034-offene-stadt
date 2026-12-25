@@ -13,6 +13,7 @@ async function spaceLoad() { // programs of the space scenes, compiled when the 
 
 // ---------------------------------------------------------------- scene switch
 function spaceOn(kind) {
+  S.fall = S.roof = S.pull = false; S.chute = 0;
   if (!Sp.keep) Sp.keep = { preset: R.preset, li: R.li, sun: R.sun, sk: R.sk, L: R.L, fogA: R.fogA, fogS: R.fogS, street: R.street, wet: R.wet }; R.preset = 3; const moon = kind === 'moon', sun = norm3(moon ? [-.62, -.70, .34] : [.52, .62, .40]); R.sun = sun; R.li = { sun, sunE: [11, 10.7, 10.1], sh: moon ? shFlat([.010, .011, .014], [.22, .21, .20]) : shFlat([.012, .013, .018], [.17, .21, .29]), gnd: 1, fac: 1 }; R.L = { ...Sp.keep.L, pano: R.black }; R.fogA = R.fogS = R.street = [0, 0, 0]; R.wet = 0; R.space = kind; R.cubeInit = R.expoInit = false; R.shKey = ''; document.body.classList.add('offworld'); Sp.puffs.length = 0; if (moon) moonBuild();
 }
 function spaceOff() { Ufo.hall = ''; Ufo.left = null; Sp.ship = null; Ufo.pads.forEach(padUfo); const k = Sp.keep; if (!k) return; Object.assign(R, { preset: k.preset, li: k.li, sun: k.sun, sk: k.sk, L: k.L, fogA: k.fogA, fogS: k.fogS, street: k.street, wet: k.wet }); Sp.keep = null; R.space = null; R.cubeInit = R.expoInit = false; R.shKey = ''; Sp.glow = 0; Sp.burn = 0; Sp.puffs.length = 0; document.body.classList.remove('offworld'); if (R.preset !== +Opt.preset) lightTo(+Opt.preset); }

@@ -6,16 +6,16 @@ function hubOpen(tab) {
 }
 function hubClose() {
   Tor.via = null;
-  if (!Hub.on) return; if (!$('code').hidden) { codeShow(false); return; } Hub.on = false; Show.end(); document.body.classList.remove('hubbed'); show('hub', false); S.paused = false; last = performance.now(); if (S.dirty) { S.dirty = false; Boot.reload(); return; } sndVol(Opt.vol); hud(); jobText(); sndUi();
+  if (!Hub.on) return; if (!$('code').hidden) { codeShow(false); return; } Hub.on = false; fxPart(false); Show.end(); document.body.classList.remove('hubbed'); show('hub', false); S.paused = false; last = performance.now(); if (S.dirty) { S.dirty = false; Boot.reload(); return; } sndVol(Opt.vol); hud(); jobText(); sndUi();
 }
-function setPart(v) { show('setA', v !== 'guide'); show('setB', v === 'guide'); document.querySelector('[data-pane=set]').scrollTop = 0; document.querySelectorAll('#setS button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v))); }
+function setPart(v) { show('setA', v === 'opts'); show('setB', v === 'guide'); show('setC', v === 'fx'); Hub.part = v; fxPart(v === 'fx' && Hub.on && Hub.tab === 'set'); document.querySelector('[data-pane=set]').scrollTop = 0; document.querySelectorAll('#setS button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v))); }
 function railFit() { // the tabs shrink until everything fits beside the coins
   const r = $('rail'), b = $('bar1').classList; r.style.fontSize = ''; b.remove('tight'); if (document.body.classList.contains('upright')) return;
   for (const f of [1.56, 1.46, 1.36, 1.26, 1.18, 1.1, 1.02, .94]) { r.style.fontSize = f + 'rem'; if (f === 1.36) b.add('tight'); if (r.scrollWidth <= r.clientWidth + 1) return; }
 }
 function hubTab(t) {
   if (t === 'help') { t = 'set'; setPart('guide'); }
-  Hub.tab = t; $('hub').dataset.tab = t; railFit(); document.querySelectorAll('#rail button').forEach(b => b.setAttribute('aria-current', String(b.dataset.tab === t))); if (t === 'cars') Show.begin(); else Show.end();
+  Hub.tab = t; $('hub').dataset.tab = t; fxPart(t === 'set' && Hub.part === 'fx'); railFit(); document.querySelectorAll('#rail button').forEach(b => b.setAttribute('aria-current', String(b.dataset.tab === t))); if (t === 'cars') Show.begin(); else Show.end();
   if (t === 'map') { if (!Big.seen) { Big.seen = true; Big.s = 0; } Big.pick = null; spotShow(); bigShow(S.x, S.y, Math.max(Big.s, .62)); } if (t === 'jobs') { jobsShow(); planShow(Hub.planT > S.time); Hub.planT = S.time + 60; } if (t === 'net') netShow(); if (t === 'go') orteShow(); if (t === 'shop') shopShow();
 }
 
@@ -55,7 +55,7 @@ function bindHub() {
   tap('spotGo', () => { const p = Big.pick; if (!p) return; S.way = { x: p.x, y: p.y, name: p.name, street: '' }; Job.route = null; if (Job.phase) { toast('Gemerkt. Das Ziel erscheint nach dem Auftrag.'); } hubClose(); jobText(); }); tap('spotTaxi', () => Big.pick && taxiTo(Big.pick));
   $('jobList').addEventListener('click', e => { const b = e.target.closest('[data-take]'); if (!b) return; takeJob(Job.offers[+b.dataset.take]); Job.offers = []; Job.first = true; hubClose(); sndInfo(); }); $('jobNow').addEventListener('click', e => { if (e.target.closest('[data-drop]')) { dropJob(); sndUi(); jobsShow(); } });
   bindGarage();
-  $('codeK').innerHTML = ['QWERTZUIOP', 'ASDFGHJKL', 'YXCVBNM'].map((r, i) => '<div>' + [...r].map(k => '<button data-k="' + k + '">' + k + '</button>').join('') + (i === 2 ? '<button class="wide" data-k="del" aria-label="Letzten Buchstaben löschen">' + svg('del') + '</button>' : '') + '</div>').join('');
+  $('codeK').innerHTML = ['1234567890', 'QWERTZUIOP', 'ASDFGHJKL', 'YXCVBNM'].map((r, i) => '<div>' + [...r].map(k => '<button data-k="' + k + '">' + k + '</button>').join('') + (i === 3 ? '<button class="wide" data-k="del" aria-label="Letzten Buchstaben löschen">' + svg('del') + '</button>' : '') + '</div>').join('');
   $('codeK').addEventListener('pointerdown', e => { const b = e.target.closest('[data-k]'); if (b) { e.preventDefault(); codeKey(b.dataset.k); } }); $('codeK').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b && !e.detail) codeKey(b.dataset.k); }); tap('codeX', () => codeShow(false)); tap('codeGo', codeTry); tap('codeE', () => { Code.open = !Code.open; codeText(); });
-  bindOrte(); bindNet();
+  bindOrte(); bindNet(); bindFx();
 }

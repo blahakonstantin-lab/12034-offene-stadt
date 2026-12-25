@@ -16,7 +16,9 @@ Browser, ohne Installation, auf dem Handy und am Computer.
 - **Flugzeughalle:** Hubschrauber, Doppeldecker für Loopings, Wasserflugzeug, Düsenjet, Heißluftballon und Düsenrucksack kaufen, auf Dächern und auf der eigenen Superyacht landen
 - **Fallschirm:** aus jedem Flugzeug und von jedem Dach springen und den Zielkreis am Strand treffen
 - **Autohaus:** 27 Autos und drei Motorräder ansehen, umlackieren, Probe fahren, kaufen und wieder verkaufen, vom Kleinstwagen über Monstertruck, Feuerwehr und Stretchlimousine bis zum Rennwagen
-- **Das Raketenauto:** 800 km/h schnell, hebt auch ab. Es ist mit einem Geheimcode gesichert.
+- **Grafik wie im Film:** Lichtstrahlen, Bodennebel, weiche Schatten, echte Wellen, Spiegelungen, Lichtnetze im Wasser, Pflanzen im Wind, Neonlicht, Kleinkram auf den Straßen; jeder Effekt lässt sich in den Einstellungen schalten
+- **Fotokamera:** Spiel anhalten, zoomen, scharf stellen, Farbstimmung wählen, Foto sichern
+- **Das Raketenauto:** beschleunigt ohne Grenze, gleitet übers Meer, hebt ab und fährt einmal um die ganze Welt. Es ist mit einem Geheimcode gesichert.
 - **Fliegen:** Flugzeuge auf der Flughafeninsel, Gleiter und UFOs
 - **Raketenplatz:** Rakete starten und zuschauen oder selbst mitfliegen
 - **Weltall:** Raumstation, Ringstation, UFO-Station und der Mond mit Mondauto

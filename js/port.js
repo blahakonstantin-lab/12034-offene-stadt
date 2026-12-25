@@ -57,7 +57,7 @@ async function portLoad() {
   if (Port.state) return; Port.state = 1;
   try {
     const [h, b] = await loadPack('a/port.json'); await rest(40); if (R.lost) return; buildMeshes(h, b); for (const k in PLANES) if (h.info[PLANES[k].mesh]) PLANES[k].eye = h.info[PLANES[k].mesh].eye; await rest(40); isleMesh(); Port.dec = isleDecal(); await rest(40);
-    const hq = R.q.hq ? ['HQ'] : [], a = program('isle', VS_ISLE, FS_ISLE, hq); await readyLater(a); await rest(40); const c = program('cloud', VS_FULL, FS_CLOUD, ['DEPTH 0.']); await readyLater(c); if (R.lost) return; R.prog.isle = a; R.prog.cloud = c;
+    const hq = fxDefs(), a = program('isle', VS_ISLE, FS_ISLE, hq); await readyLater(a); await rest(40); const c = program('cloud', VS_FULL, FS_CLOUD, ['DEPTH 0.']); await readyLater(c); if (R.lost) return; R.prog.isle = a; R.prog.cloud = c;
     Grounds.push((x, y) => onCause(x, y) ? causeZ(y) : onSite(x, y) ? (onTerrace(x, y) ? .16 : siteHard(x, y) ? 0 : .03) : undefined); Lands.push((x, y) => onCause(x, y) && Math.abs(x - SITE.x) < 6.9 || onSite(x, y)); Areas.push({ x0: 228, x1: 242, y0: -600, y1: -462, name: 'Raketenbrücke' }, { x0: 125, x1: 345, y0: -815, y1: -600, name: 'Raketenplatz' });
     Grounds.unshift((x, y) => onEntry(x, y) ? marZ(y) : onMar(x, y) ? (marHard(x, y) ? 0 : marTop(y) + .012) : undefined); Lands.push(onMar); Areas.push({ x0: MAR.x0, x1: MAR.x1, y0: MAR.y1, y1: -460, name: 'Yachthafen' });
     Grounds.push((x, y) => onBridge(x, y) ? bridgeZ(y) : onIsle(x, y) ? (Math.abs(x) < 150 && y > -964 && y < -932 ? .15 : portHard(x, y) ? 0 : .03) : undefined); Lands.push((x, y) => onBridge(x, y) || onIsle(x, y));
@@ -135,7 +135,7 @@ function airTraffic(dt) {
     c.clear = lerp(c.clear, busy ? 1 : 0, 1 - Math.exp(-dt * .5)); const on = z < 6 && c.clear < .05, e = 1 - Math.exp(-dt * 1.1); c.v = lerp(c.v, v, 1 - Math.exp(-dt * .5)); c.u = (c.u + c.v * dt) % T; const zz = Math.max(z, 95 * c.clear); c.x = x; c.y = y; c.h = h; c.roll = lerp(c.roll || 0, roll, e); c.pitch = lerp(c.pitch || 0, on ? 0 : Math.atan(sl) + .04, e); c.fly = zz; c.rot = carRot(c.h, c.pitch, c.roll); c.thr = sl < 0 || on && x < -200 ? .15 : .7;
   }
 }
-function planeEdge(c, dt) { const d = Math.hypot(c.x, c.y + 500); if (d < 11000) return; const a = Math.atan2(c.x, -(c.y + 500)); c.h += clamp(angDiff(a, c.h), -.35, .35) * dt * 1.6; if (S.time > (c.edge || 0)) { c.edge = S.time + 14; toast('Hier endet der Luftraum. Du fliegst zurück zur Stadt.'); } }
+function planeEdge(c) { weltWrap(c); }
 function planeCrash(c, why) { // back to the runway, nobody is hurt
   if (S.fading) return; sndCrash(9); S.shake = .5; c.v = 0; c.vz = 0; c.air = false; fade(() => { Object.assign(c, { auto: 0, x: RUN.x, y: RUN.y, h: -Math.PI / 2, fly: 0, v: 0, thr: 0, pitch: 0, roll: 0, vz: 0, stall: 0, air: false }); c.rot = carRot(c.h, 0, 0); S.x = c.x; S.y = c.y; R.cubeInit = false; R.expoInit = false; R.shKey = ''; bigMsg(why, 'Nächster Versuch, die Bahn ist frei', 3.4); }, 420);
 }
