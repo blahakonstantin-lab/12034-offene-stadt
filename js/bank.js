@@ -16,7 +16,7 @@ function bankRects() { const R4 = Coup.rect; if (!R4.length) return; R4[0][4] = 
 
 // ---------------------------------------------------------------- start, end, what the display says
 function coupStart() {
-  if (R.space || S.mode === 'space' || S.mode === 'float') { toast('Reise zuerst zurück in die Stadt', 3); sndBuzz(); return; } if (Haus.state !== 2 || !BANK.beute) { toast('Die Bank wird noch geladen. Versuch es gleich noch einmal.', 3.5); sndBuzz(); return; } if (Race.on) { toast('Erst das Rennen zu Ende fahren', 3); sndBuzz(); return; }
+  if (R.space || S.mode === 'space' || S.mode === 'float') { toast('Reise zuerst zurück in die Stadt', 3); sndBuzz(); return; } if (Haus.state !== 2 || !BANK.beute) { brauch('haus'); toast('Die Bank wird noch geladen. Versuch es gleich noch einmal.', 3.5); sndBuzz(); return; } if (Race.on) { toast('Erst das Rennen zu Ende fahren', 3); sndBuzz(); return; }
   if (Hub.on) hubClose(); if (Coup.s) coupEnd(true); dropJob(); Object.assign(Coup, { s: 1, al: 0, blick: 0, laut: false, da: false, uhr: 0, sum: 0, got: new Set(), k: Math.floor(Math.random() * 3), tuer: 0, auf: false, dreh: 0, offen: false, old: R.preset, cool: 0, zap: 0, t: 0, hint: new Set() });
   Coup.w = { x: RUNDE[0][0], y: RUNDE[0][1], h: Math.PI / 2, i: 0, wait: 6, mode: 'runde', ph: 0, clip: 1, look: 0, v: 0 }; BANK.zu = true; bankRects(); Coup.goal = { x: bankTuer(), y: HY - 2.2, name: 'Ringbank', street: 'Seepromenade' };
   if (Haus.here === BANK) goTo(bankTuer(), HY - 3, 0); S.credits = S.credits; jobText(); hud(); sndInfo(); bigMsg('Der Bank-Coup', 'Fahr zur Ringbank an der Seepromenade', 4.5); if (R.preset !== 2) lightTo(2);

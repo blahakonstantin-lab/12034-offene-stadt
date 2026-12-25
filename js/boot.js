@@ -11,11 +11,11 @@ const SIZE = [5.2e6, 5.2e6, 8.0e6, 8.0e6]; // bytes to load per level, for the p
 
 const Boot = {
   level: 1, stage: '', state: 'idle', want: false, note: '',
-  mark(s) { this.stage = s; Save.set('boot', { l: this.level, s, t: Date.now() }); },
+  mark(s) { this.stage = s; Save.set('boot', { l: this.level, s, t: Date.now() }); protoSave(true); },
   // a start that never got through, or a page the system closed while playing: go down one level from there
   pick() {
     let l = { mini: 0, low: 1, mid: 2, high: 3 }[Opt.quality], cap = Save.get('cap', 3); const mem = navigator.deviceMemory || 0, b = Save.get('boot', null), v = Save.get('live', null);
-    if (l === undefined) l = TOUCH ? (mem && mem <= 3 ? 0 : 1) : mem && mem <= 4 ? 2 : 3;
+    if (l === undefined) l = TOUCH ? (mem && mem <= 3 || !Save.get('fest', 0) ? 0 : 1) : mem && mem <= 4 ? 2 : 3; // a phone begins with the saving picture and gets the better one once it has played four minutes in a row
     const stuck = b && b.s !== 'ok' && b.s !== 'left';
     // a page that vanished without a goodbye was either closed by the player or ended by the system: only believe the second when it keeps happening
     const gone = v && Date.now() - v.t < 432e5, n = gone ? Save.get('kills', 0) + 1 : 0, killed = gone && n >= (v.s < 90 ? 2 : 4); Save.set('kills', killed ? 0 : n); if (gone) Save.set('live', null);
@@ -23,7 +23,7 @@ const Boot = {
     this.level = Math.min(l, cap); Object.assign(R.q, LEVELS[this.level]); if (!TOUCH && this.level === 3) R.q.cube = 512; feinLaden(); FX.init();
   },
   start() {
-    this.pick(); if (this.note) { text('note', this.note); show('note', true); }
+    this.pick(); if (!protoZeigen() && this.note) { text('note', this.note); show('note', true); }
     if (!TOUCH) this.load(); // on a phone nothing heavy happens before the first tap
   },
   play() { sndInit(); handyStart(); this.want = true; if (this.state === 'ready') begin(); else { $('go').classList.add('busy'); this.show(); if (this.state === 'idle') this.load(); } },
@@ -42,14 +42,14 @@ const Boot = {
   },
   // the graphics chip gave up (usually too little memory): restart by itself one level lower
   lost() {
-    if (R.lost) return; R.lost = true; const cap = Math.max(0, this.level - 1), again = Save.get('again', 0); Save.set('cap', cap); Save.set('live', null); Save.set('boot', { l: this.level, s: 'left', t: Date.now() });
+    if (R.lost) return; Proto.g = 1; protoSave(true); R.lost = true; const cap = Math.max(0, this.level - 1), again = Save.get('again', 0); Save.set('cap', cap); Save.set('live', null); Save.set('boot', { l: this.level, s: 'left', t: Date.now() });
     if (this.level > 0 && again < 3) { Save.set('again', again + 1); this.fail('Die Grafik wurde vom Gerät angehalten. Das Spiel startet gleich sparsamer neu.'); setTimeout(() => this.reload(), 1600); } else this.fail('Das Gerät hat zu wenig freien Speicher für die Stadt. Schließe andere Apps und versuche es noch einmal.');
   },
   reload() { Save.set('live', null); location.reload(); },
   lean() { Save.set('cap', 0); Save.set('quality', 'auto'); Save.set('fein', null); this.reload(); },
   fail(t) { this.state = 'failed'; Save.set('boot', { l: this.level, s: 'left', t: Date.now() }); $('err').hidden = false; $('errT').textContent = t; $('errD').textContent = [LEVELS[this.level].id, this.stage, G.name || 'kein WebGL 2', Math.round(Load.got / 1e6) + ' MB', innerWidth + '×' + innerHeight + '@' + (devicePixelRatio || 1), Guard.last].filter(Boolean).join(', '); },
   // called now and then while playing, so that the next start knows if the page was killed
-  alive(now) { if (now - (this.at || 0) < 4000) return; this.at = now; Save.set('live', { l: this.level, t: Date.now(), s: Math.round(S.time) }); if (S.time > 60 && Save.get('again', 0)) Save.set('again', 0); },
+  alive(now) { protoSave(); if (now - (this.at || 0) < 4000) return; this.at = now; if (TOUCH && S.time > 240 && !Save.get('fest', 0)) Save.set('fest', 1); Save.set('live', { l: this.level, t: Date.now(), s: Math.round(S.time) }); if (S.time > 60 && Save.get('again', 0)) Save.set('again', 0); },
   away() { Save.set('live', null); if (this.state === 'loading') Save.set('boot', { l: this.level, s: 'left', t: Date.now() }); }
 };
 addEventListener('pagehide', () => Boot.away()); document.addEventListener('visibilitychange', () => { if (document.hidden) Boot.away(); });
@@ -59,7 +59,7 @@ const hot = window.claude && window.claude.hot; // keeps the place when a new ve
 if (hot && hot.snapshot) hot.snapshot(() => ({ play: S.mode !== 'title', x: S.x, y: S.y, yaw: S.car ? S.car.h : S.yaw }));
 if (hot && hot.ready) hot.ready(d => { S.hot = d; });
 // everything that is not needed at the start, one piece after the other; small devices get a breath in between to tidy up their memory
-async function later() { for (const f of [fxLoad, fleetLoad, seaLoad, naturLoad, fotoLoad, bitsLoad, motoLoad, fleet2Load, skiLoad, portLoad, marktLoad, yachtLoad, booteLoad, luftLoad, heliLoad, flottLoad, hausLoad, padLoad, torLoad, ufoLoad]) { try { await f(); } catch (e) { Guard.hit(e, 'Nachladen'); } await rest(TOUCH ? 700 : 60); } }
+const later = () => teileStart(); // in teile.js
 function begin() {
   if (S.mode !== 'title') return; sndVol(Opt.vol); fade(() => {
     S.mode = 'walk'; if (S.hot && S.hot.play && isFinite(S.hot.x) && isLand(S.hot.x, S.hot.y)) { S.x = S.hot.x; S.y = S.hot.y; S.yaw = S.hot.yaw || 0; } else if (Stage.h > Stage.w) S.yaw = -.93; S.time = Math.max(S.time, 1); document.body.classList.add('play'); if (Save.get('knows', 0)) document.body.classList.add('knows');

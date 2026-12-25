@@ -41,7 +41,7 @@ function putAway(c) {
 Gliders.forEach(g => { g.spot = g.spot || { x: g.x, y: g.y, h: g.h }; });
 function travel(o) {
   if (S.fading || S.mode === 'title') return; if (Race.on && !Race.mine) { hubClose(); toast('Im Rennen wird gefahren, nicht gereist', 3.5); return; } if (Law.stars) { hubClose(); toast('Erst die Polizei abhängen, dann bringt dich das Hub-Center weiter', 4.5); return; }
-  if (!ortReady(o)) { text('orteN', o.name + ' wird noch geladen. Tippe in ein paar Sekunden noch einmal.'); sndBuzz(); return; }
+  if (!ortReady(o)) { text('orteN', o.name + ' wird geladen, einen Moment noch …'); if (travel.o === o) return; travel.o = o; ortHolt(o).then(() => { const w = travel.o === o; travel.o = null; if (w && Hub.on && ortReady(o)) travel(o); else if (w && Hub.on) text('orteN', o.name + ' lässt sich gerade nicht laden.'); }); return; }
   if (Coup.s === 7) { hubClose(); toast('Mit der Beute reist du nicht einfach so weiter. Fahr zum Versteck!', 4.5); return; } if (Coup.s > 1) coupAus('Du hast den Coup abgebrochen');
   const out = torExit(o); hubClose(); sndWarp(); if (o.space) { spaceTrip(o.space); return; }
   fade(() => {

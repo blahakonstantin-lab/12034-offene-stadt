@@ -50,7 +50,7 @@ function hoverSpot(s) {
   let x = S.x, y = S.y; if (y < -470 && !Lands.some(f => f(x, y))) { x = clamp(x, -430, 430); y = -424; } return roadSpot(x, y, 4.6, 3.6);
 }
 function airGo(k, col, then) {
-  const s = PLANES[k]; if (Port.state !== 2 || !planeReady(s)) { toast('Die Flugzeuge werden noch geladen'); return; } const c0 = S.car; if (R.space || S.mode === 'space') { spaceLeave(); S.x = 9.6; S.y = 23; } else if (c0 && (Math.abs(c0.v) > 6 || aloft(c0))) { hubClose(); toast(aloft(c0) ? 'Erst landen' : 'Erst anhalten'); return; } hubClose();
+  const s = PLANES[k]; if (Port.state !== 2 || !planeReady(s)) { brauch(flugTeil(k)); toast('Die Flugzeuge werden noch geladen, einen Moment'); return; } const c0 = S.car; if (R.space || S.mode === 'space') { spaceLeave(); S.x = 9.6; S.y = 23; } else if (c0 && (Math.abs(c0.v) > 6 || aloft(c0))) { hubClose(); toast(aloft(c0) ? 'Erst landen' : 'Erst anhalten'); return; } hubClose();
   fade(() => {
     const D = S.deck, ship = D && shipPad(D.c) && s.heli ? D.c : null; if (S.mine && S.mine !== c0) forget(S.mine); if (c0) { S.car = null; S.mode = 'walk'; if (c0.boat) boatRest(c0); else if (c0.plane && !c0.own) putAway(c0); else forget(c0); }
     const c = { plane: s, name: s.name, key: k, own: true, x: 0, y: 0, z: 0, h: 0, col, fly: 0, v: 0, thr: 0, spin: 0, state: 0 }; if (s.hover) { const p = hoverSpot(s); Object.assign(c, { x: p.x, y: p.y, h: p.h, fly: groundZ(p.x, p.y) }); if (ship) { const q = at3(ship.rot, shipPad(ship), [ship.x, ship.y, ship.z]); Object.assign(c, { x: q[0], y: q[1], fly: q[2], h: ship.h }); } } else if (s.float) Object.assign(c, { x: BERTH.wasser[0], y: BERTH.wasser[1], h: Math.PI, fly: FLOAT(SEA) }); else { c.gate = true; c.x = RUN.x; c.y = RUN.y; }
