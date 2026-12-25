@@ -280,7 +280,7 @@ function renderFrame(v, hooks, dt) {
   skyDraw(vp, v.p, v.f, v.r, v.u, tx, ty); if (R.prog.cloud && v.p[2] > 420) cloudDraw(vp, v.p, v.f, v.r, v.u, tx, ty);
   // transparent
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); p = R.prog.glass; commonU(p, vp, v.p); gl.uniform1f(p.u.uIn, 0); Q.list = all.filter(l => l.layer < 2); drawQueue(p, 1);
-  if (Sp.puffs.length) { puffDraw(vp, v); gl.enable(gl.BLEND); gl.depthMask(false); } staubDraw(vp, v); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+  if (Sp.puffs.length || Flott.state === 2 && flottJets(v.p).length) { puffDraw(vp, v); gl.enable(gl.BLEND); gl.depthMask(false); } staubDraw(vp, v); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
   if (hooks.film) { hooks.film(vp, v.p); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); }
   if (hooks.glows) { const g = hooks.glows(P, v.p); if (g.length) { p = R.prog.glow; gl.useProgram(p.p); gl.uniformMatrix4fv(p.u.uVP, false, vp); gl.uniform3fv(p.u.uR, v.r); gl.uniform3fv(p.u.uU, v.u); gl.bindVertexArray(R.gvao); gl.bindBuffer(gl.ARRAY_BUFFER, R.gb); gl.bufferData(gl.ARRAY_BUFFER, g, gl.STREAM_DRAW); gl.blendFunc(gl.ONE, gl.ONE); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, g.length / 8); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); } }
   if (hooks.cockpit) { gl.depthRange(0, .02); hooks.cockpit(v, asp, 1); gl.depthRange(0, 1); }

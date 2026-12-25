@@ -9,7 +9,7 @@ const SHOP = [
 const KINDS3 = { a: ['Autos', 'Auto'], b: ['Boote', 'Boot'], l: ['Luftfahrt', 'Fluggerät'] }, kindOf3 = q => q.k || 'a';
 const Own = { has: {}, col: {} };
 const owns = q => q.code || q.ufo ? !!Own.has[q.m] : !q.price || !!Own.has[q.m];
-const ownCol = m => Own.col[m] === undefined ? { raketa: 1, ski: 14, boot: 12, m1: 5, m2: 13, m3: 12, glide: 7, ufo: 2, blitz: 5, segel: 4, jacht: 0, mega: 4, tret: 5, rib: 9, holz: 13, kutter: 7, hover: 9, flunder: 9, kat: 4, cruise: 4, heli: 4, kolibri: 5, elster: 13, samariter: 14, falke: 4, monarch: 1, saebel: 3, palazzo: 4, titan: 7, kranich: 9, doppel: 5, wasser: 14, delta: 3, ballon: 5, pack: 9, kit: 8, biz: 4, jet: 13, hat: 9, sed: 6, pol: 1, wag: 11, van: 0 }[m] || saleCol(m) : Own.col[m];
+const ownCol = m => Own.col[m] === undefined ? { raketa: 1, ski: 14, boot: 12, m1: 5, m2: 13, m3: 12, glide: 7, ufo: 2, blitz: 5, segel: 4, jacht: 0, mega: 4, tret: 5, rib: 9, holz: 13, kutter: 7, hover: 9, flunder: 9, pirat: 5, schwert: 9, moskito: 6, wache: 4, florian: 5, gondel: 1, huette: 13, kat: 4, cruise: 4, heli: 4, kolibri: 5, elster: 13, samariter: 14, falke: 4, monarch: 1, saebel: 3, palazzo: 4, titan: 7, kranich: 9, doppel: 5, wasser: 14, delta: 3, ballon: 5, pack: 9, kit: 8, biz: 4, jet: 13, hat: 9, sed: 6, pol: 1, wag: 11, van: 0 }[m] || saleCol(m) : Own.col[m];
 const PAINTN = ['Perlweiß', 'Schwarz', 'Silber', 'Graphit', 'Tiefblau', 'Rot', 'Dunkelgrün', 'Eisblau', 'Sand', 'Orange', 'Grau', 'Weinrot', 'Flamingo', 'Türkis', 'Gelb', 'Violett'];
 // what a car really reaches on a level road: [km/h, seconds from 0 to 100]
 const carRun = m => {

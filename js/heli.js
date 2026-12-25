@@ -71,10 +71,11 @@ function heliGlow(cam, add) {
 
 // ---------------------------------------------------------------- the crane's water: fill it low over the sea, drop it on a burning car
 function waterDrop(c) { if (!c.air) { toast('Erst abheben'); return; } if (c.drop > 0) return; if ((c.tank === undefined ? 1 : c.tank) < .12) { toast('Der Tank ist leer. Schweb tief über dem Meer, dann füllt er sich.', 4); sndBuzz(); return; } c.drop = 2.6 * (c.tank === undefined ? 1 : c.tank); sndHit(500, .8, .5); hud(); }
+function fireOut(w) { w.wet = true; w.dmg.hp = .14; w.dmg.smoke = 0; S.credits += 500; Save.set('credits', S.credits); hud(); sndGood(); bigMsg('Feuer gelöscht', '500 Münzen', 3); }
 function tankStep(c, dt) {
   if (c.tank === undefined) c.tank = 1; const F = flyFloor(c), h = c.fly - F.z;
   if (c.drop > 0) { c.drop -= dt; c.tank = Math.max(0, c.tank - dt / 2.6); const f = fwdOf(c.h), v = [f[0] * c.v, f[1] * c.v, (c.vz || 0) - 3]; if (R.prog.puff) for (let i = 0; i < (R.q.small ? 2 : 5); i++) { const p = at3(c.rot, [(Math.random() - .5) * 1.6, (Math.random() - .5) * 2.8, .7], [c.x, c.y, c.fly]); puff(p, [v[0] * .92 + (Math.random() - .5) * 2.4, v[1] * .92 + (Math.random() - .5) * 2.4, v[2] - Math.random() * 3], .5, 2.6, 2.4, .5, [1.35, 1.46, 1.52]); const q = Sp.puffs[Sp.puffs.length - 1]; if (q) { q.g = 9.8; q.z0 = F.z; } }
-    const t = Math.sqrt(Math.max(0, h) / 4.9), X = c.x + v[0] * .8 * t, Y = c.y + v[1] * .8 * t; for (const w of Wreck.cars) if (w.dmg && w.dmg.hp <= .10 && !w.wet && Math.hypot(w.x - X, w.y - Y) < 13) { w.wet = true; w.dmg.hp = .14; w.dmg.smoke = 0; S.credits += 500; Save.set('credits', S.credits); hud(); sndGood(); bigMsg('Feuer gelöscht', '500 Münzen', 3); } if (c.drop <= 0) hud(); }
+    const t = Math.sqrt(Math.max(0, h) / 4.9), X = c.x + v[0] * .8 * t, Y = c.y + v[1] * .8 * t; for (const w of Wreck.cars) if (w.dmg && w.dmg.hp <= .10 && !w.wet && Math.hypot(w.x - X, w.y - Y) < 13) fireOut(w); if (c.drop <= 0) hud(); }
   else if (F.k === 1 && h < 7 && Math.abs(c.v) < 9 && c.tank < 1) { if (!c.fill) { c.fill = true; toast('Der Tank füllt sich', 3); } c.tank = Math.min(1, c.tank + dt / 5); if (R.prog.puff && Math.random() < dt * 20) puff([c.x + (Math.random() - .5) * 2, c.y + (Math.random() - .5) * 2, SEA + .1], [0, 0, 2.4], .2, .8, .6, .4, [1.45, 1.5, 1.52]); if (c.tank >= 1) { toast('Der Tank ist voll', 3); sndGood(); c.fill = false; } } else c.fill = false;
 }
 

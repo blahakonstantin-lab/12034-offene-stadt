@@ -457,7 +457,7 @@ void main(){
 #ifdef FX
   if(m==204&&uFx.y>0.&&uMisc.w>.5){float vs=sunVis(vP+uSun*.34,uSun,bv);float w=smoothstep(-.46,.34,ndl)-max(ndl,0.)*.80,th=pow(sat(dot(-V,normalize(uSun+N*.35))),3.);c+=alb*vec3(1.,.40,.24)*uSunE/PI*vs*(max(w,0.)*.26+th*.42*ao)*uFx.y;} // skin: light runs a little way below the surface
   if(uFx.x>0.&&uKind!=3&&m!=71&&m!=108){float rm=pow(1.-nv,3.4)*sat(ao*1.5-.15),bs=pow(sat(dot(-V,uSun)*.5+.5),4.);vec3 bl=shE(normalize(vec3(-V.xy,.35)))*occ;c+=(alb*.6+.04)*(bl*.62+uSunE*bv*bs*.16)*rm*uFx.x*(1.-.6*me);} // the sky behind lights up the outline
-  if(uFy.y>0.&&uMisc.w>.5&&vP.z<1.4&&vP.y<-498.&&N.z<.45){vec3 lr=vec3(uSun.xy,-uSun.z*.8);float rl=max(dot(N,normalize(lr)),0.)+.25*max(-N.z,0.);if(rl>0.&&dist<90.){float cs=caus(vec2(vP.x*N.y-vP.y*N.x,vP.z*1.6)*.75+vP.xy*.25*max(-N.z,0.),uMisc.x);c+=(alb*.8+.02)*uSunE*rl*cs*.16*uFy.y*smoothstep(1.4,-2.2,vP.z)*(1.-smoothstep(50.,90.,dist));}} // light thrown up by the waves
+  if(uFy.y>0.&&uMisc.w>.5&&vP.z<1.4&&vP.y<-498.&&N.z<.45){vec3 lr=vec3(uSun.xy,-uSun.z*.8);float rl=max(dot(N,normalize(lr)),0.)+.25*max(-N.z,0.);if(rl>0.&&dist<90.){vec3 nc=abs(vN);float cs=caus((nc.z>max(nc.x,nc.y)?vP.xy:vec2(nc.x>nc.y?vP.y:vP.x,vP.z*1.6))*.75,uMisc.x)*smoothstep(.45,.92,ao);c+=(alb*.8+.02)*uSunE*rl*cs*.16*uFy.y*smoothstep(1.4,-2.2,vP.z)*(1.-smoothstep(50.,90.,dist));}} // light thrown up by the waves
 #endif
   vec3 R=reflect(-V,N);vec3 F=F0+(max(vec3(1.-ro),F0)-F0)*pow(1.-nv,5.);
   if((ro<.72||me>.3)&&tr<.5){float so=sat(ao*1.4);vec3 rf=envR(R,vP,dist,ro);if(R.z<0.){vec3 g=vec3(.10)*(lm.rgb+Es*uSun.z/PI*lm.a);rf=mix(rf,g,dist>45.?sat(-R.z*4.):0.);}if(uIn>0.)rf=uIn>.99?min(rf,vec3(1.6)):rf*uIn;if(m>=200){rf=mix(rf,vec3(lum(rf)),.4)*(m==204?.55:.38);}c+=rf*F*so;}

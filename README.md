@@ -14,6 +14,7 @@ Browser, ohne Installation, auf dem Handy und am Computer.
 - **Yachthafen:** Rennboot, Segelyacht, Yacht und eine 64 Meter lange Superyacht mit Pool kaufen, über die Decks laufen, den Kapitän eine Rundfahrt machen lassen, auf den Leuchtturm steigen
 - **Viele Boote:** Schlauchboot, Mahagoniboot, Tretboot, Krabbenkutter, Katamaran und Luftkissenboot liegen überall zum Einsteigen, dazu das 242 Meter lange Kreuzfahrtschiff Stella Maris mit Pools, Aufzug und Brücke
 - **Heliport:** neun Hubschrauber auf Plattformen im Meer, vom Glaskugel-Kolibri bis zum fliegenden Wohnzimmer; Rundflug im Ledersalon, Blaulicht, Löschhubschrauber mit Wassertank
+- **Piratensteg:** Piratenschiff mit Kanonen, Kajüte und Ausguck zum Herumlaufen, Hausboot mit eingerichteten Zimmern, Löschboot mit Wasserwerfern, Polizeiboot, Tragflügelboot, Sumpfboot und Gondel
 - **Speedboot Flunder:** knietiefer Katamaran, 3000 km/h schnell
 - **Flugzeughalle:** Hubschrauber, Doppeldecker für Loopings, Wasserflugzeug, Düsenjet, Heißluftballon und Düsenrucksack kaufen, auf Dächern und auf der eigenen Superyacht landen
 - **Fallschirm:** aus jedem Flugzeug und von jedem Dach springen und den Zielkreis am Strand treffen
