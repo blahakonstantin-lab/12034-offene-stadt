@@ -238,7 +238,16 @@ body.upright:not(.touch) #gauge{left:auto;right:1.2rem;transform:none;bottom:7re
 #carC button[aria-pressed=true]{box-shadow:inset 0 0 0 .1rem rgba(23,13,37,.9),0 0 0 .16rem var(--w)}
 .locked #carS,.locked #carC{visibility:hidden}
 #carE{display:grid;gap:.5rem;min-width:13.4rem}#carE p{margin:0;text-align:center;font-weight:700;font-size:1rem;color:var(--y)}#carE .alt{min-height:2.6rem}#carE .hot{background:var(--hot);color:#fff;box-shadow:none}
+#miete{position:absolute;left:50%;top:1rem;transform:translateX(-50%);display:flex;align-items:center;gap:.5rem;min-height:2.5rem;padding:.3rem .95rem .34rem .7rem;border-radius:.5rem;background:linear-gradient(100deg,#ffc15a,#f58a2a);color:var(--n);font-weight:700;font-size:1.1rem;font-variant-numeric:tabular-nums;white-space:nowrap;box-shadow:0 .15rem .7rem rgba(8,3,16,.35)}
+#miete svg{width:1.35rem;height:1.35rem;stroke:currentColor}#miete b{font:800 1.45rem/1 D,sans-serif}#miete span{opacity:.86}#miete.low{background:var(--hot);color:#fff}#miete.buch span{animation:buch .7s ease-out}
+@keyframes buch{0%{transform:scale(1.22)}100%{transform:none}}
+#mbox{display:grid;gap:1rem;justify-items:center;width:min(100%,31rem);text-align:center}#mbox p{margin:0}
+.mn{display:grid;gap:.15rem}.mn b{font:800 1.9rem/1.05 D,sans-serif}.mn span{color:var(--g);font-size:1.08rem;font-variant-numeric:tabular-nums}
+#mwahl{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;width:100%}#mwahl button{display:grid;gap:.15rem;justify-items:center;padding:.85rem .7rem .95rem;border-radius:.6rem;background:linear-gradient(100deg,#ffc15a,#f58a2a);color:var(--n)}#mwahl b{font:800 1.5rem/1.05 D,sans-serif}#mwahl span{font-weight:700;font-size:1.04rem}#mwahl .alt{background:rgba(255,255,255,.14);color:var(--w)}#mwahl button:disabled{opacity:.42}
+.mt{color:var(--g);font-size:1.02rem;line-height:1.35;text-wrap:balance}.mk{font-weight:700;font-size:1.06rem}.mk.low{color:var(--y)}
 #probe{position:absolute;left:50%;top:1rem;transform:translateX(-50%);padding:.36rem 1rem .42rem;border-radius:.5rem;background:var(--hot);color:#fff;font-weight:700;font-size:1.14rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.touch:not(.upright) #miete,.touch:not(.upright) #probe{left:61%}
+.upright #miete,.upright #probe{left:auto;right:.8rem;top:7.3rem;transform:none}.upright #miete{min-height:2.35rem}
 
 .slide{display:flex;align-items:center;gap:.7rem;min-width:19rem}.slide small{font-size:.94rem;color:var(--g)}.slide b{font:800 1.7rem/1 D,sans-serif;min-width:1.9rem;text-align:right;font-variant-numeric:tabular-nums}
 .slide input{-webkit-appearance:none;appearance:none;flex:1;height:2.6rem;margin:0;background:none;touch-action:none!important;cursor:pointer}

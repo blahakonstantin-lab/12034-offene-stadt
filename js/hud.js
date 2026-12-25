@@ -22,7 +22,7 @@ const upHigh = () => S.mode === 'walk' && !!S.roof && S.z > groundZ(S.x, S.y) + 
 function action() { const up = upHigh(); for (const a of Acts) { const r = a(); if (r && (!up || r.high)) return r; } return null; }
 function use() { if (S.fading) return; const a = action(); if (a) a.f(); }
 Acts.push(() => {
-  if (S.mode !== 'walk') return null; const c = nearestCar(); if (!c) return null;
+  if (S.mode !== 'walk') return null; const c = nearestCar(); if (!c) return null; if (mietBar(c)) return mietAct(c);
   return { icon: c.plane ? 'plane' : c.ufo ? 'ufo' : c.glide ? 'wing' : isBike(c) ? 'moto' : 'car', t: c.plane || c.glide ? 'Abheben' : isBike(c) ? c.down ? 'Aufheben und losfahren' : 'Aufsteigen' : 'Einsteigen', n: c.plane ? c.name : c.ufo ? 'UFO' : c.glide ? 'Gleiter' : SPEC[c.model].name, f: () => enter(c), high: !!c.plane };
 });
 
@@ -38,7 +38,7 @@ const KEYS = {
   ufo: ['W|vorwärts', 'S|rückwärts', 'A D|drehen', 'Leertaste|steigen', 'C|sinken', 'E|ins Weltall', 'V|Kamera', 'F|aussteigen'], pad: ['E|Countdown', '← → |umsehen'], space: ['W|Schub', 'Umschalt|voller Schub', 'S|Bremse', 'A D|drehen', 'Leertaste|Nase hoch', 'C|Nase runter', 'V|Kamera', 'E|hinfliegen, andocken']
 };
 function keysShow() {
-  const c = S.car, jet = !!(c && c.model && SPEC[c.model] && SPEC[c.model].boost), k = S.mode === 'drive' ? c.boat ? 'boat' : c.rover ? 'rover' : isBike(c) ? jet ? 'bikejet' : SPEC[c.model].wheelie ? 'bikew' : 'bike' : jet ? 'jet' : 'drive' : S.mode === 'fly' ? c.hover ? jet ? 'hoverjet' : 'hover' : c.plane ? c.plane.hover ? HOVER[c.plane.hover].turbo ? 'packjet' : c.plane.heli ? c.plane.tank ? 'heliW' : c.plane.blue ? 'heliB' : c.plane.salon ? 'heliS' : 'heli' : 'glide' : c.plane.stunt ? 'stunt' : 'plane' : c.ufo ? 'ufo' : 'glide' : S.mode === 'space' ? Sp.stage === 'orbit' ? 'space' : Sp.stage === 'pad' ? 'pad' : '' : S.deck ? 'deck' : S.mode === 'walk' && S.fall ? 'fall' : S.mode === 'walk' && S.chute ? 'chute' : S.mode, kk = k + (Net.on ? '+' : ''), K0 = !TOUCH && Opt.keys && KEYS[k], L = K0 && (Net.on ? K0.concat('1 – 8|zurufen') : K0); show('keys', !!L); if (!L || Seen.keys === kk) return; Seen.keys = kk;
+  const c = S.car, jet = !!(c && c.model && SPEC[c.model] && SPEC[c.model].boost), k = S.mode === 'drive' ? c.boat ? 'boat' : c.rover ? 'rover' : isBike(c) ? jet ? 'bikejet' : SPEC[c.model].wheelie ? 'bikew' : 'bike' : jet ? 'jet' : 'drive' : S.mode === 'fly' ? c.hover ? jet ? 'hoverjet' : 'hover' : c.plane ? c.plane.hover ? HOVER[c.plane.hover].turbo ? 'packjet' : c.plane.heli ? c.plane.tank ? 'heliW' : c.plane.blue ? 'heliB' : c.plane.salon ? 'heliS' : 'heli' : 'glide' : c.plane.stunt ? 'stunt' : 'plane' : c.ufo ? 'ufo' : 'glide' : S.mode === 'space' ? Sp.stage === 'orbit' ? 'space' : Sp.stage === 'pad' ? 'pad' : '' : S.deck ? 'deck' : S.mode === 'walk' && S.fall ? 'fall' : S.mode === 'walk' && S.chute ? 'chute' : S.mode, kk = k + (Net.on ? '+' : '') + (Miete.c ? 'm' : ''), K0 = !TOUCH && Opt.keys && KEYS[k], L0 = K0 && (Miete.c ? K0.concat('B|Miete') : K0), L = L0 && (Net.on ? L0.concat('1 – 8|zurufen') : L0); show('keys', !!L); if (!L || Seen.keys === kk) return; Seen.keys = kk;
   $('keys').innerHTML = L.map(q => { const [a, b] = q.split('|'); return '<span>' + b + a.trim().split(' ').map(t => '<kbd>' + t + '</kbd>').join('') + '</span>'; }).join('');
 }
 function hud() { // after every change of state

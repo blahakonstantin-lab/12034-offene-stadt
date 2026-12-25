@@ -5,7 +5,7 @@ const ORTE = [
   { id: 'prom', name: 'Seepromenade', note: 'Palmen, Cafés, Autos und Motorräder', x: 73.8, y: -428.4, yaw: -1.08 },
   { id: 'laden', name: 'Offene Häuser', note: 'Hotel, Club, Spielhalle, Café: geh hinein', x: 152.4, y: -416.4, yaw: .12, haus: true },
   { id: 'strand', name: 'Strand', note: 'Sand, Meer und Jetskis', x: 46, y: -486, yaw: -2.2 },
-  { id: 'steg', name: 'Bootssteg', note: 'Boote, Tretboote, Kutter und Jetskis', x: 86, y: -508, yaw: 3.14, sea: true },
+  { id: 'steg', name: 'Bootsverleih', note: 'Boote und Jetskis mieten am Bootssteg', x: 86, y: -508, yaw: 3.14, sea: true },
   { id: 'auto', name: 'Autohaus', note: 'Autos ansehen, Probe fahren und kaufen', x: -352, y: -487, yaw: -1.57, markt: true },
   { id: 'yacht', name: 'Yachthafen', note: 'Yachten kaufen, Leuchtturm besteigen', x: -365, y: -567, yaw: 3.0, markt: true },
   { id: 'fisch', name: 'Fischmarkt', note: 'Der alte Platz am Meer', x: 58, y: -340, yaw: 2.6 },

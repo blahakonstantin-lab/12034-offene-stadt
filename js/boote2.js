@@ -26,7 +26,7 @@ async function flottLoad() {
   try {
     const [h, b] = await loadPack('a/boote3.json'); await rest(30); if (R.lost) return; buildMeshes(h, b); for (const k in HULLS) if (HULLS[k].pk === 3 && h.info[k]) Object.assign(HULLS[k], h.info[k]);
     Sea.list.push(Flott.plank = { m: 'planke', x: 351.95, y: -563.1, z: SEA + 1.98, h: -Math.PI / 2, rad: 2, hgt: 2, c: WHITE }); for (const [x, y, hd] of SCHEIBEN) { const q = { m: 'ziel', x, y, z: SEA, h: hd, rad: 2.6, hgt: 5, c: WHITE, bob: x, solid: .9, wide: 1.5, far: 900, t: 0 }; Flott.ziel.push(q); Sea.list.push(q); } Areas.unshift({ x0: 326, x1: 366, y0: -592, y1: -496, name: 'Piratensteg' });
-    for (const [k, x, y, hd, col] of LIEGT2) { const H = HULLS[k], c = { boat: true, glide: true, hull: k, name: H.name, x, y, z: SEA, h: hd, home: [x, y, hd], col: Own.col[k] === undefined ? col : Own.col[k], fly: 0, v: 0, vl: 0, yr: 0, steer: 0, pitch: 0, roll: 0, run: 0, state: 0, spin: 0, id: 790 + Sea.boats.length, free: H.free }; c.rot = carRot(hd, 0, 0); Sea.boats.push(c); }
+    for (const [k, x, y, hd, col] of LIEGT2) { const H = HULLS[k], c = { boat: true, glide: true, hull: k, name: H.name, x, y, z: SEA, h: hd, home: [x, y, hd], col: Own.col[k] === undefined ? col : Own.col[k], fly: 0, v: 0, vl: 0, yr: 0, steer: 0, pitch: 0, roll: 0, run: 0, state: 0, spin: 0, id: 790 + Sea.boats.length, miet: !!H.free }; c.rot = carRot(hd, 0, 0); Sea.boats.push(c); }
     Flott.state = 2; if (Show.on) Show.set(Show.i); R.shKey = ''; if (Hub.on && Hub.tab === 'map') bigDraw();
   } catch (e) { console.warn('flott', e); Flott.state = 3; }
 }

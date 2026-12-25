@@ -16,8 +16,9 @@ Browser, ohne Installation, auf dem Handy und am Computer.
 - **Ausflugsziele:** Burg Falkenstein mit Turm zum Hinaufsteigen, Leuchtturm am Kap, Sternwarte mit großem Fernrohr, Passhütte mit Terrasse, vier Gipfel mit Gipfelbuch, eine Ladestation mit Autowäsche
 - **Häuser zum Hineingehen:** neun Läden an der Promenade mit eingerichteten Räumen und Licht: Hotel mit Klavier, Lift und Dachterrasse mit Pool, Club zum Tanzen, Spielhalle mit eigenem Minispiel, Galerie, Café, Pizzeria, Modehaus zum Umziehen, Buchhandlung mit Geschichten und Katze, Supermarkt
 - **Fahren:** jedes geparkte Auto, dazu Motorräder mit Wheelie, Roller, Motorboote und Jetskis
+- **Mieten:** Autos auf markierten Parkplätzen und Boote an den Mietstegen, 20 Münzen pro 10 Sekunden, auf der Karte in Orange
 - **Yachthafen:** Rennboot, Segelyacht, Yacht und eine 64 Meter lange Superyacht mit Pool kaufen, über die Decks laufen, den Kapitän eine Rundfahrt machen lassen, auf den Leuchtturm steigen
-- **Viele Boote:** Schlauchboot, Mahagoniboot, Tretboot, Krabbenkutter, Katamaran und Luftkissenboot liegen überall zum Einsteigen, dazu das 242 Meter lange Kreuzfahrtschiff Stella Maris mit Pools, Aufzug und Brücke
+- **Viele Boote:** Schlauchboot, Mahagoniboot, Tretboot, Krabbenkutter, Katamaran und Luftkissenboot, an den Mietstegen zum Mieten oder zum Kaufen, dazu das 242 Meter lange Kreuzfahrtschiff Stella Maris mit Pools, Aufzug und Brücke
 - **Heliport:** neun Hubschrauber auf Plattformen im Meer, vom Glaskugel-Kolibri bis zum fliegenden Wohnzimmer; Rundflug im Ledersalon, Blaulicht, Löschhubschrauber mit Wassertank
 - **Piratensteg:** Piratenschiff mit Kanonen, Kajüte und Ausguck zum Herumlaufen, Hausboot mit eingerichteten Zimmern, Löschboot mit Wasserwerfern, Polizeiboot, Tragflügelboot, Sumpfboot und Gondel
 - **Speedboot Flunder:** knietiefer Katamaran, 3000 km/h schnell

@@ -20,7 +20,7 @@ async function seaLoad() {
     Sea.lamps = [[1.3, -513], [-1.3, -531], [1.3, -555], [-1.3, -555]].map(q => [PIER.x + q[0], q[1]]); for (const q of Sea.lamps) add('jlamp', q[0], q[1], PIER.z, 0, null, 1, 3); for (let x = -420; x <= 420; x += 84) if (Math.abs(x) > 20 && !(x > -440 && x < -240)) add('buoy', x, -598 - (x % 5) * 2, SEA, 0, null, 1, 2.2, { bob: x });
     add('yacht', -150, -700, SEA, 1.1, 170, 15, 10, { bob: 3, slow: true, solid: 11, w: 7 }); add('yacht', 405, -622, SEA, -.5, 170, 15, 10, { bob: 9, slow: true, solid: 11, w: 7 }); add('mb', 396, -606, SEA, -.42, 26, 5, 2, { bob: 5, c: PAINT[14], solid: 3 });
     for (const [cx, cy, r, s, a] of [[-270, -800, 62, .034, 0], [-110, -792, 52, -.034, 2], [846, -706, 88, .030, 4], [-556, -648, 58, -.036, 1]]) { const q = { m: 'sail', lod: 110, rad: 9, hgt: 15, c: WHITE, bob: a * 7, cx, cy, r, s, a, x: cx, y: cy, z: SEA, h: 0, solid: 5 }; Sea.drift.push(q); Sea.list.push(q); }
-    for (const [x, y, col] of [[PIER.x + 3.25, -546.5, 12], [PIER.x - 3.25, -545, 13]]) { const c = { boat: true, glide: true, name: HULLS.mb.name, x, y, z: SEA, h: Math.PI, home: [x, y, Math.PI], col, fly: 0, v: 0, vl: 0, yr: 0, steer: 0, pitch: 0, roll: 0, run: 0, state: 0, spin: 0 }; c.rot = carRot(c.h, 0, 0); Sea.boats.push(c); }
+    for (const [x, y, col] of [[PIER.x + 3.25, -546.5, 12], [PIER.x - 3.25, -545, 13]]) { const c = { boat: true, glide: true, miet: true, name: HULLS.mb.name, x, y, z: SEA, h: Math.PI, home: [x, y, Math.PI], col, fly: 0, v: 0, vl: 0, yr: 0, steer: 0, pitch: 0, roll: 0, run: 0, state: 0, spin: 0 }; c.rot = carRot(c.h, 0, 0); Sea.boats.push(c); }
     Grounds.push((x, y) => onPier(x, y) ? PIER.z : undefined); Lands.push(onPier); Areas.push({ x0: PIER.x - 6, x1: PIER.x + 6, y0: PIER.y1 - 4, y1: -497, name: 'Bootssteg' }); Sea.state = 2; peopleInit(S.x, S.y, R.q.men); R.shKey = ''; if (Hub.on && Hub.tab === 'map') bigDraw();
   } catch (e) { console.warn('sea', e); Sea.state = 3; }
 }
@@ -28,7 +28,7 @@ async function seaLoad() {
 // ---------------------------------------------------------------- getting in and out
 const boatD = c => { const f = fwdOf(c.h), rx = S.x - c.x, ry = S.y - c.y, b = hullOf(c).half, a = clamp(rx * f[0] + ry * f[1], b[0], b[1]); return Math.hypot(rx - f[0] * a, ry - f[1] * a); };
 Acts.unshift(() => {
-  if (Sea.state !== 2 || S.mode !== 'walk' || R.space) return null; let b = null, bd = 4.4; for (const c of Sea.boats) { const d = boatD(c) - hullOf(c).w + 1.15 + (c.ski ? .8 : 0); if (d < bd && Math.abs(c.v) < 1 && !c.cruise) { bd = d; b = c; } } return !b ? null : b.hull ? yachtAct(b) : { icon: b.ski ? 'ski' : 'boat', t: b.ski ? 'Aufsteigen' : 'Einsteigen', n: hullOf(b).what, f: () => boatIn(b) };
+  if (Sea.state !== 2 || S.mode !== 'walk' || R.space) return null; let b = null, bd = 4.4; for (const c of Sea.boats) { const d = boatD(c) - hullOf(c).w + 1.15 + (c.ski ? .8 : 0); if (d < bd && Math.abs(c.v) < 1 && !c.cruise) { bd = d; b = c; } } return b ? yachtAct(b) : null;
 });
 function boatIn(c) { fade(() => boatSit(c)); }
 function boatSit(c) { S.car = c; S.mode = 'drive'; S.cam = 0; S.lookY = S.lookP = 0; S.x = c.x; S.y = c.y; S.cy = c.h; c.run = 0; sndDoor(); hud(); R.cubeInit = false; Job.route = null; const k = 'hint2.boat'; if (!Save.get(k, 0)) { Save.set(k, 1); toast(TOUCH ? 'Gas geben und mit den Pfeilen lenken' : 'W Gas, S rückwärts, A und D lenken', 5); } const H = hullOf(c); if (H.tip && !Save.get('hint3.' + H.key, 0)) { Save.set('hint3.' + H.key, 1); setTimeout(() => { if (S.car === c) toast(H.tip, 6); }, 900); } }
@@ -118,7 +118,7 @@ function boatCam(dt) {
 // ---------------------------------------------------------------- jet skis
 async function skiLoad() {
   if (Sea.ski || Sea.state !== 2) return; try {
-    const [h, b] = await loadPack('a/ski.json'); await rest(20); if (R.lost) return; buildMeshes(h, b); Sea.B = h.info.ski; const add = (x, y, hd, col, o) => { const c = { boat: true, glide: true, ski: true, name: HULLS.ski.name, x, y, z: SEA, h: hd, home: [x, y, hd], col, fly: 0, v: 0, vl: 0, yr: 0, steer: 0, pitch: 0, roll: 0, run: 0, state: 0, spin: 0, id: 700 + Sea.boats.length, ...o }; c.rot = carRot(hd, 0, 0); Sea.boats.push(c); };
+    const [h, b] = await loadPack('a/ski.json'); await rest(20); if (R.lost) return; buildMeshes(h, b); Sea.B = h.info.ski; const add = (x, y, hd, col, o) => { const c = { boat: true, glide: true, ski: true, miet: !o, name: HULLS.ski.name, x, y, z: SEA, h: hd, home: [x, y, hd], col, fly: 0, v: 0, vl: 0, yr: 0, steer: 0, pitch: 0, roll: 0, run: 0, state: 0, spin: 0, id: 700 + Sea.boats.length, ...o }; c.rot = carRot(hd, 0, 0); Sea.boats.push(c); };
     add(62, -526.5, Math.PI + .1, 14); add(65.2, -526.6, Math.PI - .12, 13); add(PIER.x + 2.7, -530, Math.PI, 9); add(PIER.x - 2.7, -528.5, Math.PI, 5);
     for (const [cx, cy, a, w, col] of [[-40, -585, 0, .20, 12], [430, -556, 2.2, -.17, 4]]) add(cx, cy, 0, col, { npc: true, cx, cy, a, w }); Sea.ski = true;
   } catch (e) { console.warn('ski', e); }

@@ -36,7 +36,7 @@ function foldWheels(c, inf, m, z, lod, t) {
   }
 }
 function carLod(d, k) { return d < 11 * k ? 0 : d < 36 * k ? 1 : d < 74 * k ? 2 : 3; }
-function carVisible(P, c, r) { return boxIn(P, c.x, c.y, 1.2 + (c.fly || 0), r, r, 2.2); }
+function carVisible(P, c, r) { return boxIn(P, c.x, c.y, 1.2 + (c.z || 0) + (c.fly || 0), r, r, 2.2); }
 
 // parked cars and traffic around a point
 function queueCars(P, cam, shadow, cube, skip) {

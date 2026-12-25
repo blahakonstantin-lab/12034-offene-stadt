@@ -17,7 +17,7 @@ async function yachtLoad() {
     // neighbours at the piers
     const add = (m, x, y, col, o) => Sea.list.push({ w: 7, m, x, y, z: SEA, h: Math.PI, lod: [48, 150], rad: 8, hgt: 6, c: PAINT[col], bob: x + y, ...o }), sail = { hgt: 19, solid: 6, wide: 2.1 };
     add('yacht', -386.9, -605, 0, { lod: 170, rad: 15, hgt: 10, slow: true, solid: 11 }); add('segel', -342.1, -591.4, 5, sail); add('segel', -342.1, -606.3, 8, sail); add('segel', -342.1, -621.2, 0, { ...sail, h: 0 }); add('blitz', -334.7, -616, 9, { solid: 5 });
-    for (const [x, y, h, col] of [[-334.8, -591, Math.PI, 7], [-334.8, -600.5, 0, 14], [-291.1, -589, Math.PI, 5], [-291.1, -598, 0, 13]]) { const c = { boat: true, glide: true, free: true, name: HULLS.mb.name, x, y, z: SEA, h, home: [x, y, h], col, fly: 0, v: 0, vl: 0, yr: 0, steer: 0, pitch: 0, roll: 0, run: 0, state: 0, spin: 0, id: 740 + Sea.boats.length }; c.rot = carRot(h, 0, 0); Sea.boats.push(c); }
+    for (const [x, y, h, col] of [[-334.8, -591, Math.PI, 7], [-334.8, -600.5, 0, 14], [-291.1, -589, Math.PI, 5], [-291.1, -598, 0, 13]]) { const c = { boat: true, glide: true, name: HULLS.mb.name, x, y, z: SEA, h, home: [x, y, h], col, fly: 0, v: 0, vl: 0, yr: 0, steer: 0, pitch: 0, roll: 0, run: 0, state: 0, spin: 0, id: 740 + Sea.boats.length }; c.rot = carRot(h, 0, 0); Sea.boats.push(c); }
     add('segel', -283.9, -592.5, 6, sail); Yacht.state = 2; R.shKey = ''; if (Hub.on && Hub.tab === 'map') bigDraw();
   } catch (e) { console.warn('yacht', e); Yacht.state = 3; }
 }
@@ -33,10 +33,10 @@ function queueSails(c) {
 
 // ---------------------------------------------------------------- standing beside one of them
 const boatShop = k => SHOP.findIndex(q => q.m === k), boatName = c => hullOf(c).what + ' ' + hullOf(c).name;
-function yachtAct(c) {
-  const i = boatShop(c.hull); if (!c.free && !owns(SHOP[i])) return { icon: 'boat', t: 'Ansehen', n: boatName(c), f: () => { sndUi(); Show.at = null; Show.i = i; hubOpen('cars'); } };
+function yachtAct(c) { // hired, locked or one's own
+  const q = bootWare(c); if (Miete.c !== c && !(q && owns(q))) { if (c.miet) return mietAct(c); if (q) return gesperrt(c, q); }
   const D = DECKS[c.hull]; if (D) { const g = at3(c.rot, D.gate, [c.x, c.y, c.z]); if (Math.hypot(S.x - g[0], S.y - g[1]) < D.near) return { icon: 'boat', t: 'An Bord gehen', n: boatName(c), f: () => fadeOn(() => deckOn(c)) }; }
-  return { icon: 'boat', t: D ? 'Ans Steuer' : 'Einsteigen', n: boatName(c), f: () => boatIn(c) };
+  return { icon: c.ski ? 'ski' : 'boat', t: c.ski ? 'Aufsteigen' : D ? 'Ans Steuer' : 'Einsteigen', n: boatName(c), f: () => boatIn(c) };
 }
 
 // ---------------------------------------------------------------- decks to walk on, in the space of the ship: x to the right, y forward, z above the water
