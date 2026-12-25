@@ -1,13 +1,13 @@
 // Start: picks a quality that suits the device, loads step by step and remembers where a start got stuck.
 'use strict';
-// small = the texture set for phones (about a quarter of the memory)
+// small = the texture set for phones (about a quarter of the memory); far, nah = how far things are drawn and how near they get their finest form; px = points that are really drawn along the longer side at scale 1, maxPx = points of the picture they are stretched to
 const LEVELS = [
-  { id: 'mini', fx: 0, fxl: 0, small: true, msaa: 0, shadow: 1024, cube: 64, cab: 512, pom: 0, hq: false, far: .60, tex: 256, stex: 256, maxPx: 960, scale: .80, maxScale: 1, cars: 26, men: 34 },
-  { id: 'low', fx: 1, fxl: 1, small: true, msaa: 4, shadow: 1024, cube: 128, cab: 512, pom: 1, hq: false, far: .80, tex: 256, stex: 384, maxPx: 1280, scale: .80, maxScale: 1, cars: 38, men: 50 },
-  { id: 'mid', fx: 2, fxl: 2, small: false, msaa: 4, shadow: 1536, cube: 256, cab: 1024, pom: 2, hq: false, far: 1, tex: 512, stex: 512, maxPx: 1560, scale: .75, maxScale: 1, cars: 46, men: 60 },
-  { id: 'high', fx: 2, fxl: 3, small: false, msaa: 4, shadow: 2048, cube: 256, cab: 1024, pom: 2, hq: true, far: 1.15, tex: 512, stex: 512, maxPx: 1920, scale: .85, maxScale: 1, cars: 46, men: 78 }
+  { id: 'mini', fx: 0, fxl: 0, small: true, msaa: 0, shadow: 1024, cube: 64, cab: 512, pom: 0, hq: false, far: .60, nah: .42, tex: 256, stex: 256, px: 960, maxPx: 1280, scale: .80, maxScale: 1, cars: 26, men: 34 },
+  { id: 'low', fx: 1, fxl: 1, small: true, msaa: 4, shadow: 1024, cube: 128, cab: 512, pom: 1, hq: false, far: .80, nah: .62, tex: 256, stex: 384, px: 1280, maxPx: 1600, scale: .80, maxScale: 1, cars: 38, men: 50 },
+  { id: 'mid', fx: 2, fxl: 2, small: false, msaa: 4, shadow: 1536, cube: 256, cab: 1024, pom: 2, hq: false, far: 1, nah: 1, tex: 512, stex: 512, px: 1560, maxPx: 1560, scale: .75, maxScale: 1, cars: 46, men: 60 },
+  { id: 'high', fx: 2, fxl: 3, small: false, msaa: 4, shadow: 2048, cube: 256, cab: 1024, pom: 2, hq: true, far: 1.15, nah: 1.15, tex: 512, stex: 512, px: 1920, maxPx: 1920, scale: .85, maxScale: 1, cars: 46, men: 78 }
 ];
-const SIZE = [18.3e6, 18.3e6, 21.1e6, 21.1e6]; // bytes to load per level, for the progress display
+const SIZE = [5.2e6, 5.2e6, 8.0e6, 8.0e6]; // bytes to load per level, for the progress display
 
 const Boot = {
   level: 1, stage: '', state: 'idle', want: false, note: '',
@@ -20,13 +20,13 @@ const Boot = {
     // a page that vanished without a goodbye was either closed by the player or ended by the system: only believe the second when it keeps happening
     const gone = v && Date.now() - v.t < 432e5, n = gone ? Save.get('kills', 0) + 1 : 0, killed = gone && n >= (v.s < 90 ? 2 : 4); Save.set('kills', killed ? 0 : n); if (gone) Save.set('live', null);
     if (stuck || killed) { cap = Math.max(0, Math.min(l, (stuck ? b : v).l) - 1); Save.set('cap', cap); Save.set('live', null); this.note = 'Beim letzten Mal ' + (stuck ? 'ist der Start hängen geblieben' : 'wurde das Spiel vom Gerät beendet') + '. Es läuft jetzt mit sparsamer Grafik.'; }
-    this.level = Math.min(l, cap); Object.assign(R.q, LEVELS[this.level]); if (!TOUCH && this.level === 3) R.q.cube = 512; FX.init();
+    this.level = Math.min(l, cap); Object.assign(R.q, LEVELS[this.level]); if (!TOUCH && this.level === 3) R.q.cube = 512; feinLaden(); FX.init();
   },
   start() {
     this.pick(); if (this.note) { text('note', this.note); show('note', true); }
     if (!TOUCH) this.load(); // on a phone nothing heavy happens before the first tap
   },
-  play() { sndInit(); this.want = true; if (this.state === 'ready') begin(); else { $('go').classList.add('busy'); this.show(); if (this.state === 'idle') this.load(); } },
+  play() { sndInit(); handyStart(); this.want = true; if (this.state === 'ready') begin(); else { $('go').classList.add('busy'); this.show(); if (this.state === 'idle') this.load(); } },
   show() { if (this.state === 'ready' || !this.want) return; const p = Math.min(.97, Load.got / SIZE[this.level]); $('bar').style.transform = 'scaleX(' + p.toFixed(3) + ')'; text('goT', this.stage + ', ' + Math.round(p * 100) + ' %'); },
   async load() {
     this.state = 'loading'; Load.onprogress = () => this.show();
@@ -46,7 +46,7 @@ const Boot = {
     if (this.level > 0 && again < 3) { Save.set('again', again + 1); this.fail('Die Grafik wurde vom Gerät angehalten. Das Spiel startet gleich sparsamer neu.'); setTimeout(() => this.reload(), 1600); } else this.fail('Das Gerät hat zu wenig freien Speicher für die Stadt. Schließe andere Apps und versuche es noch einmal.');
   },
   reload() { Save.set('live', null); location.reload(); },
-  lean() { Save.set('cap', 0); Save.set('quality', 'auto'); this.reload(); },
+  lean() { Save.set('cap', 0); Save.set('quality', 'auto'); Save.set('fein', null); this.reload(); },
   fail(t) { this.state = 'failed'; Save.set('boot', { l: this.level, s: 'left', t: Date.now() }); $('err').hidden = false; $('errT').textContent = t; $('errD').textContent = [LEVELS[this.level].id, this.stage, G.name || 'kein WebGL 2', Math.round(Load.got / 1e6) + ' MB', innerWidth + '×' + innerHeight + '@' + (devicePixelRatio || 1), Guard.last].filter(Boolean).join(', '); },
   // called now and then while playing, so that the next start knows if the page was killed
   alive(now) { if (now - (this.at || 0) < 4000) return; this.at = now; Save.set('live', { l: this.level, t: Date.now(), s: Math.round(S.time) }); if (S.time > 60 && Save.get('again', 0)) Save.set('again', 0); },
@@ -66,4 +66,4 @@ function begin() {
     trafficInit(S.x, S.y); peopleInit(S.x, S.y, R.q.men); R.cubeInit = false; R.expoInit = false; R.shKey = ''; hud(); newJob(); setTimeout(later, TOUCH ? 4000 : 1500); if (Net.want) { const w = Net.want; Net.want = ''; setTimeout(() => { hubOpen('net'); netGo('join', w).then(() => { if (Net.on) setTimeout(() => { if (Hub.on && Hub.tab === 'net') hubClose(); }, 900); }); }, 700); } if (S.gift) setTimeout(() => { if (S.mode !== 'title' && !Hub.on) toastLater('2 000 Münzen zum Start geschenkt. Schau in die Garage.', 6); }, 11000); toast(TOUCH ? 'Links gehen, rechts umsehen' : 'W A S D gehen, Pfeiltasten oder Maus umsehen, E einsteigen', 5);
   });
 }
-document.body.classList.toggle('touch', TOUCH); bindInput(); bindHub(); bindSettings(); layout(); addEventListener('resize', layout); addEventListener('orientationchange', () => setTimeout(layout, 250)); Boot.start();
+document.body.classList.toggle('touch', TOUCH); bindInput(); bindHub(); bindSettings(); bindHandy(); layout(); addEventListener('resize', layout); addEventListener('orientationchange', () => setTimeout(layout, 250)); Boot.start();

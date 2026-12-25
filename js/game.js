@@ -151,7 +151,7 @@ const hooks = {
 };
 const Dash = { t: 0 };
 function frame(now) {
-  requestAnimationFrame(frame); if (!G.gl || R.lost || Boot.state !== 'ready') return; let dt = clamp((now - last) / 1000 || .016, 0, .1); const raw = Math.max(0, now - last); last = now; if (document.hidden) return; dt = Math.min(dt, .05); let ok = true; const part = (where, f) => { try { f(); } catch (e) { ok = false; Guard.hit(e, where); } };
+  requestAnimationFrame(frame); if (!G.gl || R.lost || Boot.state !== 'ready' || taktSkip(now)) return; let dt = clamp((now - last) / 1000 || .016, 0, .1); const raw = Math.max(0, now - last); last = now; if (document.hidden) return; dt = Math.min(dt, .05); let ok = true; const part = (where, f) => { try { f(); } catch (e) { ok = false; Guard.hit(e, where); } };
   part('Online', () => { netFrame(dt); netTags(); raceStep(); }); if (S.paused) { if (Foto.on) part('Kamera', () => fotoStep(dt)); if (Show.on || FX.live || Foto.on) part('Bild', () => { R.time += dt; adapt(raw); drawFrame(dt); }); return; }
   part('Ablauf', () => { pollInput(dt); simulate(dt); }); if (!ok && !Guard.run) part('Polizei', lawEnd); part('Bild', () => { adapt(raw); drawFrame(dt); }); part('Anzeige', () => ui(dt)); if (S.mode !== 'title') Boot.alive(now);
   Guard.run = ok ? 0 : Guard.run + 1; if (Guard.run > 150 && !R.lost) Boot.fail('Das Spiel ist hängen geblieben (' + Guard.last + ').');
@@ -164,10 +164,16 @@ function drawFrame(dt) {
 }
 // keeps the frame rate up by changing the internal resolution
 function adapt(ms) {
-  if (ms > 1500 || (S.time < 4 && R.frame < 120)) return; ms = Math.min(ms, 140); ftime = lerp(ftime, ms, .06); acc += ms; if (acc < 900) return; acc = 0; const s = R.q.scale;
-  if (ftime > 24 && FX.ready && FX.tier > 0 && s <= (FX.s0 = FX.s0 || s) * (FX.tier > 1 ? .93 : .82)) { FX.tier--; Save.set('fxt', FX.tier); ftime = 19; return; } // first the dearest effects go, then the sharpness
-  if (ftime > 31 && s <= .56 && !R.q.lazy) { Object.assign(R.q, { lazy: true, pom: false, far: Math.min(R.q.far, .72) }); ftime = 20; return; }
-  if (ftime > 27 && s > .5) { R.q.maxScale = Math.min(R.q.maxScale, s * .95); R.q.scale = Math.max(.5, s * (ftime > 40 ? .80 : .90)); fit(); ftime = 20; fast = 0; }
-  else if (ftime < 17.6 && s < R.q.maxScale - .01) { if (++fast > 4) { fast = 0; R.q.scale = Math.min(R.q.maxScale, s * 1.08); fit(); } } else fast = 0;
+  if (ms > 1500 || (S.time < 4 && R.frame < 120)) return; ms = Math.min(ms, 140); ftime = lerp(ftime, ms / Takt.k, .06); acc += ms; if (acc < 900) return; acc = 0; const s = R.q.scale;
+  if (ftime > 24 && TOUCH && R.ms && s <= (FX.s0 = FX.s0 || s) * .93) { msaaAus(); ftime = 19; return; }
+  if (ftime > 24 && TOUCH && R.q.pom && FX.tier < 2 && s <= FX.s0 * .93) { R.q.pom = 0; feinMerken(); ftime = 19; return; } // relief of the walls
+  if (ftime > 24 && FX.ready && FX.tier > 0 && s <= (FX.s0 = FX.s0 || s) * (FX.tier > 1 ? .93 : .82)) { FX.tier--; FX.up = 0; Save.set('fxt', FX.tier); ftime = 19; return; } // first the dearest effects go, then the sharpness
+  if (ftime > 31 && s <= .56 && !R.q.lazy) { Object.assign(R.q, { lazy: true, pom: false, far: Math.min(R.q.far, .72), nah: Math.min(R.q.nah, .42) }); ftime = 20; return; }
+  if (ftime > 27 && s > .5) { R.q.maxScale = Math.min(R.q.maxScale, s * .95); R.q.scale = Math.max(.5, s * (ftime > 40 ? .80 : .90)); fit(); feinMerken(); ftime = 20; fast = 0; }
+  else if (ftime < 17.6 && s < R.q.maxScale - .01) { if (++fast > 4) { fast = 0; R.q.scale = Math.min(R.q.maxScale, s * 1.08); fit(); feinMerken(); } }
+  else if (ftime < 17.4 && FX.ready && FX.tier < 2 && FX.up !== 0 && s >= R.q.maxScale - .01) { if (++fast > 16) { fast = 0; FX.tier++; FX.up = FX.tier; Save.set('fxt', FX.tier); } } else fast = 0; // a calm quarter of a minute: one more step of effects
 }
-function fit() { const cv = G.gl.canvas, dpr = Math.min(window.devicePixelRatio || 1, 3), W0 = Math.max(200, Stage.w), H0 = Math.max(200, Stage.h), full = Math.min(dpr, R.q.maxPx / Math.max(W0, H0)); const w = Math.round(W0 * full), h = Math.round(H0 * full); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } resize(Math.max(160, Math.round(w * R.q.scale)) & ~1, Math.max(160, Math.round(h * R.q.scale)) & ~1); }
+function fit() { // the canvas has as many points as the display can show, within reason; what is drawn has fewer and is stretched
+  const cv = G.gl.canvas, dpr = Math.min(window.devicePixelRatio || 1, 3), W0 = Math.max(200, Stage.w), H0 = Math.max(200, Stage.h), L = Math.max(W0, H0), full = Math.min(dpr, R.q.maxPx / L), k = Math.min(full, R.q.px / L) * R.q.scale, w = Math.round(W0 * full), h = Math.round(H0 * full);
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } resize(Math.max(160, Math.round(W0 * k)) & ~1, Math.max(160, Math.round(H0 * k)) & ~1);
+}

@@ -128,18 +128,52 @@ async function fetchBytes(url) {
 }
 async function loadJSON(url) { return JSON.parse(new TextDecoder().decode(await fetchBytes(url))); }
 
-// a pack is {"readable": ..., "b64": "binary part"}: the binary part is unpacked slice by slice without big strings
+// a pack is {"z": 1, "h": length of the readable part, "n": all bytes, "b64": deflated bytes}. Inside, every column of the vertices is a row of small differences and
+// every index is told by its distance to the newest vertex: that way the city takes a tenth of the space. build/zpack.py writes it, restore() gives back the same bytes
 const B64 = (() => { const t = new Uint8Array(256), a = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'; for (let i = 0; i < 64; i++) t[a.charCodeAt(i)] = i; return t; })();
+const breath = ms => { let last = performance.now(); return async () => { if (performance.now() - last > ms) { await rest(); last = performance.now(); } }; }; // heavy work in small bites
 async function loadPack(url) {
-  const b = await fetchBytes(url), key = [34, 98, 54, 52, 34, 58, 34]; let i = -1; // "b64":"
+  let b = await fetchBytes(url); const key = [34, 98, 54, 52, 34, 58, 34], air = breath(20); let i = -1; // "b64":"
   do { i = b.indexOf(34, i + 1); } while (i >= 0 && !key.every((c, k) => b[i + k] === c)); if (i < 0) throw new Error('Datei beschädigt: ' + url);
-  const head = JSON.parse(new TextDecoder().decode(b.subarray(0, i)).trim().replace(/,$/, '') + '}'), s = i + 7; let e = b.indexOf(34, s), pad = 0; while (b[e - 1 - pad] === 61) pad++;
-  const n = (e - s) >> 2, out = new Uint8Array(n * 3 - pad), T = B64; let last = performance.now();
-  for (let q = 0; q < n; q++) {
-    const p = s + q * 4, v = T[b[p]] << 18 | T[b[p + 1]] << 12 | T[b[p + 2]] << 6 | T[b[p + 3]], o = q * 3; out[o] = v >> 16; out[o + 1] = v >> 8 & 255; out[o + 2] = v & 255;
-    if ((q & 65535) === 65535 && performance.now() - last > 24) { await rest(); last = performance.now(); }
+  const top = JSON.parse(new TextDecoder().decode(b.subarray(0, i)).trim().replace(/,$/, '') + '}'), s = i + 7, e = b.indexOf(34, s); let pad = 0; while (b[e - 1 - pad] === 61) pad++;
+  const n = (e - s) >> 2, zip = new Uint8Array(n * 3), T = B64;
+  for (let q = 0, p = s, o = 0; q < n; q++, p += 4, o += 3) { const v = T[b[p]] << 18 | T[b[p + 1]] << 12 | T[b[p + 2]] << 6 | T[b[p + 3]]; zip[o] = v >> 16; zip[o + 1] = v >> 8 & 255; zip[o + 2] = v & 255; if ((q & 65535) === 65535) await air(); }
+  b = null; const raw = await inflate(zip.subarray(0, n * 3 - pad), top.n), head = JSON.parse(new TextDecoder().decode(raw.subarray(0, top.h))), z = head._z; delete head._z; await air(); return [head, await restore(raw, top.h, z)];
+}
+async function restore(raw, p, z) {
+  const out = new ArrayBuffer(z.n + 3 & ~3), U8 = new Uint8Array(out), S16 = new Int16Array(out), S32 = new Int32Array(out), air = breath(20);
+  for (const g of z.g) {
+    let N = 0; for (const s of g.s) N += s[1];
+    if (g.k === 'i') { let a = p; for (const [o, c] of g.s) { let top = 0; for (let k = 0, q = o >> 1; k < c; k++, a++, q++) { const d = raw[a] | raw[a + N] << 8; S16[q] = top - d; if (!d) top++; } await air(); } p += 2 * N; continue; }
+    for (const [off, t, lag] of g.c) {
+      let a = p; const st = g.st >> (t === 'b' ? 0 : t === 's' ? 1 : 2), back = st * lag;
+      for (const [o, c] of g.s) {
+        if (t === 'b') for (let k = 0, q = o + off; k < c; k++, a++, q += st) { const v = raw[a]; U8[q] = (v >> 1 ^ -(v & 1)) + (k < lag ? 0 : U8[q - back]); }
+        else if (t === 's') for (let k = 0, q = o + off >> 1; k < c; k++, a++, q += st) { const v = raw[a] | raw[a + N] << 8; S16[q] = (v >> 1 ^ -(v & 1)) + (k < lag ? 0 : S16[q - back]); }
+        else for (let k = 0, q = o + off >> 2; k < c; k++, a++, q += st) { const v = raw[a] | raw[a + N] << 8 | raw[a + 2 * N] << 16 | raw[a + 3 * N] << 24; S32[q] = (v >>> 1 ^ -(v & 1)) + (k < lag ? 0 : S32[q - back]); }
+      }
+      p += N * (t === 'b' ? 1 : t === 's' ? 2 : 4); await air();
+    }
   }
-  return [head, out.buffer];
+  for (const [o, c] of z.r) { U8.set(raw.subarray(p, p + c), o); p += c; } return out;
+}
+// the browser unpacks by itself; older ones (iPhones before iOS 16.4) get the same in plain JavaScript
+async function inflate(src, n) {
+  if (window.DecompressionStream) try {
+    const d = new DecompressionStream('deflate'), w = d.writable.getWriter(), r = d.readable.getReader(), out = new Uint8Array(n); let p = 0; w.write(src).catch(() => {}); w.close().catch(() => {});
+    for (;;) { const { done, value } = await r.read(); if (done) break; out.set(value, p); p += value.length; } if (p === n) return out;
+  } catch (e) { /* then by hand */ }
+  const out = new Uint8Array(n), air = breath(24), LB = [3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131, 163, 195, 227, 258], LE = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0], DB = [1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257, 385, 513, 769, 1025, 1537, 2049, 3073, 4097, 6145, 8193, 12289, 16385, 24577];
+  let p = 2, buf = 0, nb = 0, o = 0, end = 0, k = 0; const need = c => { while (nb < c) { buf |= src[p++] << nb; nb += 8; } }, bits = c => { if (!c) return 0; need(c); const v = buf & (1 << c) - 1; buf >>>= c; nb -= c; return v; };
+  const table = L => { const N = new Uint16Array(17), C = new Uint16Array(17); let m = 1; for (const l of L) if (l) { N[l]++; m = Math.max(m, l); } N[0] = 0; for (let l = 1; l <= m; l++) C[l] = C[l - 1] + N[l - 1] << 1; const t = new Uint16Array(1 << m); L.forEach((l, s) => { if (!l) return; let c = C[l]++, r = 0; for (let i = 0; i < l; i++) { r = r << 1 | c & 1; c >>= 1; } for (; r < 1 << m; r += 1 << l) t[r] = s << 4 | l; }); return [t, m]; };
+  const sym = T => { need(T[1]); const v = T[0][buf & (1 << T[1]) - 1]; buf >>>= v & 15; nb -= v & 15; return v >> 4; };
+  while (!end) {
+    end = bits(1); const type = bits(2); if (type === 0) { buf >>>= nb & 7; nb -= nb & 7; const c = bits(16); bits(16); for (let i = 0; i < c; i++) out[o++] = bits(8); continue; }
+    let A, D; if (type === 1) { const L = new Array(288); for (let i = 0; i < 288; i++) L[i] = i < 144 ? 8 : i < 256 ? 9 : i < 280 ? 7 : 8; A = table(L); D = table(new Array(30).fill(5)); }
+    else { const a = bits(5) + 257, d = bits(5) + 1, c = bits(4) + 4, H = new Array(19).fill(0); for (let i = 0; i < c; i++) H[[16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15][i]] = bits(3); const T = table(H), L = []; while (L.length < a + d) { const s = sym(T); if (s < 16) L.push(s); else { const v = s === 16 ? L[L.length - 1] : 0; for (let i = s === 16 ? 3 + bits(2) : s === 17 ? 3 + bits(3) : 11 + bits(7); i > 0; i--) L.push(v); } } A = table(L.slice(0, a)); D = table(L.slice(a)); }
+    for (;;) { const s = sym(A); if (s < 256) out[o++] = s; else if (s === 256) break; else { let l = LB[s - 257] + bits(LE[s - 257]); const q = sym(D), f = o - DB[q] - bits(q < 4 ? 0 : (q >> 1) - 1); if (f < 0 || o + l > n) throw new Error('Datei beschädigt'); for (let g = f; l > 0; l--) out[o++] = out[g++]; } if ((++k & 65535) === 0) await air(); }
+  }
+  if (o !== n) throw new Error('Datei unvollständig'); return out;
 }
 
 async function loadImage(url) {
@@ -150,12 +184,11 @@ async function loadImage(url) {
 }
 const freeImage = i => { if (i && i.close) i.close(); };
 
-// vertices and indices of a pack go into two tight buffers (sharing one would double the memory)
+// vertices and indices of a pack go into two tight buffers, straight from the unpacked file
 function splitPack(buf, meshes, stride) {
-  const gl = G.gl, src = new Uint8Array(buf); let nv = 0, ni = 0; for (const m of meshes) { nv += m.n * stride; ni += m.c * 2; }
-  const V = new Uint8Array(nv), I = new Uint8Array(ni), vbo = gl.createBuffer(), ibo = gl.createBuffer(); let a = 0, b = 0;
-  for (const m of meshes) { const v = m.n * stride, i = m.c * 2; V.set(src.subarray(m.v, m.v + v), a); I.set(src.subarray(m.i, m.i + i), b); m.v = a; m.i = b; a += v; b += i; }
-  gl.bindVertexArray(null); gl.bindBuffer(gl.ARRAY_BUFFER, vbo); gl.bufferData(gl.ARRAY_BUFFER, V, gl.STATIC_DRAW); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, I, gl.STATIC_DRAW); return [vbo, ibo];
+  const gl = G.gl, src = new Uint8Array(buf); let nv = 0, ni = 0, a = 0, b = 0; for (const m of meshes) { nv += m.n * stride; ni += m.c * 2; }
+  const vbo = gl.createBuffer(), ibo = gl.createBuffer(); gl.bindVertexArray(null); gl.bindBuffer(gl.ARRAY_BUFFER, vbo); gl.bufferData(gl.ARRAY_BUFFER, nv, gl.STATIC_DRAW); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, ni, gl.STATIC_DRAW);
+  for (const m of meshes) { const v = m.n * stride, i = m.c * 2; gl.bufferSubData(gl.ARRAY_BUFFER, a, src, m.v, v); gl.bufferSubData(gl.ELEMENT_ARRAY_BUFFER, b, src, m.i, i); m.v = a; m.i = b; a += v; b += i; } return [vbo, ibo];
 }
 
 // ---------------------------------------------------------------- maths (column major 4x4)

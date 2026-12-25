@@ -93,7 +93,7 @@ function seaStep(dt) {
 
 // ---------------------------------------------------------------- picture
 function seaQueue(P, cam, shadow, cube) {
-  if (Sea.state !== 2 || cam[1] > 700 && cam[2] < 60) return; const far = shadow ? 130 : cube ? 220 : 2600, k = R.q.far, bob = (q, w) => { const t = S.time * (q.slow ? .6 : 1) + q.bob; return carRot(q.h, .02 * w * Math.sin(t * 1.1), .035 * w * Math.sin(t * .83 + 1) + (q.r ? .10 : 0)); };
+  if (Sea.state !== 2 || cam[1] > 700 && cam[2] < 60) return; const far = shadow ? 130 : cube ? 220 : 2600, k = R.q.far * (shadow && R.q.small ? .3 : 1), bob = (q, w) => { const t = S.time * (q.slow ? .6 : 1) + q.bob; return carRot(q.h, .02 * w * Math.sin(t * 1.1), .035 * w * Math.sin(t * .83 + 1) + (q.r ? .10 : 0)); };
   for (const q of Sea.list) { const d = Math.max(0, Math.hypot(q.x - cam[0], q.y - cam[1]) - q.rad); if (d > (q.far && !shadow && !cube ? q.far : q.rad < 3 ? Math.min(far, 420) : far) || !boxIn(P, q.x, q.y, q.z + q.hgt / 2, q.rad, q.rad, q.hgt / 2 + 2)) continue; const m = q.bob === undefined ? q.rot || (q.rot = carRot(q.h, 0, 0)) : bob(q, q.slow ? .3 : 1), z = q.bob === undefined ? q.z : q.z + swell(q.x, q.y, S.time) * (q.slow ? .5 : 1); put(TP, m, q.x, q.y, z, 1, q.c, q.w || 0); queue(q.m + (Array.isArray(q.lod) ? (cube || d > q.lod[1] * k ? 2 : d > q.lod[0] * k ? 1 : 0) : q.lod ? (cube || d > q.lod * k ? 1 : 0) : ''), TP, 0, 1, KSEA); }
   for (const c of Net.boats.length ? Sea.boats.concat(Net.boats) : Sea.boats) {
     const H = hullOf(c), d = Math.max(0, Math.hypot(c.x - cam[0], c.y - cam[1]) - (H.rad > 6 ? H.rad : 0)); if (d > Math.min(far, H.rad > 6 ? 2600 : 900) || cube && c === S.car && !R.mirroring || !boxIn(P, c.x, c.y, c.z + H.hgt / 2 - .5, H.rad, H.rad, H.hgt / 2 + 1)) continue;

@@ -29,7 +29,7 @@ async function initPrograms() {
   p.down = program('down', VS_FULL, FS_DOWN, ['DEPTH 0.']); await breathe();
   p.up = program('up', VS_FULL, FS_UP, ['DEPTH 0.']); await breathe();
   p.expo = program('expo', VS_FULL, FS_EXPO, ['DEPTH 0.']); await breathe();
-  p.final = program('final', VS_FINAL, FS_FINAL, ['DEPTH 0.'].concat(R.q.msaa ? [] : ['FXAA']).concat('SHARP')); await breathe();
+  p.final = program('final', VS_FINAL, FS_FINAL, ['DEPTH 0.']); if (!R.q.msaa) p.aa = program('aa', VS_FULL, FS_AA, ['DEPTH 0.']); await breathe();
   p.pack = program('pack', VS_FULL, FS_PACK, ['DEPTH 0.']); await breathe();
   p.pack1 = program('pack1', VS_FULL, FS_PACK1, ['DEPTH 0.']); await breathe();
   p.glow = program('glow', VS_GLOW, FS_GLOW); await breathe();
@@ -105,7 +105,7 @@ async function usePreset(i) {
 function resize(w, h) {
   const gl = G.gl; if (R.w === w && R.h === h && R.hdr) return; R.w = w; R.h = h;
   const kill = t => { if (t) { gl.deleteTexture(t.t); gl.deleteFramebuffer(t.f); } };
-  kill(R.hdr); (R.chain || []).forEach(kill);
+  kill(R.hdr); (R.chain || []).forEach(kill); kill(R.aa); R.aa = null;
   if (R.ms) { gl.deleteRenderbuffer(R.ms.c); gl.deleteRenderbuffer(R.ms.d); gl.deleteFramebuffer(R.ms.f); R.ms = null; }
   if (R.dep) { gl.deleteRenderbuffer(R.dep); R.dep = null; } if (R.depT) { gl.deleteTexture(R.depT); gl.deleteFramebuffer(R.hdrC); R.depT = null; }
   R.hdr = target(w, h, gl.RGBA16F, gl.RGBA, gl.HALF_FLOAT);
@@ -116,6 +116,7 @@ function resize(w, h) {
     gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, c); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, d);
     if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE) R.ms = { f, c, d }; else R.q.msaa = 0;
   }
+  if (!R.ms) R.aa = target(w, h, gl.RGBA16F, gl.RGBA, gl.HALF_FLOAT);
   if (R.q.fx > 0) { // depth as a picture, for everything that looks at the finished frame
     R.depT = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, R.depT); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, w, h); texParams(gl.TEXTURE_2D, gl.NEAREST, gl.NEAREST, gl.CLAMP_TO_EDGE); gl.bindFramebuffer(gl.FRAMEBUFFER, R.hdr.f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, R.depT, 0); R.hdrC = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, R.hdrC); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, R.hdr.t, 0);
   } else if (!R.ms) { R.dep = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, R.dep); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, w, h); gl.bindFramebuffer(gl.FRAMEBUFFER, R.hdr.f); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, R.dep); }
@@ -157,12 +158,12 @@ const KD = { kind: 0, ds: false };
 function gatherProps(ps) {
   const c = ps.cam;
   for (const k in PROPS) {
-    const pr = PROPS[k], g = W.inst[k], mx = Math.min(pr[1][pr[1].length - 1] * (ps.k || 1), ps.max);
+    const pr = PROPS[k], g = W.inst[k], mx = Math.min(pr[1][pr[1].length - 1] * (ps.k || 1), ps.max, k === 'balcg' && R.q.small ? 120 : 1e9);
     if (ps.skip && ps.skip[k]) continue;
     for (const e of g.cells) {
       const hx = (e.x1 - e.x0) / 2 + 4, hy = (e.y1 - e.y0) / 2 + 4, x = (e.x0 + e.x1) / 2, y = (e.y0 + e.y1) / 2, dx = Math.max(0, Math.abs(c[0] - x) - hx + 4), dy = Math.max(0, Math.abs(c[1] - y) - hy + 4), d = Math.hypot(dx, dy);
       if (d > mx || !boxIn(ps.P, x, y, (e.z0 + e.z1) / 2 + 3, hx, hy, (e.z1 - e.z0) / 2 + 6)) continue;
-      const near = pr[1][0] * (ps.k || 1);
+      const near = pr[1][0] * (ps.n || ps.k || 1);
       if (pr[0].length === 1 && Math.hypot(Math.abs(c[0] - x) + hx, Math.abs(c[1] - y) + hy) < mx) { queue(pr[0][0], g.data, e.a, e.n, pr); continue; }
       for (let i = e.a; i < e.a + e.n; i++) { const o = i * 16, q = Math.hypot(g.data[o + 3] - c[0], g.data[o + 7] - c[1]); if (q > mx) continue; Q.sort[pr[0].length > 1 && (q > near || ps.low) ? 1 : 0].push(i); }
       for (let l = 0; l < 2; l++) { const s = Q.sort[l]; if (s.length) { const m = pr[0][Math.min(l, pr[0].length - 1)]; for (const i of s) queue(m, g.data, i, 1, pr); s.length = 0; } }
@@ -180,7 +181,7 @@ function gatherTrees(ps) {
       if (d > mx * (e.z0 > 40 ? 1.6 : 1) || !boxIn(ps.P, x, y, (e.z0 + e.z1) / 2 + 5, hx, hy, (e.z1 - e.z0) / 2 + 9)) continue;
       for (let i = e.a; i < e.a + e.n; i++) {
         const o = i * 16, X = g.data[o + 3], Y = g.data[o + 7], q = Math.hypot(X - c[0], Y - c[1], (g.data[o + 11] - c[2]) * .7);
-        if (!ps.imp && q < T[0] * k && !ps.low) queue('tree' + t + '0', g.data, i, 1, KD);
+        if (!ps.imp && q < T[0] * (ps.n || k) && !ps.low) queue('tree' + t + '0', g.data, i, 1, KD);
         else if (!ps.imp && (q < T[1] * k || ps.shadow)) queue('tree' + t + '1', g.data, i, 1, KD);
         else { const s = g.data[o + 10], a = Math.atan2(c[1] - Y, c[0] - X) + Math.PI / 2, w = sz[0] * s * ((i & 1) ? -1 : 1), cs = Math.cos(a), sn = Math.sin(a); tmpI[0] = cs * w; tmpI[1] = -sn; tmpI[2] = 0; tmpI[3] = X; tmpI[4] = sn * w; tmpI[5] = cs; tmpI[6] = 0; tmpI[7] = Y; tmpI[8] = 0; tmpI[9] = 0; tmpI[10] = sz[1] * s; tmpI[11] = g.data[o + 11]; tmpI[12] = tmpI[13] = tmpI[14] = 1; tmpI[15] = 0; queue('imp' + t, tmpI, 0, 1, KIMP); }
       }
@@ -275,7 +276,7 @@ function renderFrame(v, hooks, dt) {
   gl.bindFramebuffer(gl.FRAMEBUFFER, R.ms ? R.ms.f : R.hdr.f); gl.viewport(0, 0, w, h); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true); gl.disable(gl.BLEND); gl.clearDepth(1); gl.clear(gl.DEPTH_BUFFER_BIT);
   if (hooks.cockpit) { gl.depthRange(0, .02); hooks.cockpit(v, asp, 0); gl.depthRange(.02, 1); }
   // props and vehicles first (they cover a lot of expensive ground)
-  clearQ(); hooks.dyn(P, v.p, false); Q.layer = 1; gatherProps({ P, cam: v.p, max: 1200, k: R.q.far }); gatherNatur({ P, cam: v.p }); if (!R.q.lazy && R.q.pom) gatherGrass({ P, cam: v.p }); Q.layer = 2; gatherTrees({ P, cam: v.p, max: 900, k: R.q.far }); flushQ(); const all = Q.list, layer = n => Q.list = all.filter(l => l.layer === n);
+  clearQ(); hooks.dyn(P, v.p, false); Q.layer = 1; gatherProps({ P, cam: v.p, max: 1200, k: R.q.far, n: R.q.nah }); gatherNatur({ P, cam: v.p }); if (!R.q.lazy && R.q.pom) gatherGrass({ P, cam: v.p }); Q.layer = 2; gatherTrees({ P, cam: v.p, max: 900, k: R.q.far, n: R.q.nah }); flushQ(); const all = Q.list, layer = n => Q.list = all.filter(l => l.layer === n);
   let p = R.prog.prop; commonU(p, vp, v.p); gl.uniform1f(p.u.uIn, 0); gl.enable(gl.CULL_FACE); layer(0); drawQueue(p, 0); gl.disable(gl.CULL_FACE); layer(1); drawQueue(p, 0); if (R.drawMen) { R.drawMen(R.prog.man, vp, P, v.p, false); }
   p = R.q.pom ? R.prog.world : R.prog.worldLo; commonU(p, vp, v.p); gl.enable(gl.CULL_FACE); drawChunks(p, visChunks(P, v.p, 4000));
   p = R.prog.ground; commonU(p, vp, v.p); if (p.u.uWn) { gl.uniform1i(p.u.uWn, Sea.n); gl.uniform1f(p.u.uWs, Sea.ws); if (Sea.n) gl.uniform4fv(p.u.uWk, Sea.u); } gl.bindVertexArray(W.gvao); gl.drawElements(gl.TRIANGLES, W.gcount, gl.UNSIGNED_INT, 0); R.stats.draws++; if (R.prog.isle) portGround(vp, v.p, P); waveDraw(vp, v.p);
@@ -303,7 +304,8 @@ function post(dt, v) {
   // exposure
   const a = R.ex[R.exi], b = R.ex[1 - R.exi]; p = R.prog.expo; gl.useProgram(p.p); gl.bindFramebuffer(gl.FRAMEBUFFER, b.f); gl.viewport(0, 0, 1, 1); bindTex(p, 'uT', gl.TEXTURE_2D, R.chain[Math.min(3, R.chain.length - 1)].t); bindTex(p, 'uP', gl.TEXTURE_2D, a.t); gl.uniform4f(p.u.uA, s.ex * (R.bright || 1) * (Foto.on ? Math.pow(2, Foto.ev) : 1), s.ref * (R.dark || 1) * (Foto.on ? Math.pow(2, Foto.ev) : 1), R.expoInit ? 1 - Math.exp(-dt * 1.6) : 1, s.lim || 4.2); gl.drawArrays(gl.TRIANGLES, 0, 3); R.exi = 1 - R.exi; R.expoInit = true;
   p = R.prog.up; gl.useProgram(p.p); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); for (let i = R.chain.length - 1; i > 0; i--) { const c = R.chain[i], d = R.chain[i - 1]; gl.bindFramebuffer(gl.FRAMEBUFFER, d.f); gl.viewport(0, 0, d.w, d.h); bindTex(p, 'uT', gl.TEXTURE_2D, c.t); gl.uniform4f(p.u.uA, 1 / c.w, 1 / c.h, .8, 0); gl.drawArrays(gl.TRIANGLES, 0, 3); } gl.disable(gl.BLEND);
-  p = R.prog.final; gl.useProgram(p.p); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, gl.canvas.width, gl.canvas.height); bindTex(p, 'uT', gl.TEXTURE_2D, R.hdr.t); bindTex(p, 'uB', gl.TEXTURE_2D, R.chain[0].t); bindTex(p, 'uE', gl.TEXTURE_2D, R.ex[R.exi].t); lookU(p, v); gl.uniform4f(p.u.uA, s.bloom / 3.2 * FX.amt('bloom', .35, 2.3), .22, (R.frame % 61) / 61, .22); gl.uniform3fv(p.u.uWB, s.wb); if (p.u.uSp) gl.uniform3f(p.u.uSp, .5, .5, .17 * (R.rush || 0)); gl.uniform4f(p.u.uG, s.grade[0], s.grade[1], s.grade[2], R.fade || 0); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  let pic = R.hdr; if (R.aa && R.prog.aa) { p = R.prog.aa; gl.useProgram(p.p); gl.bindFramebuffer(gl.FRAMEBUFFER, R.aa.f); gl.viewport(0, 0, R.w, R.h); bindTex(p, 'uT', gl.TEXTURE_2D, R.hdr.t); bindTex(p, 'uB', gl.TEXTURE_2D, R.chain[0].t); bindTex(p, 'uE', gl.TEXTURE_2D, R.ex[R.exi].t); gl.drawArrays(gl.TRIANGLES, 0, 3); pic = R.aa; }
+  p = R.prog.final; gl.useProgram(p.p); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, gl.canvas.width, gl.canvas.height); bindTex(p, 'uT', gl.TEXTURE_2D, pic.t); bindTex(p, 'uB', gl.TEXTURE_2D, R.chain[0].t); bindTex(p, 'uE', gl.TEXTURE_2D, R.ex[R.exi].t); lookU(p, v); gl.uniform4f(p.u.uA, s.bloom / 3.2 * FX.amt('bloom', .35, 2.3), .22, (R.frame % 61) / 61, .22); gl.uniform3fv(p.u.uWB, s.wb); if (p.u.uSp) gl.uniform3f(p.u.uSp, .5, .5, .17 * (R.rush || 0)); gl.uniform4f(p.u.uG, s.grade[0], s.grade[1], s.grade[2], R.fade || 0); gl.drawArrays(gl.TRIANGLES, 0, 3);
 }
 
 // step(name) is called before every part; it lets the page breathe and notes how far the start got

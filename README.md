@@ -78,7 +78,7 @@ Auf dem Mac geht es auch mit **Safari**: Menü **Ablage → Zum Dock hinzufügen
 ### Ohne Internet spielen
 
 Starte die installierte App einmal mit Internet und spiel ein paar Minuten. Sie lädt dabei das ganze Spiel
-(etwa 43 MB). Unter **Einstellungen → Ohne Internet spielen** steht dann „Alles gespeichert“.
+(etwa 32 MB). Unter **Einstellungen → Ohne Internet spielen** steht dann „Alles gespeichert“.
 
 ### Wieder löschen
 
@@ -127,12 +127,14 @@ Ein Gamepad geht auch.
 ## Steuerung auf dem Handy
 
 Links gehen, rechts umsehen. Im Auto lenkst du mit den zwei Pfeilen links, rechts sind Gas und Bremse.
+Unter **Einstellungen** gibt es fürs Handy **Vollbild** (Android und iPad), **Bilder pro Sekunde** (30 spart Akku) und **Vibration** (Android).
+Wird das Handy langsam, stellt das Spiel die Grafik von selbst passend ein und merkt sich das.
 Die ganze Anleitung steht im Spiel unter **Einstellungen → Anleitung**.
 
 ## Wenn etwas nicht klappt
 
-- **Das Spiel lädt lange:** Beim ersten Mal werden etwa 20 MB geladen, der Rest folgt während des Spielens.
-- **Es ruckelt oder stürzt ab:** Stell unter **Einstellungen** die Grafik auf „Flüssig“.
+- **Das Spiel lädt lange:** Beim ersten Mal werden etwa 5 MB geladen (am Computer 8), der Rest folgt während des Spielens.
+- **Es ruckelt oder stürzt ab:** Schließ andere Apps und stell unter **Einstellungen** die Grafik auf „Flüssig“.
 - **Online klappt nicht:** Die Seite [verbindung.html](https://blahakonstantin-lab.github.io/12034-offene-stadt/verbindung.html)
   prüft in ein paar Sekunden, ob dein Netz es zulässt. In Schulnetzen ist es oft gesperrt.
 - **Es startet gar nicht:** Das Spiel braucht WebGL 2. Nimm einen aktuellen Browser (Chrome, Edge, Firefox oder Safari).

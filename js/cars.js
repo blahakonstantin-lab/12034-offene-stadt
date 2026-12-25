@@ -40,12 +40,12 @@ function carVisible(P, c, r) { return boxIn(P, c.x, c.y, 1.2 + (c.fly || 0), r, 
 
 // parked cars and traffic around a point
 function queueCars(P, cam, shadow, cube, skip) {
-  const max = shadow ? 90 : cube ? 70 : 330 * R.q.far, k = R.q.far, gx = Math.floor((cam[0] + HALF) / CELL), gy = Math.floor((cam[1] + HALF) / CELL), n = Math.ceil(max / CELL);
+  const max = shadow ? 90 : cube ? 70 : 330 * R.q.far, k = R.q.nah, bmax = 200 * R.q.far, gx = Math.floor((cam[0] + HALF) / CELL), gy = Math.floor((cam[1] + HALF) / CELL), n = Math.ceil(max / CELL);
   if (!shadow) for (let y = Math.max(0, gy - n); y <= Math.min(CN - 1, gy + n); y++) for (let x = Math.max(0, gx - n); x <= Math.min(CN - 1, gx + n); x++) {
     const l = W.parkCell[y * CN + x]; if (!l.length || !boxIn(P, (x + .5) * CELL - HALF, (y + .5) * CELL - HALF, 1.5, CELL / 2 + 3, CELL / 2 + 3, 2.5)) continue;
-    for (const c of l) { if (c === skip) continue; const d = Math.hypot(c.x - cam[0], c.y - cam[1]); if (d > max || !carVisible(P, c, 5.5)) continue; queueCar(c, cube ? (d < 16 ? 2 : 3) : carLod(d, k)); }
+    for (const c of l) { if (c === skip) continue; const d = Math.hypot(c.x - cam[0], c.y - cam[1]); if (d > max || d > bmax && isBike(c) || !carVisible(P, c, 5.5)) continue; queueCar(c, cube ? (d < 16 && !R.q.small ? 2 : 3) : carLod(d, k)); }
   }
-  for (const c of Net.cars.length ? Cars.list.concat(Net.cars) : Cars.list) { if (c === skip && !shadow) continue; const d = Math.hypot(c.x - cam[0], c.y - cam[1]); if (d > max || !carVisible(P, c, 7)) continue; queueCar(c, cube ? (d < 16 ? 2 : 3) : shadow ? (d < 16 ? 1 : d < 40 ? 2 : 3) : carLod(d, k)); }
+  for (const c of Net.cars.length ? Cars.list.concat(Net.cars) : Cars.list) { if (c === skip && !shadow) continue; const d = Math.hypot(c.x - cam[0], c.y - cam[1]); if (d > max || d > bmax && isBike(c) || !carVisible(P, c, 7)) continue; queueCar(c, cube ? (d < 16 && !R.q.small ? 2 : 3) : shadow ? (d < 16 ? 1 : d < 40 ? 2 : 3) : carLod(d, k)); }
 }
 R.parkedShadow = (P, c) => { for (const l of W.parkCell) for (const p of l) if (Math.abs(p.x - c[0]) < 130 && Math.abs(p.y - c[1]) < 130 && carVisible(P, p, 5)) { const d = Math.hypot(p.x - c[0], p.y - c[1]); queueCar(p, d < 24 ? 1 : d < 60 ? 2 : 3); } };
 
@@ -257,7 +257,7 @@ function airStep(dt) { for (const a of Air) { a.s += a.v * dt; if (a.s > 780) a.
 const KFLY = { kind: 0, alpha: .78 }, FLAT = [0, 0, 1, 0, 1, 0, -1, 0, 0];
 // flying car: the sports car body with its wheels folded flat, thrusters glowing underneath
 function queueFlyer(c, z, paint, d) {
-  const l = d < 11 ? 0 : d < 60 ? 1 : 2, m = c.rot || (c.rot = carRot(c.h, 0, 0)), t = Cars.tmp, inf = W.carInfo.sport; put(t, m, c.x, c.y, z, 1, paint, c.state || 0); queue('sport' + l, t, 0, 1, KFLY); if (d > 130) return;
+  const l = d < 11 ? 0 : d < 60 ? 1 : d < 130 ? 2 : 3, m = c.rot || (c.rot = carRot(c.h, 0, 0)), t = Cars.tmp, inf = W.carInfo.sport; put(t, m, c.x, c.y, z, 1, paint, c.state || 0); queue('sport' + l, t, 0, 1, KFLY); if (d > 130) return;
   for (let i = 0; i < 4; i++) { const w = inf.ws[i], a = [w[0] * 1.02, w[1], w[2] - .10], x = c.x + m[0] * a[0] + m[1] * a[1] + m[2] * a[2], y = c.y + m[3] * a[0] + m[4] * a[1] + m[5] * a[2], zz = z + m[6] * a[0] + m[7] * a[1] + m[8] * a[2], r = []; for (let q = 0; q < 3; q++) for (let k = 0; k < 3; k++) r.push(m[q * 3] * FLAT[k] + m[q * 3 + 1] * FLAT[3 + k] + m[q * 3 + 2] * FLAT[6 + k]); put(t, r, x, y, zz, .92, WHITE, 0); queue('w_cc' + l, t, 0, 1, KWHEEL); put(t, m, x, y, zz - .13, 1, WHITE, 0); queue('thrust', t, 0, 1, KWHEEL); }
 }
 function queueAir(P, cam) { for (const a of Air) { const d = Math.hypot(a.x - cam[0], a.y - cam[1], a.z - cam[2]); if (d > 900 || !boxIn(P, a.x, a.y, a.z, 3, 3, 2)) continue; a.rot = null; queueFlyer(a, a.z, PAINT[a.c], d); } }

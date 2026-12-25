@@ -607,15 +607,21 @@ const FS_FINAL = `in vec2 vQ;flat in float vS;uniform sampler2D uT,uB,uE;uniform
 vec3 agx(vec3 v){v=mat3(.842479062,.0423282422,.0423756549,.0784335999,.878468636,.0784336,.0792237451,.0791661274,.879142973)*v;v=clamp(log2(max(v,vec3(1e-10))),-12.47393,4.026069);v=(v+12.47393)/16.5;vec3 a=v*v,b=a*a;return 15.5*b*a-40.14*b*v+31.96*b-6.868*a*v+.4298*a+.1191*v-.00232;}
 float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 vec3 tap(vec2 q){vec3 c=texture(uT,q).rgb;return any(isnan(c))||any(isinf(c))?texture(uB,q).rgb:c;}
+// sharper than plain stretching: twelve points around the place are weighted along the direction of the edge that runs there (after the idea of AMD's FSR)
+vec3 kom(vec3 c){return c/(1.+max(c.r,max(c.g,c.b)));}
+float hell(vec3 t){return sqrt(dot(t,vec3(.30,.59,.11)));}
+void kante(inout vec2 d,inout float n,float w,float o,float l,float m,float r,float u){float x=r-l,y=u-o,a=max(abs(r-m),abs(m-l)),b=max(abs(u-m),abs(m-o));a=clamp(abs(x)/max(a,1e-4),0.,1.);b=clamp(abs(y)/max(b,1e-4),0.,1.);d+=vec2(x,y)*w;n+=(a*a+b*b)*w;}
+void punkt(inout vec3 S,inout float W,vec2 v,vec2 d,vec2 k,float lob,float cl,vec3 c){vec2 r=vec2(v.x*d.x+v.y*d.y,v.y*d.x-v.x*d.y)*k;float q=min(dot(r,r),cl),a=.4*q-1.,b=lob*q-1.;a*=a;b*=b;a=1.5625*a-.5625;float w=a*b;S+=c*w;W+=w;}
+vec3 scharf(vec2 at,vec2 px,float ex){vec2 pp=at/px-.5,fl=floor(pp),f=pp-fl,q=(fl+.5)*px;
+#define PT(x,y) kom(tap(q+vec2(x,y)*px)*ex)
+  vec3 B=PT(0,-1),C=PT(1,-1),E=PT(-1,0),F=PT(0,0),G=PT(1,0),H=PT(2,0),I=PT(-1,1),J=PT(0,1),K=PT(1,1),L=PT(2,1),N=PT(0,2),O=PT(1,2);float b=hell(B),c=hell(C),e=hell(E),m=hell(F),g=hell(G),h2=hell(H),i=hell(I),j=hell(J),k=hell(K),l=hell(L),n=hell(N),o2=hell(O);
+  vec2 d=vec2(0);float s=0.;kante(d,s,(1.-f.x)*(1.-f.y),b,e,m,g,j);kante(d,s,f.x*(1.-f.y),c,m,g,h2,k);kante(d,s,(1.-f.x)*f.y,m,i,j,k,n);kante(d,s,f.x*f.y,g,j,k,l,o2);
+  float r=dot(d,d);bool z=r<3e-5;d=z?vec2(1,0):d*inversesqrt(r);s*=.5;s*=s;float st=1./max(abs(d.x),abs(d.y));vec2 kk=vec2(1.+(st-1.)*s,1.-.5*s);float lob=.5-.29*s,cl=1./lob;vec3 S=vec3(0);float W=0.;
+  punkt(S,W,vec2(0,-1)-f,d,kk,lob,cl,B);punkt(S,W,vec2(1,-1)-f,d,kk,lob,cl,C);punkt(S,W,vec2(-1,0)-f,d,kk,lob,cl,E);punkt(S,W,-f,d,kk,lob,cl,F);punkt(S,W,vec2(1,0)-f,d,kk,lob,cl,G);punkt(S,W,vec2(2,0)-f,d,kk,lob,cl,H);
+  punkt(S,W,vec2(-1,1)-f,d,kk,lob,cl,I);punkt(S,W,vec2(0,1)-f,d,kk,lob,cl,J);punkt(S,W,vec2(1,1)-f,d,kk,lob,cl,K);punkt(S,W,vec2(2,1)-f,d,kk,lob,cl,L);punkt(S,W,vec2(0,2)-f,d,kk,lob,cl,N);punkt(S,W,vec2(1,2)-f,d,kk,lob,cl,O);
+  vec3 mn=min(min(F,G),min(J,K)),mx=max(max(F,G),max(J,K)),t=S/W;t+=(t-(B+C+E+H+I+L+N+O)*.125)*uA.w;t=clamp(t,mn,mx);return t/(1.-min(max(t.r,max(t.g,t.b)),.9995))/ex;}
 void main(){vec2 px=1./vec2(textureSize(uT,0));vec3 c=tap(vQ);float ex=texture(uE,vec2(.5)).r;
-#ifdef FXAA
-  {vec3 l=vec3(.299,.587,.114);
-#define LU(d) dot(sqrt(min(tap(vQ+d*px)*ex,vec3(4))),l)
-  float nw=LU(vec2(-1,-1)),ne=LU(vec2(1,-1)),sw=LU(vec2(-1,1)),se=LU(vec2(1,1)),m=dot(sqrt(min(c*ex,vec3(4))),l);float mn=min(m,min(min(nw,ne),min(sw,se))),mx=max(m,max(max(nw,ne),max(sw,se)));vec2 d=vec2(-((nw+ne)-(sw+se)),(nw+sw)-(ne+se));float rd=max((nw+ne+sw+se)*.03125,.0078);float rm=1./(min(abs(d.x),abs(d.y))+rd);d=clamp(d*rm,-8.,8.)*px;vec3 A=.5*(tap(vQ+d*(1./3.-.5))+tap(vQ+d*(2./3.-.5))),B=A*.5+.25*(tap(vQ+d*-.5)+tap(vQ+d*.5));float lb=dot(sqrt(min(B*ex,vec3(4))),l);if(mx-mn>.03)c=(lb<mn||lb>mx)?A:B;}
-#endif
-#ifdef SHARP
-  {vec3 e=tap(vQ+vec2(px.x,0)),f=tap(vQ-vec2(px.x,0)),g=tap(vQ+vec2(0,px.y)),i=tap(vQ-vec2(0,px.y));vec3 lo=min(c,min(min(e,f),min(g,i))),hi=max(c,max(max(e,f),max(g,i)));c=clamp(c+(c-(e+f+g+i)*.25)*uA.w,lo,hi);}
-#endif
+  c=scharf(vQ,px,ex);
   if(uSp.z>.002){vec2 d=uSp.xy-vQ;d*=uSp.z*smoothstep(.13,.62,length(d*vec2(1.,.8)));float j=h(gl_FragCoord.xy+fract(uA.z)*17.);for(int i=1;i<7;i++)c+=tap(vQ+d*(float(i)-j)*.17);c/=7.;}
   if(uL2.w>0.){vec2 d=(vQ-.5);d*=dot(d,d)*uL2.w;c.r=tap(vQ+d).r;c.b=tap(vQ-d).b;}
   vec3 b=texture(uB,vQ).rgb;c=mix(c,b,uA.x);
@@ -623,6 +629,19 @@ void main(){vec2 px=1./vec2(textureSize(uT,0));vec3 c=tap(vQ);float ex=texture(u
   vec3 v=agx(c);v=pow(max(v,vec3(0)),vec3(uG.x));float l=dot(v,vec3(.2126,.7152,.0722));v=l+(v-l)*uG.y;v=mat3(1.196879,-.0528968517,-.0529716355,-.0980208811,1.15190312,-.0980434501,-.099029744,-.0989611768,1.15107367)*v;v=clamp(v,0.,1.);v=mix(v,v*v*(3.-2.*v),uG.z);
   {float y=dot(v,vec3(.2126,.7152,.0722));v=mix(vec3(y),v,uL2.x);v=mix(v,v*uL0.rgb*2.,uL0.a*(1.-smoothstep(0.,.62,y)));v=mix(v,1.-(1.-v)*(1.-(uL1.rgb-.5)*.6),uL1.a*smoothstep(.30,1.,y));v=clamp((v-.5)*uL2.y+.5,0.,1.);v=v*(1.-uL2.z)+uL2.z*vec3(1.,.96,1.04);}
   v+=(h(gl_FragCoord.xy+fract(uA.z)*61.)-.5)*.012;v=mix(v,vec3(0),uG.w);o=vec4(v,1.);}`;
+// smoothing for devices that do without several samples per point: looks for edges in the finished picture
+const FS_AA = `in vec2 vQ;uniform sampler2D uT,uB,uE;out vec4 o;
+vec3 tap(vec2 q){vec3 c=texture(uT,q).rgb;return any(isnan(c))||any(isinf(c))?texture(uB,q).rgb:c;}
+void main(){vec2 px=1./vec2(textureSize(uT,0));float ex=texture(uE,vec2(.5)).r;vec3 c=tap(vQ);
+#define LH(v) dot(sqrt(min((v)*ex,vec3(4))),vec3(.299,.587,.114))
+#define LU(x,y) LH(tap(vQ+vec2(x,y)*px))
+  float m=LH(c),n=LU(0,-1),s=LU(0,1),e=LU(1,0),w=LU(-1,0),mn=min(m,min(min(n,s),min(e,w))),mx=max(m,max(max(n,s),max(e,w))),rg=mx-mn;if(rg<max(.03,mx*.10)){o=vec4(c,1.);return;}
+  float nw=LU(-1,-1),ne=LU(1,-1),sw=LU(-1,1),se=LU(1,1);bool hz=abs(nw+sw-2.*w)+abs(n+s-2.*m)*2.+abs(ne+se-2.*e)>=abs(nw+ne-2.*n)+abs(e+w-2.*m)*2.+abs(sw+se-2.*s);
+  float l1=hz?n:w,l2=hz?s:e,g1=abs(l1-m),g2=abs(l2-m),gs=.25*max(g1,g2),st=hz?px.y:px.x,la;if(g1>=g2){st=-st;la=.5*(l1+m);}else la=.5*(l2+m);
+  vec2 q=vQ+(hz?vec2(0,st*.5):vec2(st*.5,0)),f=hz?vec2(px.x,0):vec2(0,px.y),a=q-f,b=q+f;float A=LH(tap(a))-la,B=LH(tap(b))-la;bool ra=abs(A)>=gs,rb=abs(B)>=gs;
+  for(int i=0;i<7&&!(ra&&rb);i++){float k=i<1?1.5:i<4?2.:i<6?4.:8.;if(!ra){a-=f*k;A=LH(tap(a))-la;ra=abs(A)>=gs;}if(!rb){b+=f*k;B=LH(tap(b))-la;rb=abs(B)>=gs;}}
+  float da=hz?vQ.x-a.x:vQ.y-a.y,db=hz?b.x-vQ.x:b.y-vQ.y,po=.5-min(da,db)/(da+db);if(((da<db?A:B)<0.)==(m<la))po=0.;
+  float su=clamp(abs((2.*(n+s+e+w)+nw+ne+sw+se)/12.-m)/rg,0.,1.);su=(3.-2.*su)*su*su;po=max(po,su*su*.6);o=vec4(tap(vQ+(hz?vec2(0,st*po):vec2(st*po,0))),1.);}`;
 // texture packing: three rgb images -> two rgba layers
 const FS_PACK = `in vec2 vQ;uniform sampler2D uT,uB,uE;uniform vec4 uA;layout(location=0) out vec4 a;layout(location=1) out vec4 b;void main(){vec2 q=uA.xy+vQ*uA.zw;vec3 x=texture(uT,q).rgb,y=texture(uB,q).rgb,z=texture(uE,q).rgb;a=vec4(x,z.r);b=vec4(y,z.g);}`;
 const FS_PACK1 = `in vec2 vQ;uniform sampler2D uT,uB;uniform vec4 uA;out vec4 a;void main(){vec3 x=texture(uT,vQ).rgb;float v=texture(uB,uA.xy+vQ*uA.zw).r;a=vec4(x,v);}`;

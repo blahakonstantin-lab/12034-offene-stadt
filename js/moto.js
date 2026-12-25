@@ -76,11 +76,11 @@ function stepBike(dt) {
 // the front wheel comes up while the button is held. Held too long, the bike tips over backwards; let go for a moment and it settles
 const Wheel = { t: 0, d: 0, h: 0, best: 0, zu: false };
 function wheelie(c, dt, want, brk, s) {
-  let a = c.wa || 0, w = c.ww || 0; const T = Wheel, roh = want; if (!a) { if (!want) T.zu = false; if (!want || T.zu || s < 2.2 || c.down) return; w = 1.1; T.t = T.d = T.h = 0; T.best = Save.get('wheelie.' + c.model, 0); sndHit(300, .12, .25); }
+  let a = c.wa || 0, w = c.ww || 0; const T = Wheel, roh = want; if (!a) { if (!want) T.zu = false; if (!want || T.zu || s < 2.2 || c.down) return; w = 1.1; T.t = T.d = T.h = 0; T.best = Save.get('wheelie.' + c.model, 0); sndHit(300, .12, .25); buzz(18); }
   if (s < 1.4 || brk > .1) want = false; T.h = want ? T.h + dt : Math.max(0, T.h - dt * 2.5);
   const ziel = .78 + Math.max(0, T.h - 1.1) * .17; w += (want ? (ziel - a) * 26 - w * 7.5 : -Math.max(2.6, 8.5 * Math.cos(a + .35)) - brk * 14 - w * 1.4) * dt; a += w * dt;
   if (a <= 0) {
-    c.wa = c.ww = 0; c.pp = 0; T.zu = roh; if (T.t > .4) { sndHit(480, .10, .4); S.shake = Math.max(S.shake || 0, .08); } if (T.t < 1) return;
+    c.wa = c.ww = 0; c.pp = 0; T.zu = roh; if (T.t > .4) { sndHit(480, .10, .4); buzz(26); S.shake = Math.max(S.shake || 0, .08); } if (T.t < 1) return;
     const n = Math.min(400, Math.round(T.d * .4 / 5) * 5), neu = T.d > T.best && T.d > 15, wie = T.t.toFixed(1).replace('.', ',') + ' Sekunden, ' + kronen(T.d) + ' Meter' + (n ? ', ' + n + ' Münzen' : ''); S.credits += n; Save.set('credits', S.credits); if (neu) Save.set('wheelie.' + c.model, Math.round(T.d)); hud(); sndGood();
     if (neu && T.best) bigMsg('Neuer Rekord', 'Wheelie: ' + wie, 3.2); else toast('Wheelie! ' + wie, 3); return;
   }

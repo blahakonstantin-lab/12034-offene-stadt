@@ -11,7 +11,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="icon" href="icon-192.png" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="stylesheet" href="css/ui.css">
 </head>
 <body data-mode="title">
@@ -239,6 +239,9 @@
         <div class="opt"><span>Ton</span><div class="seg" id="snd" role="group" aria-label="Ton"><button data-v="0">Aus</button><button data-v="0.45">Leise</button><button data-v="1">Laut</button></div></div>
         <div class="opt"><span>Anzeigen</span><div class="seg" id="size" role="group" aria-label="Größe der Anzeigen"><button data-v="0.88">Klein</button><button data-v="1">Normal</button><button data-v="1.14">Groß</button></div></div>
         <div class="opt" id="turnO"><span>Bild</span><div class="seg" id="quer" role="group" aria-label="Ausrichtung"><button data-v="false">Hochformat</button><button data-v="true"><svg><use href="#i-turn"/></svg>Querformat</button></div></div>
+        <div class="opt touchonly" id="vollO"><span>Vollbild</span><div class="seg" id="voll" role="group" aria-label="Vollbild"><button data-v="true">An</button><button data-v="false">Aus</button></div></div>
+        <div class="opt touchonly"><span>Bilder pro Sekunde</span><div class="seg" id="takt" role="group" aria-label="Bilder pro Sekunde"><button data-v="60">60, flüssig</button><button data-v="30">30, spart Akku</button></div></div>
+        <div class="opt touchonly" id="vibO"><span>Vibration</span><div class="seg" id="vib" role="group" aria-label="Vibration"><button data-v="true">An</button><button data-v="false">Aus</button></div></div>
         <div class="opt"><span>Grafik</span><div class="seg" id="qual" role="group" aria-label="Grafik"><button data-v="auto">Auto</button><button data-v="low">Flüssig</button><button data-v="mid">Schön</button><button data-v="high">Maximal</button></div></div>
       </div>
       <p id="qualN" hidden>Die neue Grafikstufe gilt nach „Weiter“. Die Stadt lädt dann neu, dein Stand bleibt.</p>
@@ -358,6 +361,7 @@
 <script src="js/moto.js"></script>
 <script src="js/neu.js"></script>
 <script src="js/input.js"></script>
+<script src="js/handy.js"></script>
 <script src="js/app.js"></script>
 <script src="js/boot.js"></script>
 </body>
