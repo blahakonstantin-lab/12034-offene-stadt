@@ -398,3 +398,24 @@ body:not(.touch) #netSays{counter-reset:s}body:not(.touch) #netSays button::befo
 #extra.buch #exB{grid-template-rows:minmax(0,1fr) auto;gap:.8rem}
 .upright #exT{font-size:1.8rem}.upright #exN{font-size:.98rem}
 .flat #exTop{padding-top:.4rem;padding-bottom:.2rem}.flat #seite{padding:.9rem 1.3rem .6rem}.flat #seite p{font-size:1.02rem;line-height:1.36;margin-bottom:.5rem}.flat #seite h3{font-size:1.5rem;margin-bottom:.3rem}
+
+/* bank job: bar with the eye, loot and clock; card in the missions */
+#coup{position:absolute;left:8rem;top:4.7rem;display:flex;align-items:center;gap:.55rem;padding:.3rem .8rem .3rem .55rem;background:rgba(20,11,33,.74);border-radius:.7rem;font-weight:700}
+#coup[hidden],#coup [hidden]{display:none}
+#coup>svg{width:1.7rem;height:1.7rem;color:var(--y)}#coup.hot>svg{color:var(--f);animation:auge .3s steps(2,jump-none) infinite alternate}
+@keyframes auge{to{opacity:.45}}
+#coupA{width:6.5rem;height:.6rem;border-radius:.3rem;background:rgba(255,255,255,.2);overflow:hidden}
+#coupI{display:block;height:100%;transform-origin:0 0;transform:scaleX(0);background:linear-gradient(90deg,var(--y),var(--f))}
+#coupB{display:flex;align-items:center;gap:.25rem}#coupB em{font-style:normal;font-size:1.15rem;font-variant-numeric:tabular-nums}#coupB svg{width:1.3rem;height:1.3rem;color:var(--y)}
+#coupC{font-size:1.5rem;line-height:1;font-variant-numeric:tabular-nums;color:var(--f)}
+#coup:not([hidden])~#toast{top:7.9rem}
+body:not(.touch) #coup{left:1rem;top:5.1rem}body.upright #coup{left:.8rem;top:13.7rem}.upright #coup:not([hidden])~#toast{top:17.2rem}
+#coupBox{display:grid;grid-template-columns:minmax(11rem,19rem) 1fr;border-radius:1rem;overflow:hidden;background:var(--p2);margin-bottom:1.4rem}
+#coupPic{min-height:12rem;background:#241336 url(../a/o/bank.webp) center/cover}
+#coupTxt{padding:1.1rem 1.3rem 1.2rem;display:grid;gap:.55rem;justify-items:start;align-content:center}#coupTxt h2{margin:0}#coupTxt p{margin:0;max-width:34rem;line-height:1.35}#coupR{color:var(--y);font-weight:700}#coupGo{margin-top:.3rem}
+.upright #coupBox{grid-template-columns:1fr}.upright #coupPic{min-height:9.5rem}
+/* wheelie: the button carries its name, the bar shows how far the front wheel is up */
+#hbr span{display:none}.wheel #hbr{align-content:center}.wheel #hbr svg{width:2.1rem;height:1.9rem}.wheel #hbr span{display:block;font-weight:700;font-size:.78rem;line-height:1}
+#whl{position:absolute;left:50%;bottom:6.4rem;transform:translateX(-50%);display:grid;justify-items:center;gap:.42rem;padding:.4rem .9rem .75rem;border-radius:.7rem;background:rgba(20,11,33,.74);font-weight:700;font-size:1.2rem;line-height:1.1;font-variant-numeric:tabular-nums}#whl[hidden]{display:none}
+#whl span{position:relative;display:block;width:13rem;height:.62rem;border-radius:.31rem;background:linear-gradient(90deg,rgba(255,255,255,.55) 0 30%,var(--y) 30% 78%,var(--f) 78%);box-shadow:0 .1rem .6rem rgba(8,3,16,.5)}
+#whl i{position:absolute;top:-.32rem;width:.5rem;height:1.26rem;margin-left:-.25rem;border-radius:.2rem;background:var(--w);box-shadow:0 0 0 .12rem var(--n)}#whl.hot b{color:var(--f)}.upright #whl{bottom:auto;top:19rem}

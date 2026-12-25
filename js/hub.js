@@ -31,6 +31,7 @@ function isLand(x, y) { if (Math.abs(x) < 506 && y > -512 && y < 486) return !(x
 function taxiTo(p) {
   if (Race.on && !Race.mine) { hubClose(); toast('Im Rennen wird selbst gefahren', 3.5); return; }
   if (Law.stars) { hubClose(); toast('Kein Taxi hält, solange dich die Polizei jagt'); return; }
+  if (Coup.s === 7) { hubClose(); toast('Kein Taxi nimmt dich mit der Beute mit. Fahr selbst zum Versteck!', 4); return; }
   if (R.space || S.mode === 'space') spaceLeave();
   if (S.car && (Math.abs(S.car.v) > 3 || aloft(S.car))) { hubClose(); toast(aloft(S.car) ? 'Erst landen, dann kommt das Taxi' : 'Erst anhalten, dann kommt das Taxi'); return; } S.credits -= p.cost || 0; Save.set('credits', S.credits); hubClose(); sndDoor();
   fade(() => { if (S.car) { const c = S.car; c.v = c.vl = 0; c.mine = false; c.left = true; c.state = 0; if (c.glide || c.plane) parkFlyer(c); settle(c); S.car = null; S.mode = 'walk'; } const q = standNear(p.x, p.y); goTo(q.x, q.y, Math.atan2(-(p.x - q.x), p.y - q.y)); toast('Angekommen: ' + p.name); }, 500);
@@ -43,7 +44,7 @@ function jobRow(j, b, live) { const K = KINDS[j.kind]; return '<div class="job">
 function jobsShow() {
   if (S.time - Hub.offT > 150 || !Job.offers.length) { fillOffers(); Hub.offT = S.time; }
   $('jobNow').innerHTML = Job.phase ? jobRow(Job, '<button class="alt" data-drop>Abbrechen</button>', (Job.own && Job.n > 1 ? 'Paket ' + (Job.k + 1) + ' von ' + Job.n + ', ' : '') + (Job.phase === 1 ? 'abholen in ' + dist(Job.a) : Job.limit ? 'noch ' + clockText(Job.t) : 'ohne Zeitlimit') + (Job.kind === 'glas' ? ', ' + Math.round(Job.cond * 100) + ' Prozent heil' : '')) : '';
-  $('jobList').innerHTML = Job.offers.map((o, i) => jobRow(o, '<button class="main" data-take="' + i + '">Annehmen</button>')).join('');
+  coupKarte(); $('jobList').innerHTML = Job.offers.map((o, i) => jobRow(o, '<button class="main" data-take="' + i + '">Annehmen</button>')).join('');
   $('stats').innerHTML = [[kronen(Stats.done), 'Lieferungen'], [kronen(Stats.earned), 'Münzen verdient'], [(Stats.odo / 1000).toFixed(1).replace('.', ','), 'Kilometer'], [Stats.row + (Stats.row ? ', +' + Math.round(bonus() * 100) + ' %' : ''), 'Serie pünktlich'], [String(Stats.best), 'Beste Serie']].map(q => '<span><b>' + q[0] + '</b>' + q[1] + '</span>').join('');
 }
 

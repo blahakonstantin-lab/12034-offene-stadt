@@ -52,6 +52,7 @@
   <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.6 5.2a4.6 4.6 0 0 1 5.6 5.9l-3-.6-1.7-1.7-.9-3.6zM14.9 11.4 6.4 20a2.05 2.05 0 0 1-2.9-2.9l8.6-8.5M20.2 11.1a4.6 4.6 0 0 1-5.3 1.6M11.3 9.1a4.6 4.6 0 0 1 3.3-3.9"/></symbol>
   <symbol id="i-ski" viewBox="0 0 24 24"><path d="M2.5 14.5h13.2l5.3-3.1c-1.3-1.6-3.2-2.4-5.4-2.4h-1.8l-2.4 3H5.6M12.6 9l-1.9-2.6h-2M2.5 14.5c.4 1.6 1.4 2.4 3 2.4h9.3c2.6 0 4.8-1.8 6.2-5.5M2.5 20.2c1.6 0 1.6-1 3.2-1s1.6 1 3.2 1 1.6-1 3.2-1 1.6 1 3.2 1 1.6-1 3.2-1 1.6 1 3 1"/></symbol>
   <symbol id="i-moto" viewBox="0 0 24 24"><circle cx="5.3" cy="15.8" r="3.5"/><circle cx="18.7" cy="15.8" r="3.5"/><path d="M5.3 15.8l3.6-4.9h6.3l3.5 4.9M8.9 10.9l3 4.9h2.9M16.2 7.3h2.5l1.1 1.9M15.2 10.9l1.9-3.6M7 8.8h4.2"/></symbol>
+  <symbol id="i-wheelie" viewBox="0 0 24 24"><g transform="rotate(-36 6.2 17.6) translate(.9 1.8)"><circle cx="5.3" cy="15.8" r="3.4"/><circle cx="17.7" cy="15.8" r="3.4"/><path d="M5.3 15.8l3.6-4.9h5.6l3.2 4.9M8.9 10.9l3 4.9h2.2M15.4 7.3h2.3l1.1 1.9M14.5 10.9l1.8-3.6M7 8.8h4.2"/></g><path d="M2 22.2h20"/></symbol>
   <symbol id="i-park" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M12 8.8v4M12 15.3v.1M4.3 6.3a9.8 9.8 0 0 0 0 11.4M19.7 6.3a9.8 9.8 0 0 1 0 11.4"/></symbol>
   <symbol id="i-up" viewBox="0 0 24 24"><path d="M5.5 15.2L12 8.7l6.5 6.5"/></symbol>
   <symbol id="i-down" viewBox="0 0 24 24"><path d="M5.5 8.8L12 15.3l6.5-6.5"/></symbol>
@@ -65,6 +66,8 @@
   <symbol id="i-me" viewBox="0 0 24 24"><path d="M12 3.2l6.8 17-6.8-3.8-6.8 3.8z"/></symbol>
   <symbol id="i-taxi" viewBox="0 0 24 24"><path d="M9.4 5.4V3h5.2v2.4M5.2 11.2l1.5-4.5a1.9 1.9 0 0 1 1.8-1.3h7a1.9 1.9 0 0 1 1.8 1.3l1.5 4.5M4.4 11.2h15.2a1.2 1.2 0 0 1 1.2 1.2v4.8H3.2v-4.8a1.2 1.2 0 0 1 1.2-1.2zM5.6 17.2v2.2M18.4 17.2v2.2"/></symbol>
   <symbol id="i-rail" viewBox="0 0 24 24"><path d="M7 3.6h10a2.4 2.4 0 0 1 2.4 2.4v8.4a3 3 0 0 1-3 3H7.6a3 3 0 0 1-3-3V6A2.4 2.4 0 0 1 7 3.6zM4.6 11h14.8M12 3.8V11M8.2 14.2h.1M15.8 14.2h.1M3 20.8h18"/></symbol>
+  <symbol id="i-bank" viewBox="0 0 24 24"><path d="M3 9.4L12 4l9 5.4zM4 20h16M5.6 9.4V17M10 9.4V17M14 9.4V17M18.4 9.4V17M4.4 17h15.2"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.6 12S6 5.8 12 5.8 21.4 12 21.4 12 18 18.2 12 18.2 2.6 12 2.6 12z"/><circle cx="12" cy="12" r="2.9"/></symbol>
   <symbol id="i-lock" viewBox="0 0 24 24"><path d="M6 10.8h12v9H6zM8.4 10.8V7.6a3.6 3.6 0 0 1 7.2 0v3.2"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M4.8 12.6l4.8 4.8L19.2 7"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M7.6 4.8l11.2 7.2-11.2 7.2z"/></symbol>
@@ -104,8 +107,10 @@
     <div id="sayP" role="group" aria-label="Zurufe" hidden></div>
     <div id="keys" aria-label="Tasten" hidden></div>
     <div id="probe" hidden></div>
+    <div id="coup" hidden><svg><use href="#i-eye"/></svg><span id="coupA" role="img" aria-label="Alarm"><i id="coupI"></i></span><b id="coupB" hidden><svg><use href="#i-bag"/></svg><em id="coupBT">0</em></b><b id="coupC" hidden></b></div>
     <div id="toast" role="status" hidden></div>
     <div id="big" role="status" hidden><b id="bigT"></b><span id="bigS"></span></div>
+    <div id="whl" role="status" aria-label="Wheelie" hidden><b id="whlT"></b><span><i id="whlI"></i></span></div>
     <div id="gauge"><b id="kmh">0</b><span id="alt">km/h</span><i id="gaugeP"></i></div>
     <button id="ask" hidden><span class="pic"><svg><use id="askI" href="#i-car"/></svg></span><span class="txt"><b id="askT">Einsteigen</b><span id="askN"></span></span><kbd>E</kbd></button>
     <div id="stick" class="idle"><i></i><div id="knob"><svg><use href="#i-wheel"/></svg></div><span id="stickL">Gehen</span></div>
@@ -113,7 +118,7 @@
     <button id="jump" class="rb big foot" aria-label="Springen"><svg><use href="#i-jump"/></svg></button>
     <button id="brk" class="pedal car fly"><i></i><i></i><i></i><span>Bremse</span></button>
     <button id="gas" class="pedal car fly"><i></i><i></i><i></i><i></i><i></i><span>Gas</span></button>
-    <button id="hbr" class="rb big car" aria-label="Handbremse"><svg><use href="#i-park"/></svg></button>
+    <button id="hbr" class="rb big car" aria-label="Handbremse"><svg><use id="hbrI" href="#i-park"/></svg><span>Wheelie</span></button>
     <button id="up" class="rb big fly" aria-label="Steigen"><svg><use href="#i-up"/></svg></button>
     <button id="down" class="rb big fly" aria-label="Sinken"><svg><use href="#i-down"/></svg></button>
     <button id="lift" class="disc" aria-label="Fliegen"><svg><use href="#i-wing"/></svg><span>Fliegen</span></button>
@@ -155,6 +160,7 @@
     </div>
 
     <div class="pane roll" data-pane="jobs">
+      <div id="coupBox"><div id="coupPic"></div><div id="coupTxt"><h2>Der Bank-Coup</h2><p>Brich nachts in die Ringbank ein: Schloss knacken, am Wachmann vorbeischleichen, durch die Laser, Tresor öffnen, Beute einpacken und ab ins Versteck.</p><p id="coupR"></p><button id="coupGo" class="main">Coup starten</button></div></div>
       <div id="jobNow"></div>
       <h2>Eigene Mission</h2>
       <div class="opts" id="plan">
@@ -242,13 +248,17 @@
         <div class="touchonly"><b>Zu Fuß</b><p>Links ziehen und gehen, ganz nach außen ziehen und laufen. Rechts wischen und umsehen.</p></div>
         <div class="touchonly"><b>Im Auto</b><p>Mit den zwei Pfeilen links lenkst du: tippen oder halten. Rechts sind Gas und Bremse. Stehst du, fährt die Bremse rückwärts.</p></div>
         <div class="touchonly"><b>Raketenauto</b><p>Halte „Rakete“ und das Auto wird immer schneller, ohne Grenze. Über dem Meer gleitet es auf dem Wasser, und wer weit genug rast, kommt einmal um die ganze Welt. Der Schub geht nie aus. Tippe auf „Fliegen“ und das Auto hebt ab. Rechts steigst und sinkst du, mit Gas geht es vorwärts, mit den Pfeilen in die Kurve. „Landen“ setzt das Auto wieder auf. Wie stark die Lenkung reagiert, stellst du in den Einstellungen ein.</p></div>
-        <div class="touchonly"><b>Motorrad</b><p>Motorräder und Roller stehen am Straßenrand, zwei gleich neben dem Start. Tippe auf „Aufsteigen“. Die Pfeile legen dich in die Kurve, viel Gas hebt das Vorderrad. Bei einem harten Aufprall fliegst du vom Sitz und stehst wieder auf.</p></div>
+        <div class="touchonly"><b>Motorrad</b><p>Motorräder und Roller stehen am Straßenrand, zwei gleich neben dem Start. Tippe auf „Aufsteigen“. Die Pfeile legen dich in die Kurve. Bei einem harten Aufprall fliegst du vom Sitz und stehst wieder auf.</p></div>
+        <div class="touchonly"><b>Wheelie</b><p>Mit der Vento 900 hältst du beim Fahren „Wheelie“ gedrückt, dann steigt das Vorderrad. Der Balken zeigt, wie hoch es ist. Lass kurz los, bevor er rot wird, und drück gleich wieder, so fährst du lange auf dem Hinterrad. Für jeden Meter gibt es Münzen. Hältst du zu lange, kippt das Motorrad nach hinten um.</p></div>
+        <div class="touchonly"><b>Raketenmotorrad Raketa Zwei</b><p>Es steht in der Garage bei den Autos. Wer das Raketenauto hat, fährt es umsonst. Halte „Rakete“ für vollen Schub, tippe auf „Fliegen“ zum Abheben, dann klappen die Flügel aus. Auch damit geht ein Wheelie.</p></div>
         <div class="touchonly"><b>Im Flugzeug</b><p>Gas halten, und wenn du schnell genug bist, den Pfeil nach oben. Die zwei Pfeile links legen dich in die Kurve. Tippst du auf „Autopilot“, landet das Flugzeug von selbst.</p></div>
         <div class="touchonly"><b>Im Gleiter und im UFO</b><p>Mit den Pfeilen rechts steigen und sinken, mit Gas und Bremse vor und zurück. Zum Aussteigen landen.</p></div>
         <div class="keysonly"><b>Zu Fuß</b><p><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> gehen, <kbd>←</kbd><kbd>→</kbd> oder Maus umsehen, <kbd>Umschalt</kbd> laufen, <kbd>Leer</kbd> springen, <kbd>E</kbd> einsteigen</p></div>
         <div class="keysonly"><b>Im Auto</b><p><kbd>W</kbd> Gas, <kbd>S</kbd> Bremse, <kbd>A</kbd><kbd>D</kbd> lenken, <kbd>Leer</kbd> Handbremse, <kbd>V</kbd> Kamera, <kbd>H</kbd> Hupe, <kbd>R</kbd> Radio, <kbd>F</kbd> aussteigen, <kbd>E</kbd> reparieren</p></div>
         <div class="keysonly"><b>Raketenauto</b><p><kbd>Umschalt</kbd> Rakete ohne Tempolimit, auch übers Meer und einmal um die Welt, <kbd>G</kbd> abheben und landen, <kbd>Leer</kbd> steigen, <kbd>C</kbd> sinken, <kbd>W</kbd> Schub, <kbd>S</kbd> bremsen, <kbd>A</kbd><kbd>D</kbd> Kurven</p></div>
         <div class="keysonly"><b>Motorrad</b><p><kbd>E</kbd> aufsteigen, <kbd>W</kbd> Gas, <kbd>S</kbd> Bremse, <kbd>A</kbd><kbd>D</kbd> in die Kurve legen</p></div>
+        <div class="keysonly"><b>Wheelie</b><p>Mit der Vento 900 hältst du beim Fahren <kbd>Leer</kbd> gedrückt, dann steigt das Vorderrad. Der Balken zeigt, wie hoch es ist. Lass kurz los, bevor er rot wird, und drück gleich wieder, so fährst du lange auf dem Hinterrad. Für jeden Meter gibt es Münzen. Hältst du zu lange, kippt das Motorrad nach hinten um.</p></div>
+        <div class="keysonly"><b>Raketenmotorrad Raketa Zwei</b><p>Es steht in der Garage bei den Autos. Wer das Raketenauto hat, fährt es umsonst. <kbd>Umschalt</kbd> zündet die Rakete, <kbd>G</kbd> hebt ab und landet, <kbd>Leer</kbd> steigt, <kbd>C</kbd> sinkt. Auf der Straße geht mit <kbd>Leer</kbd> auch damit ein Wheelie.</p></div>
         <div class="keysonly"><b>Im Flugzeug</b><p><kbd>W</kbd> Schub, <kbd>S</kbd> weniger Schub und Bremse, <kbd>Leer</kbd> steigen, <kbd>C</kbd> sinken, <kbd>A</kbd><kbd>D</kbd> Kurven, <kbd>E</kbd> Autopilot</p></div>
         <div class="keysonly"><b>Im Gleiter und im UFO</b><p><kbd>Leer</kbd> steigen, <kbd>Umschalt</kbd> sinken, <kbd>W</kbd><kbd>S</kbd> vor und zurück, <kbd>A</kbd><kbd>D</kbd> drehen, <kbd>E</kbd> mit dem UFO ins All</p></div>
         <div class="keysonly"><b>Im Weltall</b><p><kbd>W</kbd> Schub, <kbd>S</kbd> bremsen, <kbd>A</kbd><kbd>D</kbd> drehen, <kbd>Leer</kbd> und <kbd>C</kbd> Nase hoch und runter, <kbd>Umschalt</kbd> Rakete, <kbd>E</kbd> hinfliegen und andocken</p></div>
@@ -257,6 +267,7 @@
         <div><b>Weltall und UFOs</b><p>Oben schweben die Raumstation, die Ringstation und die UFO-Station. Dreh die Nase zu einer Station, tipp auf „Hinfliegen“ und der Bordrechner bringt dich bis ans Dock. In der UFO-Station suchst du dir ein UFO aus und steigst ein. Mit „Zur Erde“ fliegst du damit über die Stadt, ab 100 Metern Höhe geht es wieder ins All. Danach steht das UFO auch in deiner Garage.</p></div>
         <div><b>Unfälle</b><p>Beulen, gerissene Scheiben und kaputte Lichter bleiben am Auto. Oben rechts siehst du, wie gut es noch ist. Je tiefer der Wert, desto weniger Leistung hat der Motor. Halt an und tippe auf „Reparieren“.</p></div>
         <div><b>Hub-Center</b><p>Öffne das Menü oben rechts. Unter „Hub“ tippst du auf einen Stadtteil, den Flughafen oder das Weltall und bist sofort dort. In den Stadtteilen stehen auch Hub-Tore: Geh oder fahr hindurch, such dir ein Ziel aus und du kommst dort aus dem Tor.</p></div>
+        <div><b>Bank-Coup</b><p>Unter „Missionen“ startest du den Einbruch in die Ringbank an der Seepromenade. Knack das Schloss, such die Schlüsselkarte und schleich am Wachmann und an den Kameras vorbei. Geh dafür langsam und bleib hinter ihm. Hinter der Stahltür warten Laser und der Tresor. Pack ein, was du tragen willst, und bring es ins Versteck, erst dort zählt die Beute. Ohne Alarm gibt es ein Fünftel mehr. Tagsüber holst du am Schalter einmal am Tag Zinsen ab.</p></div>
         <div><b>Eigene Missionen</b><p>Unter „Missionen“ stellst du selbst ein, was du lieferst, wohin, wie viele Pakete es sind, wie knapp die Zeit ist und ob dich die Polizei jagt. Je schwerer, desto mehr Münzen gibt es.</p></div>
         <div><b>Münzen und Codes</b><p>Münzen verdienst du mit Lieferungen. Im Shop kannst du auch Codes einlösen: für Münzen, Autos und Überraschungen. Manche Codes gelten immer, andere nur einmal. Beim Eingeben sieht man nur Punkte, damit niemand mitliest.</p></div>
         <div><b>Polizei</b><p>Rammst du einen Streifenwagen oder nimmst vor seinen Augen ein Auto, jagt er dich. Bis zu drei Sterne zeigen, wie viele hinter dir her sind. Bleib außer Sicht, dann hängst du sie ab. Hältst du an, kostet es ein Bußgeld.</p></div>
@@ -330,6 +341,7 @@
 <script src="js/boote2.js"></script>
 <script src="js/haus.js"></script>
 <script src="js/laeden.js"></script>
+<script src="js/bank.js"></script>
 <script src="js/luft.js"></script>
 <script src="js/heli.js"></script>
 <script src="js/welt.js"></script>

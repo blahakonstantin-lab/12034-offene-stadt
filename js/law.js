@@ -60,5 +60,5 @@ function lawStep(dt) {
 }
 function lawCaught() {
   if (S.fading) return; const f = Math.min(S.credits, FINE[Law.stars]), c = S.car, took = c && c.model === 'pol' && !c.own; Law.off = S.time + 6; Law.stars = 0; Law.held = 0;
-  fade(() => { S.credits -= f; Save.set('credits', S.credits); lawEnd(); if (took) { S.car = null; Cars.list.splice(Cars.list.indexOf(c), 1); S.mode = 'walk'; } if (S.mode === 'walk') { const q = standNear(S.x, S.y); goTo(q.x, q.y, S.yaw); } hud(); bigMsg('Erwischt', f ? 'Bußgeld ' + kronen(f) + ' Münzen' : 'Diesmal bleibt es bei einer Verwarnung', 3.6); sndCrash(1); }, 420);
+  fade(() => { S.credits -= f; Save.set('credits', S.credits); lawEnd(); coupWeg(); if (took) { S.car = null; Cars.list.splice(Cars.list.indexOf(c), 1); S.mode = 'walk'; } if (S.mode === 'walk') { const q = standNear(S.x, S.y); goTo(q.x, q.y, S.yaw); } hud(); bigMsg('Erwischt', f ? 'Bußgeld ' + kronen(f) + ' Münzen' : 'Diesmal bleibt es bei einer Verwarnung', 3.6); sndCrash(1); }, 420);
 }

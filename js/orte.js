@@ -42,6 +42,7 @@ Gliders.forEach(g => { g.spot = g.spot || { x: g.x, y: g.y, h: g.h }; });
 function travel(o) {
   if (S.fading || S.mode === 'title') return; if (Race.on && !Race.mine) { hubClose(); toast('Im Rennen wird gefahren, nicht gereist', 3.5); return; } if (Law.stars) { hubClose(); toast('Erst die Polizei abhängen, dann bringt dich das Hub-Center weiter', 4.5); return; }
   if (!ortReady(o)) { text('orteN', o.name + ' wird noch geladen. Tippe in ein paar Sekunden noch einmal.'); sndBuzz(); return; }
+  if (Coup.s === 7) { hubClose(); toast('Mit der Beute reist du nicht einfach so weiter. Fahr zum Versteck!', 4.5); return; } if (Coup.s > 1) coupAus('Du hast den Coup abgebrochen');
   const out = torExit(o); hubClose(); sndWarp(); if (o.space) { spaceTrip(o.space); return; }
   fade(() => {
     if (R.space || S.mode === 'space' || S.mode === 'float') spaceLeave(); const c = S.car, own = c && (c.glide && c.own && !c.boat || c.plane && c.own && c.plane.hover), take = own || c && c.model && !c.rover && !c.glide && !c.plane && !c.boat && S.mode !== 'fall'; if (c && !take) { putAway(c); S.car = null; } if (!take) { S.car = null; S.mode = 'walk'; }
@@ -91,6 +92,6 @@ function planStart() {
 }
 function bindOrte() {
   $('orte').addEventListener('click', e => { const b = e.target.closest('[data-ort]'); if (b) travel(ORTE[+b.dataset.ort]); }); $('packs').addEventListener('click', e => { const b = e.target.closest('[data-pack]'); if (b) shopBuy(+b.dataset.pack); });
-  const tap = (id, f) => $(id).addEventListener('click', e => { e.stopPropagation(); f(e); }); tap('shopCode', () => { sndUi(); codeShow(true, 'shop'); }); tap('planGo', planStart); tap('purse2', () => { sndUi(); hubTab('shop'); });
+  const tap = (id, f) => $(id).addEventListener('click', e => { e.stopPropagation(); f(e); }); tap('shopCode', () => { sndUi(); codeShow(true, 'shop'); }); tap('planGo', planStart); tap('coupGo', () => Coup.s ? (coupAus('Du hast den Coup abgebrochen'), coupKarte()) : coupStart()); tap('purse2', () => { sndUi(); hubTab('shop'); });
   $('planW').innerHTML = Object.entries(ZIELE).map(q => '<button data-v="' + q[0] + '">' + q[1] + '</button>').join(''); choice('planK', Plan.kind, v => planSet('kind', v)); choice('planW', Plan.where, v => planSet('where', v)); choice('planF', Plan.far, v => planSet('far', +v)); choice('planT', Plan.time, v => planSet('time', +v)); choice('planL', Plan.law, v => planSet('law', +v)); const r = $('planN'); r.value = Plan.n; r.addEventListener('input', () => planSet('n', +r.value)); r.addEventListener('change', sndUi);
 }

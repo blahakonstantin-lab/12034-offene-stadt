@@ -11,7 +11,7 @@ Browser, ohne Installation, auf dem Handy und am Computer.
 
 - **Zu Fuß durch die Stadt:** Strand, Hotels, Hochhäuser, ein Park am Kanal, eine Magnetbahn
 - **Häuser zum Hineingehen:** neun Läden an der Promenade mit eingerichteten Räumen und Licht: Hotel mit Klavier, Lift und Dachterrasse mit Pool, Club zum Tanzen, Spielhalle mit eigenem Minispiel, Galerie, Café, Pizzeria, Modehaus zum Umziehen, Buchhandlung mit Geschichten und Katze, Supermarkt
-- **Fahren:** jedes geparkte Auto, dazu Motorräder, Roller, Motorboote und Jetskis
+- **Fahren:** jedes geparkte Auto, dazu Motorräder mit Wheelie, Roller, Motorboote und Jetskis
 - **Yachthafen:** Rennboot, Segelyacht, Yacht und eine 64 Meter lange Superyacht mit Pool kaufen, über die Decks laufen, den Kapitän eine Rundfahrt machen lassen, auf den Leuchtturm steigen
 - **Viele Boote:** Schlauchboot, Mahagoniboot, Tretboot, Krabbenkutter, Katamaran und Luftkissenboot liegen überall zum Einsteigen, dazu das 242 Meter lange Kreuzfahrtschiff Stella Maris mit Pools, Aufzug und Brücke
 - **Heliport:** neun Hubschrauber auf Plattformen im Meer, vom Glaskugel-Kolibri bis zum fliegenden Wohnzimmer; Rundflug im Ledersalon, Blaulicht, Löschhubschrauber mit Wassertank
@@ -19,7 +19,8 @@ Browser, ohne Installation, auf dem Handy und am Computer.
 - **Speedboot Flunder:** knietiefer Katamaran, 3000 km/h schnell
 - **Flugzeughalle:** Hubschrauber, Doppeldecker für Loopings, Wasserflugzeug, Düsenjet, Heißluftballon und Düsenrucksack kaufen, auf Dächern und auf der eigenen Superyacht landen
 - **Fallschirm:** aus jedem Flugzeug und von jedem Dach springen und den Zielkreis am Strand treffen
-- **Autohaus:** 27 Autos und drei Motorräder ansehen, umlackieren, Probe fahren, kaufen und wieder verkaufen, vom Kleinstwagen über Monstertruck, Feuerwehr und Stretchlimousine bis zum Rennwagen
+- **Raketenmotorrad:** Raketenschub, ausklappbare Flügel, fliegt über die Stadt
+- **Autohaus:** 27 Autos und vier Motorräder ansehen, umlackieren, Probe fahren, kaufen und wieder verkaufen, vom Kleinstwagen über Monstertruck, Feuerwehr und Stretchlimousine bis zum Rennwagen
 - **Grafik wie im Film:** Lichtstrahlen, Bodennebel, weiche Schatten, echte Wellen, Spiegelungen, Lichtnetze im Wasser, Pflanzen im Wind, Neonlicht, Kleinkram auf den Straßen; jeder Effekt lässt sich in den Einstellungen schalten
 - **Fotokamera:** Spiel anhalten, zoomen, scharf stellen, Farbstimmung wählen, Foto sichern
 - **Das Raketenauto:** beschleunigt ohne Grenze, gleitet übers Meer, hebt ab und fährt einmal um die ganze Welt. Es ist mit einem Geheimcode gesichert.
@@ -29,6 +30,7 @@ Browser, ohne Installation, auf dem Handy und am Computer.
 - **Hub-Tore:** Geh oder fahr hindurch und du bist in einem anderen Stadtteil
 - **Codes:** Im Shop kannst du geheime Codes einlösen, für Münzen, Autos und Überraschungen. Beim Eingeben sieht man nur Punkte.
 - **Online mit Freunden:** zusammen in derselben Stadt fahren, beieinander mitfahren, um die Wette rasen
+- **Bank-Coup:** Einbruch in die Ringbank wie im Film: Schloss knacken, Wachmann und Kameras austricksen, durch die Laser, Tresor öffnen, mit der Beute ins Versteck
 - **Missionen:** fertige Lieferungen oder eigene, bei denen du Fracht, Ziel, Zeit und Polizei selbst einstellst
 
 | | |

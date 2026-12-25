@@ -1,7 +1,7 @@
 // The rocket car can fly (the settings allow it for every car): the wheels fold flat, thrusters carry it, and it lands on any piece of ground.
 'use strict';
 const steerK = () => .5 + (Opt.steer - 1) * .28; // strength of the steering, 1 to 10 in the settings
-const canFly = c => !!(c && c.model && !c.rover && !SPEC[c.model].bike && (Opt.fly === 'all' || Opt.fly === 'one' && c.model === 'raketa') && !(c.dmg && c.dmg.hp <= 0));
+const canFly = c => !!(c && c.model && !c.rover && (SPEC[c.model].flug || !SPEC[c.model].bike && (Opt.fly === 'all' || Opt.fly === 'one' && c.model === 'raketa')) && !(c.dmg && c.dmg.hp <= 0));
 
 // what lies below: height and kind (0 ground, 1 water, 2 roof)
 const Floor = { z: 0, k: 0 };
@@ -14,17 +14,17 @@ const aloft = c => !c || c.boat ? false : c.plane ? !!c.air : c.hover ? c.fly - 
 function settle(c) { if (!c || !c.hover) return; c.hover = c.land = c.out = false; c.z = groundZ(c.x, c.y); c.fly = c.fold = c.vz = c.dz = 0; c.pitch = c.roll = 0; c.rot = carRot(c.h, 0, 0); }
 
 function takeOff() {
-  const c = S.car; if (S.mode === 'drive' && c && c.model && !canFly(c)) { toast(c.dmg && c.dmg.hp <= 0 ? 'Das Auto ist zu kaputt zum Fliegen. Halt an und reparier es.' : isBike(c) ? 'Motorräder bleiben am Boden' : 'Fliegen kann nur das Raketenauto. In den Einstellungen kannst du es allen Autos erlauben.', 4.5); return; } if (!canFly(c) || S.mode !== 'drive') return; const z = c.z || 0; Object.assign(c, { hover: true, fly: z, z: 0, dz: 0, vz: 0, lift: 1.3, land: false, out: false, fold: c.fold || 0, pp: 0, pv: 0, rr: 0, rv: 0, state: R.preset === 2 ? 2 : 0 }); S.mode = 'fly'; In.up = 0; In.hand = false; sndLift(true); hud(); hint('hover');
+  const c = S.car; if (S.mode === 'drive' && c && c.model && !canFly(c)) { toast(c.dmg && c.dmg.hp <= 0 ? 'Das Auto ist zu kaputt zum Fliegen. Halt an und reparier es.' : isBike(c) ? 'Fliegen kann nur die Raketa Zwei. Du findest sie in der Garage.' : 'Fliegen kann nur das Raketenauto. In den Einstellungen kannst du es allen Autos erlauben.', 4.5); return; } if (!canFly(c) || S.mode !== 'drive') return; const z = c.z || 0; Object.assign(c, { hover: true, fly: z, z: 0, dz: 0, vz: 0, lift: 1.3, land: false, out: false, fold: c.fold || 0, pp: 0, pv: 0, rr: 0, rv: 0, state: R.preset === 2 ? 2 : 0 }); c.wa = c.ww = 0; c.lean = 0; S.mode = 'fly'; In.up = 0; In.hand = false; sndLift(true); hud(); hint('hover');
 }
 function touchDown(c) { // wheels are out again, back on the road
-  const out = c.out; c.hover = c.land = c.out = false; c.z = c.fly; c.fly = 0; c.vz = 0; c.dz = 0; c.gp = c.gr = 0; c.sa = 0; c.v = clamp(c.v, -8, SPEC[c.model].vmax ? 1e15 : 60); S.mode = 'drive'; In.up = 0; sndLift(false); S.shake = Math.max(S.shake || 0, .05); hud(); Job.route = null; if (out) leave();
+  const out = c.out; c.hover = c.land = c.out = false; c.z = c.fly; c.fly = 0; c.vz = 0; c.dz = 0; c.gp = c.gr = 0; c.sa = 0; c.v = clamp(c.v, -8, SPEC[c.model].vmax ? 1e15 : 60); if (isBike(c)) c.lean = c.pp = c.wa = c.ww = 0; S.mode = 'drive'; In.up = 0; sndLift(false); S.shake = Math.max(S.shake || 0, .05); hud(); Job.route = null; if (out) leave();
 }
 
 function stepHover(dt) {
   const c = S.car, k = In.keys, e = q => 1 - Math.exp(-dt * q), sp = SPEC[c.model], K = Math.sqrt(steerK()), jet = c.fuel !== undefined, hp = c.dmg ? .45 + .55 * c.dmg.hp : 1;
   const gas = clamp(In.gas + (k.KeyW || k.ArrowUp ? 1 : 0), 0, 1), brk = clamp(In.brake + (k.KeyS || k.ArrowDown ? 1 : 0), 0, 1), st = clamp(In.steer + In.arrow + (k.KeyA || k.ArrowLeft ? 1 : 0) - (k.KeyD || k.ArrowRight ? 1 : 0), -1, 1), up = clamp(In.up + (k.Space ? 1 : 0) - (k.KeyC || !jet && k.ShiftLeft ? 1 : 0), -1, 1); if (up) { c.lift = 0; if (up > 0) c.land = c.out = false; }
   const boost = jet ? burn(c, dt) : 0, s = Math.abs(c.v), top = (38 + sp.top * .58) * hp, a = c.land ? 0 : boost > .2 ? 1 : gas; c.v += (a * (9 + sp.p * .55) * hp * clamp(1.12 - Math.pow(Math.max(0, c.v) / top, 2), 0, 1) + boost * (sp.vmax ? rocketPush(c.v, sp) : 44 * clamp(1.1 - Math.max(0, c.v) / 185, 0, 1)) - brk * (c.v > .6 ? 30 + c.v * (c.v > 200 ? .65 : .12) : 9 * clamp(1 + c.v / 9, 0, 1)) - c.v * (a ? .03 : c.land ? .9 : .20)) * dt; if (!a && !brk && !boost && s < .25) c.v = 0;
-  c.yr = lerp(c.yr, st * K * Math.max(.17, 1.30 / (1 + s * .013)), e(4.2)); c.vl = lerp(c.vl, -c.yr * c.v * .17, e(2.8)); c.steer = lerp(c.steer || 0, st * .34, e(6)); let im = 0, F, h = 9;
+  c.yr = lerp(c.yr, st * K * Math.max(.17, 1.30 / (1 + s * .013)), e(4.2)); c.vl = lerp(c.vl, -c.yr * c.v * .17, e(2.8)); c.steer = lerp(c.steer || 0, st * (sp.bike ? .06 : .34), e(6)); let im = 0, F, h = 9;
   // several short steps, so that nothing is skipped at full thrust
   for (let i = 0, n = Math.max(1, c.fly > 860 || farOut(c.x, c.y) ? 1 : Math.min(240, Math.ceil(s * dt / .8))), d = dt / n; i < n; i++) { c.h += c.yr * d; const f = fwdOf(c.h); c.x += (f[0] * c.v - Math.cos(c.h) * c.vl) * d; c.y += (f[1] * c.v - Math.sin(c.h) * c.vl) * d; im = Math.max(im, carWalls(c)); }
   F = floorAt(c.x, c.y, c.fly); h = c.fly - F.z; if (h < 2.2 && F.k !== 2) for (const o of nearCars(c.x, c.y, 13)) { const q = carCar(c, o); if (q && o.parked && !LooseL.includes(o)) LooseL.push(o); im = Math.max(im, q); }

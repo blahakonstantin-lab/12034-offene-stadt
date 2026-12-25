@@ -312,7 +312,7 @@ uniform sampler2D uLA,uLB,uSign;uniform int uKind;uniform vec4 uSignR,uRf;unifor
 layout(location=0) out vec4 oC;
 #ifdef ROOM
 // rooms of houses: light is baked into the corners (sky, lamps A, lamps B), patterns are drawn here, moving spots for the club
-uniform vec3 uRmD,uRmA,uRmB;uniform float uRmS;uniform int uSpN;uniform vec4 uSpP[6],uSpD[6];uniform vec3 uSpC[6];uniform float uBeat;
+uniform vec3 uRmD,uRmA,uRmB;uniform float uRmS,uDim;uniform int uSpN;uniform vec4 uSpP[6],uSpD[6];uniform vec3 uSpC[6];uniform float uBeat;
 uniform vec4 uBall;
 float jnt(float f,float w){return smoothstep(w,0.,min(f,1.-f));}
 vec3 hue(float h){return clamp(abs(fract(h+vec3(0.,.6667,.3333))*6.-3.)-1.,0.,1.);}
@@ -432,14 +432,15 @@ void main(){
       else if(k<3.){alb=c3;for(int i=0;i<7;i++){float t=float(i);vec2 o=vec2(h12(vec2(t,a*5.)),h12(vec2(t+9.,a*3.)))*vec2(1.3,1.)-vec2(.65,.5);float r=.10+.22*h12(vec2(t+3.,a));alb=mix(alb,(hue(a+t*.17)*.5+.06),smoothstep(.006,.0,length(p-o)-r)*.85);}}
       else if(k<4.){float w=vn(p*2.2+vn(p*3.+a*9.)*2.2);alb=mix(c2,c1,smoothstep(.25,.75,w));alb=mix(alb,c3,smoothstep(.04,.0,abs(fract(w*6.)-.5)-.10)*.7);}
       else{float r=length(p),t=atan(p.x,p.y);alb=mix(vec3(.05,.05,.07),c1,smoothstep(.0,.03,sin(r*22.+t*3.+a*6.)*.5));alb=mix(alb,c3,smoothstep(.09,.085,r));}alb*=.9+.15*vn(p*90.);ro=.7;}
-    else if(m==139){em=vec3(1.,.80,.56)*(night>.5?.95:2.4);alb=vec3(.6);}
+    else if(m==139){em=vec3(1.,.80,.56)*(night>.5?.95:2.4)*uDim;alb=vec3(.6);}
     else if(m==140){em=vec3(1.,.13,.45)*(night>.5?.75:2.2);alb=vec3(.3,.05,.12);}
     else if(m==141){em=vec3(.10,.72,1.)*(night>.5?.75:2.2);alb=vec3(.05,.2,.3);}
-    else if(m==142){em=vec3(1.,.96,.88)*(night>.5?.95:2.6);alb=vec3(.7);}
+    else if(m==142){em=vec3(1.,.96,.88)*(night>.5?.95:2.6)*uDim;alb=vec3(.7);}
     else if(m==143){em=vec3(1.,.55,.10)*(night>.5?.80:2.2);alb=vec3(.3,.15,.05);}
     else if(m==144){em=vec3(.30,1.,.45)*(night>.5?.70:2.1);alb=vec3(.05,.3,.1);}
     else if(m==145){em=vec3(.62,.25,1.)*(night>.5?.80:2.6);alb=vec3(.12,.05,.3);}
     else if(m==146){alb=vC.rgb;ro=.35;}
+    else if(m==147){vec2 t=q/vec2(.44,.25),c=floor(t),f=fract(t);float h=h12(c),w=px*1.2,e=min(min(f.x,1.-f.x)*.44,min(f.y,1.-f.y)*.25),j=smoothstep(.007+w,.003,e),b=smoothstep(.022+w,.016,e)*(1.-j);vec2 k=(f-.5)*vec2(.44,.25);float br=vn(vec2(q.x*3.+h*9.,q.y*160.))*smoothstep(.02,.004,px);alb=vec3(.50,.51,.52)*(.80+.22*h)*(.90+.16*br);alb=mix(alb,alb*1.5,b*.6);alb=mix(alb,vec3(.03),j);float s=smoothstep(.0205+w,.0195,length(k-vec2(.13,0.)));alb=mix(alb,vec3(.72,.50,.16),s);alb=mix(alb,vec3(.02),smoothstep(.003+w,.001,abs(k.x-.13))*smoothstep(.013,.011,abs(k.y)));float pl=smoothstep(.052+w,.050,abs(k.x+.10))*smoothstep(.022+w,.020,abs(k.y-.04));alb=mix(alb,vec3(.66,.63,.55),pl);me=.88*(1.-pl)*(1.-j);ro=mix(.34+.10*br,.8,max(pl,j));}
   }
 #endif
 #ifdef FX

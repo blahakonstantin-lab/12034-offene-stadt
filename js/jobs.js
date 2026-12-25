@@ -25,12 +25,12 @@ function newJob() { takeJob(makeJob(Stats.done && Math.random() < .3 ? 'eil' : S
 function dropJob() { Job.phase = 0; Job.wait = 0; Job.free = true; Job.route = null; jobText(); }
 const bonus = () => Math.min(.5, Stats.row * .1);
 
-function goal() { return R.space ? null : Race.goal ? Race.goal : Job.phase === 1 ? Job.a : Job.phase === 2 ? Job.b : S.way; }
+function goal() { return R.space ? null : Race.goal ? Race.goal : Coup.s ? Coup.goal : Job.phase === 1 ? Job.a : Job.phase === 2 ? Job.b : S.way; }
 const clockText = s => { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const kronen = n => Math.round(n).toLocaleString('de-AT');
 
 function jobStep(dt) {
-  if (Race.on) return;
+  if (Race.on || Coup.s) return;
   if (Job.wait > 0) { Job.wait -= dt; if (Job.wait <= 0) { newJob(); sndInfo(); } }
   const g = goal(); if (!g) return; const d = Math.hypot(S.x - g.x, S.y - g.y), v = S.car ? Math.abs(S.car.v) : 0, air = Job.phase && Job.kind === 'luft';
   if (Job.phase === 2 && Job.limit) { Job.t -= dt; if (Job.t <= 0) { if (Job.own) { bigMsg('Zu spät', Job.sum ? kronen(Job.sum) + ' Münzen hast du schon verdient' : 'Stell dir im Hub eine neue Mission ein', 4); sndBuzz(); } else toast('Zu spät, die Serie ist zu Ende. Gleich kommt der nächste Auftrag.'); Stats.row = 0; Job.phase = 0; Job.wait = Job.own ? 0 : 6; saveStats(); jobText(); return; } }
