@@ -1,6 +1,6 @@
 // Yachts to buy: racing boat, sailing yacht, yacht and superyacht. Their berths in the marina, sails, walking on deck, a tour with the captain, the lighthouse.
 'use strict';
-const HK = ['mb', 'ski', 'blitz', 'segel', 'jacht', 'mega']; // kinds of hull as numbers for the others online, new ones only at the end
+const HK = ['mb', 'ski', 'blitz', 'segel', 'jacht', 'mega', 'rib', 'holz', 'tret', 'kutter', 'kat', 'hover', 'cruise']; // kinds of hull as numbers for the others online, new ones only at the end
 Object.assign(HULLS, {
   blitz: { ...HULL0, key: 'blitz', name: 'Blitz 34', what: 'Rennboot', top: 61, vmax: 63, eye: [-.44, -1.16, 1.58], acc: 13, drag: .0027, turn: .92, bank: .017, most: .42, off: [-4.7, -1.6, 1.6, 4.4], r: 1.25, bow: .75, half: [-5.6, 4.6], cap: [-5.4, 4.8], stern: 6.4, jet: 7.2, side: 1.3, sp: [-1, 2.6], hop: 1.15, hf: .62, cam: 15.5, camz: 4.6, camt: 1.4, w: 1.35, len: 6.2, ws: 1.15, pf: 1.1, snd: 1.15, wheel: 'blitzw', helm: [-.44, -.52, 1.02], rad: 7, hgt: 3, show: 13, sz: .8, loa: 12.6 },
   segel: { ...HULL0, key: 'segel', name: 'Seebrise 46', what: 'Segelyacht', top: 10.5, vmax: 13, eye: [0, -5.92, 2.34], acc: 1.35, drag: .0098, turn: .62, bank: .004, most: .05, rev: 1.2, back: 2.5, coast: .10, slow: .55, off: [-5.2, -1.8, 1.8, 5], r: 1.95, bow: 1.0, half: [-6, 5], cap: [-5, 5.6], stern: 7, jet: 7, side: 1.2, sp: [3, 6], hop: .35, hf: .7, trim: .15, lift: .1, sw: .75, cam: 25, camz: 7.5, camt: 5.2, w: 2.0, len: 7, snd: .10, wheel: 'jachtw', helm: [0, -5.42, 1.41], rad: 8, hgt: 20, show: 25, sz: 6, loa: 14, tall: true, sail: true },
@@ -15,9 +15,10 @@ async function yachtLoad() {
     const [h, b] = await loadPack('a/yacht.json'); await rest(30); if (R.lost) return; buildMeshes(h, b);
     for (const k of ['blitz', 'segel', 'jacht', 'mega']) { const [x, y] = BERTH[k], c = { boat: true, glide: true, hull: k, name: HULLS[k].name, x, y, z: SEA, h: Math.PI, home: [x, y, Math.PI], col: ownCol(k), fly: 0, v: 0, vl: 0, yr: 0, steer: 0, pitch: 0, roll: 0, run: 0, state: 0, spin: 0, id: 720 + Sea.boats.length }; c.rot = carRot(c.h, 0, 0); Sea.boats.push(c); }
     // neighbours at the piers
-    const add = (m, x, y, col, o) => Sea.list.push({ w: 7, m, x, y, z: SEA, h: Math.PI, lod: [48, 150], rad: 8, hgt: 6, c: PAINT[col], bob: x + y, ...o }), sail = { hgt: 19, solid: 6, wide: 2.1 }, mb = { w: 0, lod: [24, 70], rad: 5, hgt: 2, solid: 3 };
-    add('yacht', -386.9, -605, 0, { lod: 170, rad: 15, hgt: 10, slow: true, solid: 11 }); add('segel', -342.1, -591.4, 5, sail); add('segel', -342.1, -606.3, 8, sail); add('segel', -342.1, -621.2, 0, { ...sail, h: 0 }); add('mb', -334.8, -591, 7, mb); add('mb', -334.8, -600.5, 14, { ...mb, h: 0 }); add('blitz', -334.7, -616, 9, { solid: 5 });
-    add('mb', -291.1, -590, 5, mb); add('mb', -291.1, -599, 13, { ...mb, h: 0 }); add('segel', -283.9, -592.5, 6, sail); Yacht.state = 2; R.shKey = ''; if (Hub.on && Hub.tab === 'map') bigDraw();
+    const add = (m, x, y, col, o) => Sea.list.push({ w: 7, m, x, y, z: SEA, h: Math.PI, lod: [48, 150], rad: 8, hgt: 6, c: PAINT[col], bob: x + y, ...o }), sail = { hgt: 19, solid: 6, wide: 2.1 };
+    add('yacht', -386.9, -605, 0, { lod: 170, rad: 15, hgt: 10, slow: true, solid: 11 }); add('segel', -342.1, -591.4, 5, sail); add('segel', -342.1, -606.3, 8, sail); add('segel', -342.1, -621.2, 0, { ...sail, h: 0 }); add('blitz', -334.7, -616, 9, { solid: 5 });
+    for (const [x, y, h, col] of [[-334.8, -591, Math.PI, 7], [-334.8, -600.5, 0, 14], [-291.1, -589, Math.PI, 5], [-291.1, -598, 0, 13]]) { const c = { boat: true, glide: true, free: true, name: HULLS.mb.name, x, y, z: SEA, h, home: [x, y, h], col, fly: 0, v: 0, vl: 0, yr: 0, steer: 0, pitch: 0, roll: 0, run: 0, state: 0, spin: 0, id: 740 + Sea.boats.length }; c.rot = carRot(h, 0, 0); Sea.boats.push(c); }
+    add('segel', -283.9, -592.5, 6, sail); Yacht.state = 2; R.shKey = ''; if (Hub.on && Hub.tab === 'map') bigDraw();
   } catch (e) { console.warn('yacht', e); Yacht.state = 3; }
 }
 
@@ -33,7 +34,7 @@ function queueSails(c) {
 // ---------------------------------------------------------------- standing beside one of them
 const boatShop = k => SHOP.findIndex(q => q.m === k), boatName = c => hullOf(c).what + ' ' + hullOf(c).name;
 function yachtAct(c) {
-  const i = boatShop(c.hull); if (!owns(SHOP[i])) return { icon: 'boat', t: 'Ansehen', n: boatName(c), f: () => { sndUi(); Show.at = null; Show.i = i; hubOpen('cars'); } };
+  const i = boatShop(c.hull); if (!c.free && !owns(SHOP[i])) return { icon: 'boat', t: 'Ansehen', n: boatName(c), f: () => { sndUi(); Show.at = null; Show.i = i; hubOpen('cars'); } };
   const D = DECKS[c.hull]; if (D) { const g = at3(c.rot, D.gate, [c.x, c.y, c.z]); if (Math.hypot(S.x - g[0], S.y - g[1]) < D.near) return { icon: 'boat', t: 'An Bord gehen', n: boatName(c), f: () => fadeOn(() => deckOn(c)) }; }
   return { icon: 'boat', t: D ? 'Ans Steuer' : 'Einsteigen', n: boatName(c), f: () => boatIn(c) };
 }

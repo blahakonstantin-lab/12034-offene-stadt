@@ -12,6 +12,7 @@ Browser, ohne Installation, auf dem Handy und am Computer.
 - **Zu Fuß durch die Stadt:** Strand, Hotels, Hochhäuser, ein Park am Kanal, eine Magnetbahn
 - **Fahren:** jedes geparkte Auto, dazu Motorräder, Roller, Motorboote und Jetskis
 - **Yachthafen:** Rennboot, Segelyacht, Yacht und eine 64 Meter lange Superyacht mit Pool kaufen, über die Decks laufen, den Kapitän eine Rundfahrt machen lassen, auf den Leuchtturm steigen
+- **Viele Boote:** Schlauchboot, Mahagoniboot, Tretboot, Krabbenkutter, Katamaran und Luftkissenboot liegen überall zum Einsteigen, dazu das 242 Meter lange Kreuzfahrtschiff Stella Maris mit Pools, Aufzug und Brücke
 - **Flugzeughalle:** Hubschrauber, Doppeldecker für Loopings, Wasserflugzeug, Düsenjet, Heißluftballon und Düsenrucksack kaufen, auf Dächern und auf der eigenen Superyacht landen
 - **Fallschirm:** aus jedem Flugzeug und von jedem Dach springen und den Zielkreis am Strand treffen
 - **Autohaus:** 27 Autos und drei Motorräder ansehen, umlackieren, Probe fahren, kaufen und wieder verkaufen, vom Kleinstwagen über Monstertruck, Feuerwehr und Stretchlimousine bis zum Rennwagen
