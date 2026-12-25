@@ -138,5 +138,6 @@ function lookU(p, v) {
 function lampsNear(cam) {
   if (R.preset === 2 && Haus.state === 2 && Math.hypot(cam[0] - DACH.x, cam[1] - DACH.y, cam[2] - DACH.z) < 40) for (const q of [[-5, 4.6, 1.2, 1, .45, .14, .30], [-5, 2.3, 2.2, 1, .66, .34, .20], [1, 3, 2.3, 1, .66, .34, .24], [5, .8, 2.3, 1, .66, .34, .22], [0, 5, 2.9, 1, .66, .30, .22], [-6.8, -1.2, 2.2, 1, .66, .34, .16]]) fxLamp(DACH.x + q[0], DACH.y + q[1], DACH.z + q[2], 9, [q[3], q[4], q[5]], q[6]);
   const near = (x, y, r) => Math.hypot(x - cam[0], y - cam[1]) < r, c = S.car; for (const q of Law.cops) if (near(q.x, q.y, 70)) { const b = Math.floor(S.time * 4) % 2; fxLamp(q.x, q.y, 1.9, 16, b ? [.10, .25, 1] : [1, .06, .04], R.preset === 2 ? 1.4 : 9); }
+  bauLampen(cam);
   if (c && c.boost > .05) { const f = fwdOf(c.h); fxLamp(c.x - f[0] * 3.2, c.y - f[1] * 3.2, (c.z || 0) + (c.fly || 0) + .7, 15, [1, .48, .16], c.boost * (R.preset === 2 ? 2.2 : 12)); }
 }

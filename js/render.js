@@ -216,8 +216,9 @@ const SIGNR = { 1: [0, 1322 / 2048, 341.3 / 2048, 6], 7: [0, 1322 / 2048, 341.3 
 
 function drawQueue(P, part, only) {
   const gl = G.gl, D = P === R.prog.prop ? R.prog.dent : P === R.prog.glass ? R.prog.dentG : null; let kind = -1, bad = null;
-  const RM = P === R.prog.prop ? R.prog.room : null; let rooms = null;
-  for (const l of Q.list) { if (only && !only(l)) continue; if (l.o.room && RM && RM.u) { (rooms = rooms || []).push(l); continue; } if (l.dmg && D && D.u) { (bad = bad || []).push(l); continue; } const k = l.o.kind !== undefined ? l.o.kind : (l.o[2] || 0); if (k !== kind) { kind = k; if (P.u.uKind) gl.uniform1i(P.u.uKind, k); if (P.u.uSignR) gl.uniform4fv(P.u.uSignR, SIGNR[k] || SIGNR[1]); } if (P.u.uAlpha) gl.uniform1f(P.u.uAlpha, l.o.alpha || .55); drawMesh(P, l, part); }
+  const RM = P === R.prog.prop ? R.prog.room : null, BP = P === R.prog.prop ? R.prog.bau : null; let rooms = null, bau = null;
+  for (const l of Q.list) { if (only && !only(l)) continue; if (l.o.room && RM && RM.u) { (rooms = rooms || []).push(l); continue; } if (l.o.bau && BP) { (bau = bau || []).push(l); continue; } if (l.dmg && D && D.u) { (bad = bad || []).push(l); continue; } const k = l.o.kind !== undefined ? l.o.kind : (l.o[2] || 0); if (k !== kind) { kind = k; if (P.u.uKind) gl.uniform1i(P.u.uKind, k); if (P.u.uSignR) gl.uniform4fv(P.u.uSignR, SIGNR[k] || SIGNR[1]); } if (P.u.uAlpha) gl.uniform1f(P.u.uAlpha, l.o.alpha || .55); drawMesh(P, l, part); }
+  if (bau) { const cu = R.cu; commonU(BP, cu[0], cu[1]); for (const l of bau) drawMesh(BP, l, 0); commonU(P, cu[0], cu[1]); }
   if (rooms) { const cu = R.cu; commonU(RM, cu[0], cu[1]); gl.uniform1f(RM.u.uIn, 0); if (RM.u.uKind) gl.uniform1i(RM.u.uKind, 0); for (const l of rooms) { roomU(RM, l.o.room); drawMesh(RM, l, 0); } commonU(P, cu[0], cu[1]); }
   if (!bad) return; const cu = R.cu; commonU(D, cu[0], cu[1]); gl.uniform1f(D.u.uIn, 0); if (D.u.uOpen) gl.uniform1f(D.u.uOpen, R.uo || 0); if (D.u.uKind) gl.uniform1i(D.u.uKind, 0);
   for (const l of bad) { const d = l.dmg; gl.uniform1i(D.u.uDn, d.n); if (d.n) { gl.uniform4fv(D.u.uDa, d.A); gl.uniform4fv(D.u.uDb, d.B); } if (D.u.uAlpha) gl.uniform1f(D.u.uAlpha, l.o.alpha || .55); drawMesh(D, l, part); } commonU(P, cu[0], cu[1]);

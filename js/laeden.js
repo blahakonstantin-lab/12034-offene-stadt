@@ -50,7 +50,7 @@ function tunCam(land) {
 }
 function tunMen() { const k = Net.me ? Net.me.k : 0; if (Tun.dance) { const b = Haus.beat, i = Math.floor(b / 16) % 3; Men.drivers.push(figur(tanzClip(k, i), (b / 4) % 1, Tun.dance.h + Math.floor(b / 32) * .8)); } else if (Tun.look) Men.drivers.push(figur(1, (R.time * .2) % 1, Tun.look.a)); }
 function tunStep(dt, moved) { // called while walking; moved: a key or the stick is held
-  if (Tun.fast && S.time > Tun.fast) { Tun.fast = 0; toastLater('Du läufst wieder wie sonst', 2.5); } if (Tun.tele && (moved || !S.deck)) Tun.tele = false; const d = Tun.dance, l = Tun.look;
+  if (Tun.fast && S.time > Tun.fast) { Tun.fast = 0; toastLater('Du läufst wieder wie sonst', 2.5); } bauStep(dt); if (Tun.tele && (moved || !S.deck && !Tun.frei)) Tun.tele = Tun.frei = false; const d = Tun.dance, l = Tun.look;
   if (d) { d.t += dt; d.a += dt * .22 - In.dx * .004; if (moved && d.t > .5 || Haus.here !== RAUM.club) { danceOff(); return; } S.vx = S.vy = 0; if (d.t > 30 && !d.paid && Save.get('getanzt', '') !== heute()) { d.paid = true; Save.set('getanzt', heute()); S.credits += 50; Save.set('credits', S.credits); sndGood(); toast('Der ganze Club macht mit! Der DJ schenkt dir 50 Münzen.', 4.5); } }
   if (l) { l.t += dt; if (moved && l.t > .4 || l.t > 9) { Tun.look = null; hud(); } else S.vx = S.vy = 0; }
 }

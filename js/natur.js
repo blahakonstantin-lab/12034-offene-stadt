@@ -83,7 +83,7 @@ function landNat(ci, cj, add, dens) {
   const n = 8, st = NC / n; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
     const gi = ci * n + i, gj = cj * n + j, a = nh(gi, gj, 1), b = nh(gi, gj, 2), d = nh(gi, gj, 4), e = nh(gi, gj, 5), x = (gi + a) * st, y = (gj + b) * st, rot = nh(gi, gj, 3) * 6.283; if (!cityOut(x, y) || !inBox(x, y)) continue; const z = terH(x, y); if (z < SEA - .5 || z > 640) continue;
     const sw = seeZ(x, y); if (sw !== undefined) { const t = sw - z; if (t > .05 && t < .75 && nv2(x * .035, y * .035) > .46 && d < .85 * dens) add('halm0', x, y, z, rot, 1.35 + e * .8, [.085, .130, .035]); continue; }
-    if (roadAt(x, y, 2.3)) continue; const wood = densAt(x, y, 0), rock = densAt(x, y, 1), N = terN(x, y, 2);
+    if (roadAt(x, y, 2.3) || bauAt(x, y, .9)) continue; const wood = densAt(x, y, 0), rock = densAt(x, y, 1), N = terN(x, y, 2);
     if (z < .9) { if (z > -1.4 && nv2(x * .05, y * .05 + 9) > .53 && d < .55 * dens) add('halm0', x, y, z, rot, .8 + e * .7, [.13, .16, .05]); else if (z < -1.6 && d < .10) add('muschel', x, y, z + .004, rot, .7 + e, e < .5 ? [1, 1, 1] : [1, .8, .7]); else if (d > .994) add('kokos', x, y, z, rot, 1); continue; }
     if (N[2] < .74 || rock > .62) continue; const G = colAt(x, y, 1.15), hill = z > 330;
     if (wood > .40) { if (d < .10) add('gras0', x, y, z, rot, .7 + e * .5, [.055, .095, .022]); else if (d > .955) add('laub0', x, y, z + .01, rot, 1, e < .5 ? [.42, .24, .08] : [.34, .20, .06]); continue; }

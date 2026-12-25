@@ -11,7 +11,9 @@ Browser, ohne Installation, auf dem Handy und am Computer.
 
 - **Zu Fuß durch die Stadt:** Strand, Hotels, Hochhäuser, ein Park am Kanal, eine Magnetbahn
 - **Die große Insel:** fünf Straßen führen aus der Stadt hinaus zu Bergen bis 863 Meter, einem Bergsee, Wäldern,
-  Feldern und Stränden, dazu 61 Kilometer Straße mit Pässen und Küstenabschnitten
+  Feldern und Stränden, dazu 63 Kilometer Straße mit Pässen und Küstenabschnitten
+- **Fünf Dörfer:** Pinzdorf am See, Goldfelden, Nordhafen, Ostbucht und Westbucht mit Kirchen, Brunnen, Gasthof, Höfen und Leuten auf der Straße, abends mit Licht in den Fenstern; dazwischen Kühe auf den Wiesen, Heustadl, Stromleitungen und Windräder
+- **Ausflugsziele:** Burg Falkenstein mit Turm zum Hinaufsteigen, Leuchtturm am Kap, Sternwarte mit großem Fernrohr, Passhütte mit Terrasse, vier Gipfel mit Gipfelbuch, eine Ladestation mit Autowäsche
 - **Häuser zum Hineingehen:** neun Läden an der Promenade mit eingerichteten Räumen und Licht: Hotel mit Klavier, Lift und Dachterrasse mit Pool, Club zum Tanzen, Spielhalle mit eigenem Minispiel, Galerie, Café, Pizzeria, Modehaus zum Umziehen, Buchhandlung mit Geschichten und Katze, Supermarkt
 - **Fahren:** jedes geparkte Auto, dazu Motorräder mit Wheelie, Roller, Motorboote und Jetskis
 - **Yachthafen:** Rennboot, Segelyacht, Yacht und eine 64 Meter lange Superyacht mit Pool kaufen, über die Decks laufen, den Kapitän eine Rundfahrt machen lassen, auf den Leuchtturm steigen
@@ -37,7 +39,9 @@ Browser, ohne Installation, auf dem Handy und am Computer.
 
 | | |
 | --- | --- |
-| ![Der Pinzner See auf der großen Insel](bilder/insel.jpg) | ![Die Küstenstraße](bilder/kueste.jpg) |
+| ![Pinzdorf am See](bilder/dorf.jpg) | ![Burg Falkenstein](bilder/burg.jpg) |
+| ![Die Passhütte](bilder/huette.jpg) | ![Die Küstenstraße](bilder/kueste.jpg) |
+| ![Der Pinzner See auf der großen Insel](bilder/insel.jpg) | |
 | ![Hub-Tor im Kanalpark](bilder/tor.jpg) | ![Mit dem UFO über der Stadt](bilder/ufo.jpg) |
 | ![Raketenstart](bilder/rakete.jpg) | ![Die UFO-Station](bilder/all.jpg) |
 
