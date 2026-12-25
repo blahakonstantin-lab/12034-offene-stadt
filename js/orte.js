@@ -15,6 +15,7 @@ const ORTE = [
   { id: 'nord', name: 'Nordring', note: 'Ruhige Straßen, weite Sicht', x: -30, y: 432, yaw: 2.9 },
   { id: 'hafen', name: 'Flughafen', note: 'Flugzeuge zum Selberfliegen', x: -30, y: -932, yaw: 2.6, port: true },
   { id: 'halle', name: 'Flugzeughalle', note: 'Hubschrauber und Flugzeuge kaufen', x: 590, y: -950, yaw: Math.PI, luft: true },
+  { id: 'heli', name: 'Heliport', note: 'Zehn Hubschrauber auf dem Wasser', x: 480, y: -471, yaw: Math.PI, heli: true },
   { id: 'kreuz', name: 'Kreuzfahrtkai', note: 'An Bord der riesigen Stella Maris', x: 612, y: -885.5, yaw: -.62, boote: true },
   { id: 'rampe', name: 'Raketenplatz', note: 'Rakete starten oder selbst mitfliegen', x: 252, y: -664, yaw: 2.86, site: true },
   { id: 'station', name: 'Raumstation', note: 'Schwerelos über der Erde', space: 'station', port: true },
@@ -22,7 +23,7 @@ const ORTE = [
   { id: 'rad', name: 'Ringstation', note: 'Gärten in einem Rad im All', space: 'ring', port: true },
   { id: 'mond', name: 'Mond', note: 'Hüpfen und Mondauto fahren', space: 'moon', port: true }
 ];
-const ortReady = o => !(o.port && Port.state !== 2) && !(o.site && Site.state !== 2) && !(o.sea && Sea.state !== 2) && !(o.markt && Markt.state !== 2) && !(o.luft && Luft.state !== 2) && !(o.boote && Boote.state !== 2);
+const ortReady = o => !(o.port && Port.state !== 2) && !(o.site && Site.state !== 2) && !(o.sea && Sea.state !== 2) && !(o.markt && Markt.state !== 2) && !(o.luft && Luft.state !== 2) && !(o.boote && Boote.state !== 2) && !(o.heli && Heli.state !== 2);
 function ortHere() { if (S.mode === 'float') return 'station'; if (Ufo.hall) return Ufo.hall === 'ufo' ? 'ufo' : 'rad'; if (R.space === 'moon') return 'mond'; if (R.space || S.mode === 'space') return ''; let b = '', bd = 130; for (const o of ORTE) if (!o.space) { const d = Math.hypot(o.x - S.x, o.y - S.y); if (d < bd) { bd = d; b = o.id; } } return b; }
 function orteShow() {
   const h = ortHere(); text('orteN', Tor.via ? 'Wohin führt das Tor? Tippe auf einen Ort und du kommst dort heraus.' : 'Tippe auf einen Ort und du bist sofort dort. Dein Auto kommt mit.');

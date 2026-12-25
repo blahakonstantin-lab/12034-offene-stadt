@@ -403,7 +403,8 @@ void main(){
 #if defined(FXH) && !defined(GLASS) && !defined(CABIN)
   if(uFx.z>0.&&dist<24.&&uKind!=3&&m!=41&&m!=40&&m!=71&&(m<108||m>113)){float k=uFx.z*(1.-smoothstep(8.,24.,dist)),h=0.;vec3 q=vL;bool cloth=m==202||m==203||m==55||m==69||m==34||m==89;
     if(cloth){vec2 u=m>=200?vUV*vec2(1.,1.):vec2(q.x+q.y,q.z+q.y*.3);float f=vn(u*vec2(13.,5.)+3.)*.6+vn(u*vec2(31.,11.)+7.)*.4;h=f*.0060;float px=dist*uMisc.y;h+=(sin(u.x*1500.)*sin(u.y*1500.))*.00010*smoothstep(.0016,.0004,px);alb*=1.+k*(.22*(f-.5));}
-    else if(m==48||m==63||m==57||m==56||m==97){float g=vn(vec2((q.x+q.y)*4.,q.z*70.)+vn(q.xy*3.)*3.)*.6+vn(vec2((q.x+q.y)*11.,q.z*210.))*.4;h=g*.0011;alb*=1.+k*.40*(g-.5);ro=clamp(ro*(1.+k*.5*(g-.5)),.05,1.);}
+    else if(m==97||m==74||m==75){float g=vn(q.xy*150.+q.z*130.)*.6+vn(q.yz*310.+q.x*170.)*.4,w=vn(q.xy*5.+q.z*7.);h=g*.00030+w*.0014;alb*=1.+k*.12*(w-.5);ro=clamp(ro+k*.14*(g-.5),.05,1.);}
+    else if(m==48||m==63||m==57||m==56){float g=vn(vec2((q.x+q.y)*4.,q.z*70.)+vn(q.xy*3.)*3.)*.6+vn(vec2((q.x+q.y)*11.,q.z*210.))*.4;h=g*.0011;alb*=1.+k*.40*(g-.5);ro=clamp(ro*(1.+k*.5*(g-.5)),.05,1.);}
     else if(m==29||m==49||m==68){float g=vn(q.xy*21.+q.z*17.)*.55+vn(q.yz*47.+q.x*39.)*.30+vn(q.xz*103.+q.y*71.)*.15;h=g*.0042;alb*=1.+k*.50*(g-.5);ro=clamp(ro+k*.25*(g-.5),.05,1.);}
     else if(m==0||m==1||m==33||m==35||m==65||m==102||m==103||m==105||m==20||m==50){float s=vn(q.xy*3.1+q.z*2.3)*.6+vn(q.yz*7.3+q.x*5.)*.4,p=vn(q.xy*260.+q.z*210.);h=p*.000022;smu=k*smoothstep(.46,.78,s)*.22;alb*=1.+k*.10*(s-.5);ro=clamp(ro+k*.20*(s-.45),.03,1.);}
     else if(m==8||m==16||m==36||m==43||m==95||m==96||m==37||m==64||m==42){float g=vn(vec2((q.x+q.y)*5.,q.z*330.));float s=vn(q.xy*4.+q.z*3.);h=g*.00006;ro=clamp(ro*(1.+k*.7*(g-.5))+k*.16*(s-.45),.03,1.);}

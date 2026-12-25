@@ -9,7 +9,7 @@ const SHOP = [
 const KINDS3 = { a: ['Autos', 'Auto'], b: ['Boote', 'Boot'], l: ['Luftfahrt', 'Fluggerät'] }, kindOf3 = q => q.k || 'a';
 const Own = { has: {}, col: {} };
 const owns = q => q.code || q.ufo ? !!Own.has[q.m] : !q.price || !!Own.has[q.m];
-const ownCol = m => Own.col[m] === undefined ? { raketa: 1, ski: 14, boot: 12, m1: 5, m2: 13, m3: 12, glide: 7, ufo: 2, blitz: 5, segel: 4, jacht: 0, mega: 4, tret: 5, rib: 9, holz: 13, kutter: 7, hover: 9, kat: 4, cruise: 4, heli: 4, doppel: 5, wasser: 14, delta: 3, ballon: 5, pack: 9, kit: 8, biz: 4, jet: 13, hat: 9, sed: 6, pol: 1, wag: 11, van: 0 }[m] || saleCol(m) : Own.col[m];
+const ownCol = m => Own.col[m] === undefined ? { raketa: 1, ski: 14, boot: 12, m1: 5, m2: 13, m3: 12, glide: 7, ufo: 2, blitz: 5, segel: 4, jacht: 0, mega: 4, tret: 5, rib: 9, holz: 13, kutter: 7, hover: 9, flunder: 9, kat: 4, cruise: 4, heli: 4, kolibri: 5, elster: 13, samariter: 14, falke: 4, monarch: 1, saebel: 3, palazzo: 4, titan: 7, kranich: 9, doppel: 5, wasser: 14, delta: 3, ballon: 5, pack: 9, kit: 8, biz: 4, jet: 13, hat: 9, sed: 6, pol: 1, wag: 11, van: 0 }[m] || saleCol(m) : Own.col[m];
 const PAINTN = ['Perlweiß', 'Schwarz', 'Silber', 'Graphit', 'Tiefblau', 'Rot', 'Dunkelgrün', 'Eisblau', 'Sand', 'Orange', 'Grau', 'Weinrot', 'Flamingo', 'Türkis', 'Gelb', 'Violett'];
 // what a car really reaches on a level road: [km/h, seconds from 0 to 100]
 const carRun = m => {
@@ -19,16 +19,16 @@ const zahl1 = v => v.toFixed(1).replace('.', ',');
 
 const Show = {
   on: false, i: 0, a: 2.3, t: 0, car: null, at: null, home: null, spot: { x: 62, y: -453.5, z: .1, h: 2.5 }, sell: 0,
-  begin() { if (this.on || !W.carInfo) return; this.on = true; this.a = -2.0; this.home = this.at; Guard.quiet(fleet2Load()); Guard.quiet(motoLoad()); Guard.quiet(yachtLoad().then(booteLoad).then(luftLoad)); this.set(this.i); },
+  begin() { if (this.on || !W.carInfo) return; this.on = true; this.a = -2.0; this.home = this.at; Guard.quiet(fleet2Load()); Guard.quiet(motoLoad()); Guard.quiet(yachtLoad().then(booteLoad).then(luftLoad).then(heliLoad).then(flottLoad)); this.set(this.i); },
   end() { if (!this.on) return; this.on = false; this.car = this.at = this.home = null; S.cy = undefined; this.fresh(); },
   fresh() { R.cubeInit = false; R.expoInit = false; R.shKey = ''; },
   go(d) { const k = kindOf3(SHOP[this.i]); let i = this.i; do i = (i + d + SHOP.length) % SHOP.length; while (kindOf3(SHOP[i]) !== k); this.set(i); },
   kind(k) { if (kindOf3(SHOP[this.i]) === k) return; this.set(SHOP.findIndex(q => kindOf3(q) === k)); },
   place(q) { // where it stands while being looked at
-    if (q.sea) { this.at = null; if (!this.spot.sea) this.a = -1.35; return q.sea === 'cruise' ? { x: -260, y: -2050, z: SEA, h: 1.1, sea: HULLS.cruise } : { x: -560, y: -746, z: SEA, h: 2.5, sea: HULLS[q.sea] }; } if (q.air) { this.at = null; const p = LUFTP.find(o => o.m === q.air); if (!this.spot.lp) this.a = 0; return { x: p.x, y: p.y, z: p.m === 'pack' ? .165 : 0, h: p.h, lp: p }; } const k = kindOf3(q); this.at = k === 'a' ? this.home : null; const p = this.at; return p ? { x: p.x, y: p.y, z: p.in ? .165 : 0, h: 2.5, hall: p.in } : { x: 62, y: -453.5, z: groundZ(62, -453.5), h: 2.5 };
+    if (q.sea) { this.at = null; if (!this.spot.sea) this.a = -1.35; return q.sea === 'cruise' ? { x: -260, y: -2050, z: SEA, h: 1.1, sea: HULLS.cruise } : { x: -560, y: -746, z: SEA, h: 2.5, sea: HULLS[q.sea] }; } if (q.air) { this.at = null; const p = LUFTP.find(o => o.m === q.air) || LUFTP[0]; if (!this.spot.lp) this.a = 0; return { x: p.x, y: p.y, z: p.m === 'pack' ? .165 : 0, h: p.h, lp: p }; } const k = kindOf3(q); this.at = k === 'a' ? this.home : null; const p = this.at; return p ? { x: p.x, y: p.y, z: p.in ? .165 : 0, h: 2.5, hall: p.in } : { x: 62, y: -453.5, z: groundZ(62, -453.5), h: 2.5 };
   },
   set(i) {
-    this.i = (i + SHOP.length) % SHOP.length; const q = SHOP[this.i], ok = owns(q), col = ownCol(q.m), was = this.spot, s = this.spot = this.place(q), sp = q.ufo ? { name: 'UFO' } : q.air ? PLANES[q.air] : q.sea ? HULLS[q.sea] : q.m === 'glide' ? { name: 'Gleiter' } : SPEC[q.m], wait = q.ufo ? Ufo.state !== 2 : q.air ? Luft.state !== 2 : q.sea ? Sea.state !== 2 || q.sea === 'ski' && !Sea.ski || !!HULLS[q.sea].key && (HULLS[q.sea].neu ? Boote.state : Yacht.state) !== 2 : q.m === 'glide' ? false : !carReady(q.m);
+    this.i = (i + SHOP.length) % SHOP.length; const q = SHOP[this.i], ok = owns(q), col = ownCol(q.m), was = this.spot, s = this.spot = this.place(q), sp = q.ufo ? { name: 'UFO' } : q.air ? PLANES[q.air] : q.sea ? HULLS[q.sea] : q.m === 'glide' ? { name: 'Gleiter' } : SPEC[q.m], wait = q.ufo ? Ufo.state !== 2 : q.air ? !planeReady(PLANES[q.air]) : q.sea ? Sea.state !== 2 || q.sea === 'ski' && !Sea.ski || !hullReady(HULLS[q.sea]) : q.m === 'glide' ? false : !carReady(q.m);
     if (was.x !== s.x || was.y !== s.y) this.fresh(); this.sell = 0; let bars;
     if (q.ufo) { this.car = Object.assign(newUfo(col), { x: s.x, y: s.y, z: s.z, h: s.h }); this.d = 15.5; bars = [['Tempo', 1, 'lichtschnell'], ['Steigen', 1, ''], ['Weltall', 1, 'ja']]; }
     else if (q.sea) { const H = HULLS[q.sea]; this.car = { sea: q.sea, ski: q.sea === 'ski', x: s.x, y: s.y, z: s.z, h: s.h, col, state: 0, steer: .3, fly: 0 }; this.d = H.show; bars = [['Tempo', H.top / 61, Math.round(H.top * 3.6) + ' km/h'], ['Antritt', H.acc / 13, ''], ['Länge', Math.sqrt(H.loa / 242), zahl1(H.loa) + ' m']]; }
@@ -36,7 +36,7 @@ const Show = {
     else if (q.m === 'glide') { this.car = { model: 'sport', glide: true, x: s.x, y: s.y, z: s.z, h: s.h, col, state: 2, steer: 0, fly: .8 }; this.d = 7.4; bars = [['Tempo', .55, '200 km/h'], ['Antritt', .9, ''], ['Höhe', .4, '330 m']]; }
     else { const inf = W.carInfo[q.m], [top, t] = carRun(q.m); if (this.at) this.car = saleSet(this.at, this.at.car ? this.at.car.slot : 0, q.m); else this.car = { model: q.m, x: s.x, y: s.y, z: s.z, h: s.h, steer: .32, fly: 0, state: 0 }; Object.assign(this.car, { col: q.code && !ok ? 1 : col, state: ok ? 2 : 0 }); this.car.rot = carRot(this.car.h, 0, sp.bike ? -.19 : 0); this.d = Math.max(sp.bike ? 3.9 : 6.2, (inf.hl - inf.back) * 1.42 + .4); bars = [['Tempo', top / 330, top + ' km/h'], ['0 auf 100', t ? 1.12 - t / 11 : .08, t ? zahl1(t) + ' s' : 'nie'], ['Griff', (sp.grip - .55) / .9, '']]; }
     if (!this.car.rot) this.car.rot = carRot(s.h, 0, 0);
-    const secret = q.code && !ok, fly = q.m === 'glide' || q.ufo || !!q.air; text('carN', secret ? 'Geheim' : sp.name); text('carK', q.ufo && !ok ? 'Hol es dir an der UFO-Station im Weltall' : secret ? 'Dieses Auto gibt es nur mit Code' : q.type + (q.m === 'raketa' ? ', 800 km/h schnell, fährt und fliegt' : '')); $('hub').classList.toggle('locked', !!(q.code || q.ufo) && !ok);
+    const secret = q.code && !ok, fly = q.m === 'glide' || q.ufo || !!q.air; text('carN', secret ? 'Geheim' : sp.name); text('carK', q.ufo && !ok ? 'Hol es dir an der UFO-Station im Weltall' : secret ? 'Dieses Auto gibt es nur mit Code' : q.type + (q.m === 'raketa' ? ', ohne Tempolimit, fährt und fliegt' : '')); $('hub').classList.toggle('locked', !!(q.code || q.ufo) && !ok);
     const br = $('carB'), t2 = $('carT'); br.disabled = !ok && !q.code && !q.ufo && S.credits < q.price; br.textContent = ok ? (fly ? 'Losfliegen' : q.sea ? 'Ablegen' : 'Losfahren') : q.ufo ? 'Zur UFO-Station' : q.code ? 'Code eingeben' : 'Kaufen für ' + kronen(q.price); show('carM', !ok && !q.code && !q.ufo && S.credits < q.price); text('carM', 'Dir fehlen ' + kronen(Math.max(0, q.price - S.credits)) + ' Münzen'); show('carT', !!q.price && !wait); t2.classList.remove('hot'); { const n = probeLeft(); t2.disabled = !ok && !n; t2.textContent = ok ? 'Verkaufen für ' + kronen(resale(q)) : n ? (fly ? 'Probeflug' : 'Probefahrt') + ', heute noch ' + n : (fly ? 'Probeflug' : 'Probefahrt') + ' morgen wieder'; }
     if (wait) { br.disabled = true; br.textContent = 'Wird noch geladen'; }
     $('carS').innerHTML = bars.map(b => '<div>' + b[0] + '<i style="--v:' + Math.round(clamp(b[1], .05, 1) * 100) + '%"></i><b>' + b[2] + '</b></div>').join('');
@@ -51,7 +51,7 @@ const Show = {
   }
 };
 const resale = q => Math.floor(q.price / 2);
-function seaShow(q) { const H = HULLS[q.sea]; if (Sea.state !== 2 || q.sea === 'ski' && !Sea.ski || H.key && (H.neu ? Boote.state : Yacht.state) !== 2) return; q.z = SEA + swell(q.x, q.y, R.time) * H.sw; q.rot = carRot(q.h, swell(q.x, q.y + 4, R.time) * .3 * H.sw, swell(q.x + 3, q.y, R.time * 1.1) * .5 * H.sw); if (q.ski) queueSki(q, 0, false); else queueHull(q, 0, 1, false); }
+function seaShow(q) { const H = HULLS[q.sea]; if (Sea.state !== 2 || q.sea === 'ski' && !Sea.ski || !hullReady(H)) return; q.z = SEA + swell(q.x, q.y, R.time) * H.sw; q.rot = carRot(q.h, swell(q.x, q.y + 4, R.time) * .3 * H.sw, swell(q.x + 3, q.y, R.time * 1.1) * .5 * H.sw); if (q.ski) queueSki(q, 0, false); else queueHull(q, 0, 1, false); }
 function buyOrDrive() {
   const q = SHOP[Show.i]; if (!Show.car) return; if (!owns(q)) { if (q.ufo) { travel(ORTE.find(o => o.id === 'ufo')); return; } if (q.code) { codeShow(true); return; } if (S.credits < q.price) return; S.credits -= q.price; Own.has[q.m] = 1; Save.set('credits', S.credits); Save.set('own', Own.has); sndGood(); hud(); Show.set(Show.i); return; }
   driveOwn(q.m, Show.car.col);

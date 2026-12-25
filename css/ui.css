@@ -91,6 +91,7 @@ body:not(.touch) .touchonly,.touch .keysonly,.touch #ask kbd{display:none!import
 @media (min-width:800px){.touch[data-mode=drive]:not(.cockpit):not(.upright) #ask{left:13.4rem;transform:none;bottom:1.2rem}}
 .touch[data-mode=fly] #ask,.touch[data-mode=space] #ask{right:auto;left:50%;transform:translateX(-50%);bottom:1.2rem}
 .car,.fly,.foot,#stick,#arrows,#boost{display:none!important}
+[data-mode=fly].horned #side #horn{display:grid!important}
 [data-mode=drive] #side .car,[data-mode=fly] #side .fly,[data-mode=space] #side .fly{display:grid!important}
 .touch[data-mode=walk] .foot,.touch[data-mode=drive] .car,.touch[data-mode=fly] .fly,.touch[data-mode=space] .fly{display:grid!important}
 .touch.play #stick{display:block!important}
@@ -153,7 +154,7 @@ body:not(.touch) #side{display:none}
 .touch[data-mode=fly]:not(.upright) #gauge{display:grid;bottom:auto;top:.7rem}
 .upright.touch #gauge{left:1.2rem;transform:none;bottom:8.4rem;width:auto;justify-content:start}
 body.upright:not(.touch) #gauge{left:auto;right:1.2rem;transform:none;bottom:7rem;min-width:0;justify-content:end}body.upright:not(.touch)[data-mode=space] #gauge,body.upright:not(.touch)[data-mode=fly].cockpit #gauge{top:auto}body.upright:not(.touch) #toast{top:5.6rem}body.upright:not(.touch) #task{top:1rem;max-width:calc(100% - 13.4rem)}
-.upright.touch[data-mode=fly] #gauge{top:auto;grid-template-columns:auto;gap:.1rem 0}.upright.touch[data-mode=space] #gauge{bottom:auto}.upright.touch[data-mode=space]:not(.rocket) #ask{bottom:5.9rem}
+.upright.touch[data-mode=fly] #gauge{top:auto;grid-template-columns:auto;gap:.1rem 0}.upright.touch[data-mode=fly] #ask{bottom:14.2rem}.upright.touch[data-mode=space] #gauge{bottom:auto}.upright.touch[data-mode=space]:not(.rocket) #ask{bottom:5.9rem}
 .slim:not([data-mode=walk]) #purse{display:none}.slim #task{max-width:14rem}
 
 /* the hub */
