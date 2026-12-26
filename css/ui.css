@@ -463,3 +463,19 @@ body:not(.touch) #coup{left:1rem;top:5.1rem}body.upright #coup{left:.8rem;top:13
 .flat.touch #toast{left:calc(50% - 2.2rem);max-width:min(19rem,calc(100% - 27rem))}
 .pane #carBox{left:calc(-1*var(--sl));right:calc(-1*var(--sr));bottom:calc(-1*var(--sb));border:0 solid transparent;border-width:0 var(--sr) var(--sb) var(--sl);background-clip:border-box;background-origin:border-box}.upright .pane #carBox{bottom:0;border-bottom-width:0}
 @media (max-width:500px){.upright #setS svg{display:none}}
+
+/* diving: edge of the mask, depth and air, the base */
+#glas{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .35s;background:radial-gradient(ellipse 15% 13% at 50% 103%,rgba(2,7,10,.92) 40%,transparent 100%),radial-gradient(ellipse 76% 82% at 50% 47%,transparent 66%,rgba(2,8,11,.42) 82%,rgba(2,7,10,.96) 100%)}.maske #glas{opacity:1}
+.upright #glas{background:radial-gradient(ellipse 24% 7% at 50% 102%,rgba(2,7,10,.92) 40%,transparent 100%),radial-gradient(ellipse 84% 76% at 50% 48%,transparent 66%,rgba(2,8,11,.42) 82%,rgba(2,7,10,.96) 100%)}
+[data-mode=dive] #gauge,.taucht[data-mode=fly] #gauge{display:grid}#gauge.knapp #gaugeP{background:linear-gradient(90deg,#ff4d5e var(--v,0%),rgba(255,255,255,.3) var(--v,0%))}#gauge.knapp #alt{color:#ffb3a6}
+.touch[data-mode=dive] #up,.touch[data-mode=dive] #down{display:grid!important;right:1.2rem}.touch[data-mode=dive] #up{bottom:5.6rem}.touch[data-mode=dive] #down{bottom:1.1rem}
+.scoot[data-mode=dive] #boost{display:grid!important;background:radial-gradient(circle,rgba(20,11,33,.86) 60%,transparent 61%),conic-gradient(var(--l),var(--l))}.touch.scoot[data-mode=dive] #boost{bottom:10.2rem}.scoot[data-mode=dive] #boost.on{color:var(--l)}
+.touch[data-mode=dive]:not(.upright) #ask{right:7rem}body:not(.touch).scoot[data-mode=dive] #ask{right:7.4rem}
+.upright.touch[data-mode=dive] #ask{bottom:10.4rem}.upright.touch.scoot[data-mode=dive] #ask{right:6.6rem;bottom:11.1rem}.upright.touch[data-mode=dive] #gauge{left:1.2rem;right:auto;bottom:12.6rem}.upright.touch.scoot[data-mode=dive] #gauge{bottom:16.2rem}
+#extra.basis #exB{place-items:start center;overflow:auto;touch-action:pan-y;align-content:safe center}#extra.basis{background:linear-gradient(180deg,#07303f,#0c5563 62%,#1a7a78)}#extra.basis #exN{color:var(--y);font-weight:700}
+#tbox{display:grid;gap:1rem;width:min(100%,40rem);margin:auto}#tware{display:grid}#tware button{display:grid;grid-template-columns:2.6rem minmax(0,1fr) auto;gap:.9rem;align-items:center;text-align:left;padding:.8rem .2rem .85rem;border-top:1px solid rgba(255,255,255,.2);touch-action:pan-y}#tware button:last-child{border-bottom:1px solid rgba(255,255,255,.2)}
+#tware svg{width:2.4rem;height:2.4rem;stroke-width:1.5}#tware span{display:grid;gap:.12rem}#tware b{font:800 1.5rem/1.05 D,sans-serif}#tware i{font-style:normal;font-size:1rem;line-height:1.3;color:#cfeceb}#tware em{font-style:normal;font-weight:700;font-size:1.02rem;padding:.5rem .8rem .55rem;border-radius:.45rem;background:var(--y);color:#0b2c36;white-space:nowrap}#tware .da em{background:none;color:#9fe3dc;padding-right:0}
+#tinfo{margin:0;font-size:1.05rem;color:#dff5f3}#tlos{display:grid;gap:.1rem;justify-self:start;padding:.75rem 1.5rem .85rem;border-radius:.6rem;background:var(--w);color:#07303f;text-align:left}#tlos b{font:800 1.6rem/1.05 D,sans-serif}#tlos span{font-size:.98rem}
+.upright #tware button{grid-template-columns:2.2rem minmax(0,1fr) auto;gap:.7rem}.upright #tlos{justify-self:stretch;text-align:center}
+.flat #tbox{grid-template-columns:minmax(0,1fr) 13.4rem;column-gap:1.6rem;gap:.8rem 1.6rem;width:min(100%,52rem)}.flat #tware{grid-row:1/3}.flat #tware button{padding:.55rem .2rem .6rem}.flat #tinfo{align-self:end}.flat #tlos{align-self:start;justify-self:stretch}
+[data-mode=dive] #task,.taucht #task{display:none!important}

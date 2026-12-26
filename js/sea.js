@@ -43,7 +43,7 @@ function boatShore(c) {
 }
 const shoreAt = (x, y) => (onPier(x, y) || Math.abs(x) < 505 && y > -523.5 && y < -505 || Lands.some(f => f(x, y))) && groundZ(x, y) > SEA - .25 && groundZ(x, y) < 1 && !collide({ x, y }, .3, .4);
 function boatOut() {
-  const c = S.car; if (Math.abs(c.v) > 3) { toast('Erst anhalten, dann aussteigen'); return; } const p = boatShore(c); if (!p && DECKS[c.hull]) { fade(() => deckOn(c, true)); return; } if (!p) { toast('Zum Aussteigen fahr an den Steg, an den Strand oder an eine Insel', 4.5); return; }
+  const c = S.car; if (Math.abs(c.v) > 3) { toast('Erst anhalten, dann aussteigen'); return; } const p = boatShore(c); if (!p && DECKS[c.hull]) { fade(() => deckOn(c, true)); return; } if (!p) { if (springBoot(c)) return; toast('Zum Aussteigen fahr an den Steg, an den Strand oder an eine Insel', 4.5); return; }
   fade(() => { c.v = c.vl = c.yr = 0; S.car = null; S.mode = 'walk'; S.x = p[0]; S.y = p[1]; S.z = groundZ(p[0], p[1]); S.vx = S.vy = S.vz = 0; S.yaw = Math.atan2(-(p[0] - c.x), p[1] - c.y); S.pitch = 0; sndDoor(); hud(); R.cubeInit = false; Job.route = null; });
 }
 function boatRest(c) { Object.assign(c, { x: c.home[0], y: c.home[1], h: c.home[2], v: 0, vl: 0, yr: 0, steer: 0, cruise: null, sail: false }); c.rot = carRot(c.h, 0, 0); }

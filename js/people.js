@@ -11,7 +11,7 @@ function buildPeople(j, buf) {
     for (let i = 4; i < 8; i++) { gl.enableVertexAttribArray(i); gl.vertexAttribDivisor(i, 1); } gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo); gl.bindVertexArray(null); return { v, i: m.i, c: m.c, s: m.s };
   });
   const b = j.bones, w = b.b * 3, d = new Float32Array(buf, b.o, w * b.rows * 4); Men.bone = d; Men.row = w * 4; Men.sit = Men.kinds.map((k, i) => { const o = (i * 5 + 3) * 32 * w * 4 + 36, e = [0, .085, i ? 1.595 : 1.70]; return [0, 1, 2].map(r => d[o + r * 4] * e[0] + d[o + r * 4 + 1] * e[1] + d[o + r * 4 + 2] * e[2] + d[o + r * 4 + 3]); });
-  Moto.ride = j.ride || null; Men.tanz = j.tanz || 0; Men.lehn = j.lehn || 0; R.bones = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, R.bones); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, w, b.rows, 0, gl.RGBA, gl.FLOAT, d); texParams(gl.TEXTURE_2D, gl.NEAREST, gl.NEAREST, gl.CLAMP_TO_EDGE);
+  Moto.ride = j.ride || null; Men.tanz = j.tanz || 0; Men.lehn = j.lehn || 0; Men.schwimm = j.schwimm || 0; Men.gelenk = j.gelenk; R.bones = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, R.bones); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, w, b.rows, 0, gl.RGBA, gl.FLOAT, d); texParams(gl.TEXTURE_2D, gl.NEAREST, gl.NEAREST, gl.CLAMP_TO_EDGE);
 }
 
 // walking line around a block; q = position along the ring (0..4 sides)

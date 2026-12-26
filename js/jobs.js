@@ -57,7 +57,7 @@ function routeTo(x0, y0, x1, y1) {
 }
 // the route as a list of points from the player to the goal; in the air it is a straight line
 function routeNow() {
-  const g = goal(); if (!g) return null; if (S.car && (S.car.glide || S.car.hover) || Job.phase && Job.kind === 'luft') return [[S.x, S.y], [g.x, g.y]];
+  const z = schatzZiel(); if (z) return [[S.x, S.y], [z.x, z.y]]; const g = goal(); if (!g) return null; if (S.car && (S.car.glide || S.car.hover) || Job.phase && Job.kind === 'luft') return [[S.x, S.y], [g.x, g.y]];
   if (!Job.route || Job.rt < S.time || Job.rg !== g) { Job.route = routeTo(S.x, S.y, g.x, g.y); Job.rt = S.time + 1.5; Job.rg = g; }
   const r = Job.route.slice(); if (r.length > 1) { const [a, b] = r; if ((S.x - a[0]) * (b[0] - a[0]) + (S.y - a[1]) * (b[1] - a[1]) > 0) r.shift(); } if (r.length > 1) { const n = r.length, a = r[n - 1], b = r[n - 2]; if ((g.x - a[0]) * (b[0] - a[0]) + (g.y - a[1]) * (b[1] - a[1]) > 0) r.pop(); }
   const isle = p => p.y > -464 ? null : Math.hypot(p.x - SITE.x, p.y - SITE.y) < 120 ? [[SITE.x, -606]] : p.y < -880 ? [[0, -925]] : onMar(p.x, p.y) ? [[MAR.rx, -512]] : null, a = isle(S), b = isle(g); if (a && b && a[0][0] === b[0][0]) return [[S.x, S.y], [g.x, g.y]]; // the islands hang on one road each

@@ -30,7 +30,9 @@ Browser, ohne Installation, auf dem Handy und am Computer.
 - **Autohaus:** 27 Autos und vier Motorräder ansehen, umlackieren, Probe fahren, kaufen und wieder verkaufen, vom Kleinstwagen über Monstertruck, Feuerwehr und Stretchlimousine bis zum Rennwagen
 - **Grafik wie im Film:** Lichtstrahlen, Bodennebel, weiche Schatten, echte Wellen, Spiegelungen, Lichtnetze im Wasser, Pflanzen im Wind, Neonlicht, Kleinkram auf den Straßen; jeder Effekt lässt sich in den Einstellungen schalten
 - **Fotokamera:** Spiel anhalten, zoomen, scharf stellen, Farbstimmung wählen, Foto sichern
-- **Das Raketenauto:** beschleunigt ohne Grenze, gleitet übers Meer, hebt ab, fliegt bis ins Weltall und fährt über den Mond. Es ist mit einem Geheimcode gesichert.
+- **Das Raketenauto:** beschleunigt ohne Grenze, gleitet übers Meer, taucht bis in die Tiefsee, hebt ab, fliegt bis ins Weltall und fährt über den Mond. Es ist mit einem Geheimcode gesichert.
+- **Unterwasserwelt:** Korallenriff, Wrack der Aurora, versunkener Tempel, Tangwald und heiße Quellen, dazu 14 Tierarten vom Clownfisch bis zum Buckelwal und zwölf versteckte Schatztruhen; auch der Bergsee lässt sich betauchen
+- **Tauchausrüstung:** Maske, Flossen, Anzug und Luftflasche gibt es gratis in der Tauchbasis am Strand, für Münzen Doppelflasche, Tauchscooter und Lampe. Los geht es vom Strand, vom Steg, aus dem Boot oder unten aus dem Raketenauto
 - **Selbst fliegen:** Flugzeuge auf der Flughafeninsel und in Goldfelden, Gleiter und UFOs
 - **Raketenplatz:** Rakete starten und zuschauen oder selbst mitfliegen
 - **Weltall:** Raumstation, Ringstation, UFO-Station und der Mond mit Mondauto, dazu Ausflüge im Raumanzug
@@ -48,6 +50,8 @@ Browser, ohne Installation, auf dem Handy und am Computer.
 | ![Die Passhütte](bilder/huette.jpg) | ![Die Küstenstraße](bilder/kueste.jpg) |
 | ![Der Pinzner See auf der großen Insel](bilder/insel.jpg) | ![Im Steigflug über der Küste](bilder/flug.jpg) |
 | ![Hub-Tor im Kanalpark](bilder/tor.jpg) | ![Mit dem UFO über der Stadt](bilder/ufo.jpg) |
+| ![Taucher am Korallenriff](bilder/riff.jpg) | ![Mit dem Raketenauto unter Wasser](bilder/tauchauto.jpg) |
+| ![Das Wrack der Aurora](bilder/wrack.jpg) | ![Der versunkene Tempel](bilder/tempel.jpg) |
 | ![Raketenstart](bilder/rakete.jpg) | ![Die UFO-Station](bilder/all.jpg) |
 
 ## Herunterladen und installieren
@@ -90,7 +94,7 @@ Auf dem Mac geht es auch mit **Safari**: Menü **Ablage → Zum Dock hinzufügen
 ### Ohne Internet spielen
 
 Starte die installierte App einmal mit Internet und spiel ein paar Minuten. Sie lädt dabei das ganze Spiel
-(etwa 32 MB). Unter **Einstellungen → Ohne Internet spielen** steht dann „Alles gespeichert“.
+(etwa 35 MB). Unter **Einstellungen → Ohne Internet spielen** steht dann „Alles gespeichert“.
 
 ### Wieder löschen
 
@@ -107,7 +111,7 @@ Starte die installierte App einmal mit Internet und spiel ein paar Minuten. Sie 
    die Freunde öffnen selbst **Online → Mit Code beitreten** und tippen den Code ein.
 3. Die Stadt bleibt offen, solange der Gastgeber spielt. Bis zu zehn Leute passen hinein.
 
-Ihr seht euch gehen, fahren, fliegen und durchs Weltall gleiten. Steht ein Freund mit seinem Auto neben dir,
+Ihr seht euch gehen, fahren, fliegen, tauchen und durchs Weltall gleiten. Steht ein Freund mit seinem Auto neben dir,
 kannst du bei ihm **mitfahren**. **Hin** bringt dich direkt zu ihm. Unter **Rennen** sucht einer das Ziel aus,
 alle starten gleichzeitig. Verkehr und Fußgänger sind bei jedem anders.
 
@@ -121,16 +125,16 @@ darum nur Leuten, die du kennst. Damit sich die Browser finden, hilft der öffen
 
 Klick einmal ins Bild, dann reagieren Maus und Tasten.
 
-| Taste | Zu Fuß | Im Auto | Fliegen |
-| --- | --- | --- | --- |
-| **W A S D** | gehen | Gas, Bremse, lenken | vorwärts, bremsen, Kurven |
-| **Umschalt** | laufen | Rakete (Raketenauto) | Rakete (Raketenauto) |
-| **Leertaste** | springen | Handbremse | steigen |
-| **C** | | Kamera | sinken |
-| **E** | einsteigen, benutzen | reparieren | Autopilot, landen |
-| **F** | | aussteigen | aussteigen |
-| **G** | | abheben (Raketenauto) | landen (Raketenauto) |
-| **V** | | Kamera | Kamera |
+| Taste | Zu Fuß | Im Auto | Fliegen | Tauchen |
+| --- | --- | --- | --- | --- |
+| **W A S D** | gehen | Gas, Bremse, lenken | vorwärts, bremsen, Kurven | schwimmen |
+| **Umschalt** | laufen | Rakete (Raketenauto) | Rakete (Raketenauto) | schneller, Tauchscooter |
+| **Leertaste** | springen | Handbremse | steigen | steigen |
+| **C** | | Kamera | sinken | sinken |
+| **E** | einsteigen, benutzen | reparieren | Autopilot, landen, abtauchen | Truhe öffnen, einsteigen, an Land |
+| **F** | | aussteigen | aussteigen | |
+| **G** | | abheben (Raketenauto) | landen (Raketenauto) | |
+| **V** | | Kamera | Kamera | |
 
 **M** öffnet die Karte, **P** oder **Esc** das Menü, **T** blendet die Tastenliste ein und aus.
 Online rufst du mit **1** bis **8** etwas zu.
@@ -176,6 +180,8 @@ Gebäude, Autos, Menschen und Flugzeuge sind eigene Modelle, Marken und Namen si
 | `a/` | Modelle, Licht und Texturen |
 | `css/`, `f/` | Aussehen der Menüs und Schriften |
 | `js/net.js`, `js/race.js`, `js/ride.js` | Online: Verbindung, Rennen, Mitfahren |
+| `js/tief.js`, `js/riff.js`, `js/tiere.js` | Unter Wasser: Meeresboden und Licht, Riff, Tiere |
+| `js/taucher.js`, `js/tauchen.js` | Taucher mit Ausrüstung, tauchendes Raketenauto |
 | `sw.js`, `js/app.js` | Installieren und Spielen ohne Internet |
 
 ## Fremde Teile

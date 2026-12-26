@@ -103,9 +103,10 @@ function carStep(c, inp, dt) {
 }
 
 // height and slope from the four wheels
+const radZ = (c, x, y) => { const z = groundZ(x, y); return z > (c.z || 0) - 1.4 || isLand(x, y) ? z : Math.max(z, groundZ(c.x, c.y)); }; // a wheel over the edge of a quay does not pull the car into the depth
 function carGround(c, dt) {
   const inf = W.carInfo[c.model]; if (inf.bike) { bikeGround(c, dt, inf); return; } if (outOf(c)) { landGround(c, dt, inf); return; } c.sf = 1; c.jmp = 0; c.zv = 0; const ch = Math.cos(c.h), sh = Math.sin(c.h); let z = [];
-  for (let i = 0; i < 4; i++) { const w = inf.ws[i], x = c.x + ch * w[0] - sh * w[1], y = c.y + sh * w[0] + ch * w[1]; z.push(groundZ(x, y) + (c.under && c.under.length ? crushZ(c, x, y) : 0)); }
+  for (let i = 0; i < 4; i++) { const w = inf.ws[i], x = c.x + ch * w[0] - sh * w[1], y = c.y + sh * w[0] + ch * w[1]; z.push(radZ(c, x, y) + (c.under && c.under.length ? crushZ(c, x, y) : 0)); }
   const zz = (z[0] + z[1] + z[2] + z[3]) / 4, L = inf.ws[0][1] - inf.ws[2][1], T = inf.ws[1][0] - inf.ws[0][0], p = Math.atan2((z[0] + z[1] - z[2] - z[3]) / 2, L), r = Math.atan2((z[0] + z[2] - z[1] - z[3]) / 2, T), k = 1 - Math.exp(-dt * 16);
   if (c.fold) c.fold = Math.max(0, c.fold - dt * 2.6); c.z = lerp(c.z || 0, zz, k); c.gp = lerp(c.gp || 0, p, k); c.gr = lerp(c.gr || 0, r, k); c.pitch = c.gp + clamp(c.pp || 0, -.05, .05); c.roll = c.gr + clamp(c.rr || 0, -.06, .06); if (c.dmg) { c.roll += c.dmg.sag[0]; c.pitch += c.dmg.sag[1]; } c.rot = carRot(c.h, c.pitch, c.roll);
 }

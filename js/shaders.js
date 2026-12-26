@@ -36,7 +36,9 @@ vec3 pano(vec3 d,float lod){float el=asin(clamp(d.z,-1.,1.))*57.29578;float v=po
 vec3 skyHi(vec3 d){float th=exp(-max(uCam.z-1800.,0.)/7000.);vec3 a=vec3(0),b=a;for(int i=0;i<4;i++){vec2 h=i==0?vec2(1,0):i==1?vec2(0,1):i==2?vec2(-1,0):vec2(0,-1);a+=pano(vec3(h*.975,.22),5.)*.25;b+=pano(vec3(h*.45,.893),5.)*.25;}vec3 c=mix(a,b,smoothstep(0.,.6,max(d.z,0.)));float g=max(dot(d,uSun),0.);c+=uSunE*(.010*pow(g,6.)+.02*pow(g,40.));return mix(lum(c)*vec3(.34,.62,1.45)*(.05+.95*th),c,th*th);} // clear sky above the weather
 vec4 gndLM(vec2 p){if(uLand>.5&&(abs(p.x)>556.||p.y>516.)&&p.y>-1900.){vec4 l=textureLod(uLN,(p+vec2(5122.,2050.))/8192.,0.);return vec4(shE(vec3(0,0,1))*.92*l.a,smoothstep(1.4,-1.4,(l.b-.5)*63.75-.8));}vec4 c=texture(uGnd,(p+600.)/1200.);return vec4(c.rgb*c.rgb*uGndMax,c.a);}
 vec3 fogCol(vec3 d){float l=length(d.xy)+1e-4;float s=dot(d.xy,uSun.xy)/(l*(length(uSun.xy)+1e-4));return mix(uFogA,uFogS,pow(s*.5+.5,3.));}
-vec3 fog(vec3 c,vec3 P){c=max(c,vec3(0));vec3 v=P-uCam;float t=length(v);vec3 d=v/t;float k=uFogP.y,dz=d.z*t*k;float f=abs(dz)>1e-3?(1.-exp(-dz))/dz:1.;float tau=uFogP.x*t*exp(-uCam.z*k)*f+t*1.6e-5;vec3 T=exp(-tau*vec3(.92,1.,1.12));return c*T+fogCol(d)*(1.-T);}
+// below the water (second number below zero): red is lost first, and the water itself shines back, bright above and dark below
+vec3 wasserL(vec3 d){return mix(uFogA,uFogS,smoothstep(-.85,.95,d.z));}
+vec3 fog(vec3 c,vec3 P){c=max(c,vec3(0));vec3 v=P-uCam;float t=length(v);vec3 d=v/t;if(uFogP.y<0.){vec3 T=exp(-t*uFogP.x*vec3(2.7,1.08,.90));return c*T+wasserL(d)*(1.-T);}float k=uFogP.y,dz=d.z*t*k;float f=abs(dz)>1e-3?(1.-exp(-dz))/dz:1.;float tau=uFogP.x*t*exp(-uCam.z*k)*f+t*1.6e-5;vec3 T=exp(-tau*vec3(.92,1.,1.12));return c*T+fogCol(d)*(1.-T);}
 float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
 #ifdef FX
 // shadows of single clouds that drift over the land
@@ -571,7 +573,7 @@ void main(){vec3 aP=aPn.xyz;vec2 aN=nb(aPn.w),aM=floor(aQ.xy*255.+.5);vec4 aB=fl
   // iD: frame (with fraction), clothes seed, clip, height scale
   float n=uBS.y,f0=floor(iD.x),fr=iD.x-f0;float row0=iD.z*n+mod(f0,n),row1=iD.z*n+mod(f0+1.,n);
   mat4x3 M=mat4x3(0.);for(int i=0;i<3;i++){if(aW[i]<=0.)continue;M+=(bone(aB[i],row0)*(1.-fr)+bone(aB[i],row1)*fr)*aW[i];}
-  int m=int(aM.y+.5);vec3 q0=aP*uS;bool lady=iD.z>9.5;float se=iD.y;bool suit=se>=128.;if(suit)se-=128.;bool cut=se>=64.;if(cut)se-=64.;float pc=floor(se*.25),s=se-pc*4.;if(m==3&&!lady&&!suit){float sh=fract(s*19.7),cu=sh<.34?.57:sh<.52?.76:0.;if(q0.z<cu){float k=mix(mix(.50,.80,smoothstep(.12,.30,q0.z)),1.,smoothstep(cu-.045,cu,q0.z));vec2 ax=vec2(sign(q0.x)*(.200-.092*q0.z),.028);q0.xy=ax+(q0.xy-ax)*k;}} // shorts: bare legs are slimmer than trousers
+  int m=int(aM.y+.5);vec3 q0=aP*uS;bool lady=iD.z>9.5;float se=iD.y;bool nass=se>=256.;if(nass)se-=256.;bool suit=se>=128.;if(suit)se-=128.;bool cut=se>=64.;if(cut)se-=64.;float pc=floor(se*.25),s=se-pc*4.;if(m==3&&!lady&&!suit&&!nass){float sh=fract(s*19.7),cu=sh<.34?.57:sh<.52?.76:0.;if(q0.z<cu){float k=mix(mix(.50,.80,smoothstep(.12,.30,q0.z)),1.,smoothstep(cu-.045,cu,q0.z));vec2 ax=vec2(sign(q0.x)*(.200-.092*q0.z),.028);q0.xy=ax+(q0.xy-ax)*k;}} // shorts: bare legs are slimmer than trousers
   if(cut&&q0.z<.80){q0=vec3(0.,0.,.92);M=bone(0.,row0);} // somebody in a car: his legs would stick out below a flying one
   float li=floor(iD.w*.1);vL=aP;vec3 p=M*vec4(q0,1.),nn=mat3(M)*un(aN);p*=iD.w-li*10.; // li: light of the lamps in a room, packed in with the height
   vP=vec3(dot(iA,vec4(p,1.)),dot(iB,vec4(p,1.)),dot(iC,vec4(p,1.)));vN=vec3(dot(iA.xyz,nn),dot(iB.xyz,nn),dot(iC.xyz,nn));{vec3 q=aP*uS;vUV=vec2(q.x+(q.y<0.?10.:0.),q.z);}vAO=aM.x/255.;
@@ -586,7 +588,8 @@ void main(){vec3 aP=aPn.xyz;vec2 aN=nb(aPn.w),aM=floor(aQ.xy*255.+.5);vec4 aB=fl
   else if(m==7)c=skin*vec3(1.12,.62,.60),ro=.5;
   else c=vec3(.01);
   if(suit)c=m==2?mix(c,vec3(.60),.25):vec3(.58,.58,.60),ro=.8; // space suit
-  vC=vec4(c,ro);vK=vec4(suit?200.:m==2?202.:m==3&&!lady?203.:m==0||m==7?204.:200.,0.,li,s);gl_Position=uVP*vec4(vP,1.);}`;
+  bool neo=nass&&m!=1&&m!=5&&!((m==0||m==7)&&q0.z>1.47);if(neo){float ax=abs(q0.x);c=m==2&&ax>.075&&ax<.150&&q0.z>.98&&q0.z<1.42||m==3&&ax>.17&&q0.z>.30&&q0.z<.75?c*.75:vec3(.017,.019,.024);if(m==3&&ax>.17&&q0.z>.30&&q0.z<.75)c=vec3(.03,.24,.26);ro=.45;} // wetsuit
+  vC=vec4(c,ro);vK=vec4(suit||neo?200.:m==2?202.:m==3&&!lady?203.:m==0||m==7?204.:200.,0.,li,s);gl_Position=uVP*vec4(vP,1.);}`;
 
 // ================================================================== shadow map
 const VS_SH_WORLD = `layout(location=0) in vec3 aP;uniform vec3 uOrg;uniform vec2 uScl;uniform mat4 uVP;void main(){gl_Position=uVP*vec4(uOrg+aP*vec3(uScl.xx,uScl.y),1.);}`;

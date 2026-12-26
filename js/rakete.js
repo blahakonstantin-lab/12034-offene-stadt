@@ -3,7 +3,7 @@
 const OBEN = 24000, MONDG = 1.62; // height at which the picture changes to the orbit; weight on the moon
 const jetCar = c => !!(c && c.model && c.fuel !== undefined && SPEC[c.model].boost);
 const schiffN = c => !c ? '' : c.ufo ? 'UFO' : c.model ? SPEC[c.model].name : 'Raumgleiter', schiffI = c => c && c.ufo ? 'ufo' : c && c.model ? isBike(c) ? 'moto' : 'car' : 'rocket';
-const gelandet = c => Object.assign(c, { hover: false, land: false, out: false, lift: 0, fold: 0, fly: 0, vz: 0, dz: 0, v: 0, vl: 0, yr: 0, pitch: 0, roll: 0, gp: 0, gr: 0, pp: 0, lean: 0, wa: 0, ww: 0, sa: 0, steer: 0, boost: 0, burn: 0, burns: false, rauf: 0, jmp: 0, zv: 0, zl: undefined, down: false });
+const gelandet = c => Object.assign(c, { taucht: false, hover: false, land: false, out: false, lift: 0, fold: 0, fly: 0, vz: 0, dz: 0, v: 0, vl: 0, yr: 0, pitch: 0, roll: 0, gp: 0, gr: 0, pp: 0, lean: 0, wa: 0, ww: 0, sa: 0, steer: 0, boost: 0, burn: 0, burns: false, rauf: 0, jmp: 0, zv: 0, zl: undefined, down: false });
 
 // ---------------------------------------------------------------- up: by hand with the rocket, or the car does it alone
 Acts.unshift(() => { const c = S.car; if (S.mode !== 'fly' || !c || !c.hover || !jetCar(c) || c.taucht) return null; if (R.space === 'moon') return c.fly - moonZ(c.x, c.y) > 14 ? { icon: 'rocket', t: 'Ins Weltall', n: 'Weg vom Mond', f: moonLeave } : null; if (c.rauf) return { icon: 'x', t: 'Abbrechen', n: kronen(Math.round(c.fly)) + ' m hoch', f: () => { c.rauf = 0; } }; return c.fly > 120 && !c.land && !Law.stars && Probe.c !== c ? { icon: 'rocket', t: 'Ins Weltall', n: 'Rakete voll auf', f: () => raufAn(c) } : null; });
@@ -17,7 +17,7 @@ function allOben(c) {
 function orbitIn(c) {
   S.mode = 'space'; Sp.stage = 'orbit'; Sp.t = 0; Sp.h = .014; Sp.glow = 0; Sp.moon = .045; Sp.wall = 0; spaceOn('orbit'); imAll(c); place(c, [O[0] - 70, O[1] + 760, -60], [-.35, -1, .10], [0, 0, 1]); c.vel = [-14, -40, 4]; c.sp = c.v = 42; S.lookY = S.lookP = 0; S.cy = undefined; show('toast', false); hud(); bigMsg('Im Weltall', 'Flieg zu einer Station oder zum Mond', 4.5); jobText();
 }
-const imAll = c => Object.assign(c, { hover: false, land: false, out: false, lift: 0, rauf: 0, fold: 1, z: 0, dz: 0, vz: 0, wa: 0, ww: 0, lean: 0, pp: 0, steer: 0, boost: 0, burn: 0, state: 2, wy: 0, wp: 0 });
+const imAll = c => Object.assign(c, { taucht: false, hover: false, land: false, out: false, lift: 0, rauf: 0, fold: 1, z: 0, dz: 0, vz: 0, wa: 0, ww: 0, lean: 0, pp: 0, steer: 0, boost: 0, burn: 0, state: 2, wy: 0, wp: 0 });
 
 // ---------------------------------------------------------------- back: out over the sea in front of the city, the nose still glowing
 function carHome(c) {

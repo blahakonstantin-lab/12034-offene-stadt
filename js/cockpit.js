@@ -44,10 +44,10 @@ function cockDraw(c, v, asp, part, steer) {
     gl.uniform3f(p.u.uCX, m[0], m[3], m[6]); gl.uniform3f(p.u.uCY, m[1], m[4], m[7]); gl.uniform3f(p.u.uCZ, m[2], m[5], m[8]); gl.uniform3fv(p.u.uCO, org); gl.uniform3fv(p.u.uHide, q.th.hide); gl.uniform3fv(p.u.uRoof, q.th.roof); gl.uniform3fv(p.u.uThr, q.th.thr); gl.uniform3fv(p.u.uAmbC, q.th.amb); gl.uniform1f(p.u.uDec, q.th.dec); if (p.u.uIn) gl.uniform1f(p.u.uIn, 0); gl.uniform1f(p.u.uOpen, q.open);
     gl.enable(gl.CULL_FACE); drawQueue(p, 0);
     clearQ(); put(t, m, org[0], org[1], org[2], 1, q.col, c.state || 0); queue('ck_mir', t, 0, 1, KIN); if (!q.tall) queue('ck_out', t, 0, 1, KIN); flushQ(); p = R.prog.prop; commonU(p, vp, v.p); gl.uniform1f(p.u.uIn, 0); gl.uniform1f(p.u.uOpen, q.open); drawQueue(p, 0); gl.uniform1f(p.u.uOpen, 0);
-    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); cockQuad(Cock.scr, vp, m, org, [.80, 1.05, .050, .62][R.preset]); gl.disable(gl.BLEND);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); cockQuad(Cock.scr, vp, m, org, [.80, 1.05, .050, .62, .40][R.preset]); gl.disable(gl.BLEND);
   } else {
     put(t, m, org[0], org[1], org[2], 1, WHITE, 0); queue('ck_glass', t, 0, 1, KIN, c.dmg && c.dmg.ck && c.dmg.ck.n ? c.dmg.ck : null); flushQ(); const p = R.prog.glass; commonU(p, vp, v.p); gl.uniform1f(p.u.uIn, 0); gl.uniform1f(p.u.uOpen, q.open); gl.disable(gl.CULL_FACE); R.uo = q.open; drawQueue(p, 1); R.uo = 0; gl.uniform1f(p.u.uOpen, 0);
-    gl.disable(gl.DEPTH_TEST); gl.blendFunc(gl.ONE, gl.ONE); cockQuad(Cock.hud, vp, m, org, [1.3, 1.8, .070, 1.1][R.preset]); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.enable(gl.DEPTH_TEST);
+    gl.disable(gl.DEPTH_TEST); gl.blendFunc(gl.ONE, gl.ONE); cockQuad(Cock.hud, vp, m, org, [1.3, 1.8, .070, 1.1, .7][R.preset]); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.enable(gl.DEPTH_TEST);
   }
 }
 function cockQuad(q, vp, m, org, l) { const gl = G.gl, p = R.prog.screen; gl.useProgram(p.p); gl.uniformMatrix4fv(p.u.uVP, false, vp); gl.uniform3f(p.u.uA, m[0], m[1], m[2]); gl.uniform3f(p.u.uB, m[3], m[4], m[5]); gl.uniform3f(p.u.uC, m[6], m[7], m[8]); gl.uniform3fv(p.u.uO, org); gl.uniform1f(p.u.uL, l); bindTex(p, 'uT', gl.TEXTURE_2D, Cock.tex); gl.disable(gl.CULL_FACE); gl.bindVertexArray(q.v); gl.drawArrays(gl.TRIANGLE_STRIP, 0, q.n); gl.bindVertexArray(null); }

@@ -44,7 +44,7 @@ function helmQueue(P, cam, shadow) { if (!Moto.ok) return; for (const c of Cars.
 // handlebars, tank and gloves as the rider sees them. part 0 opaque, 1 glass
 function bikeDraw(c, v, asp, part) {
   if (part === 2) return; const gl = G.gl, vp = M4.mul(M4.persp(Math.min(v.fovy, asp > 1 ? .95 : 1.32), asp, .06, 60), M4.view(v.p, v.r, v.u, v.f)); clearQ(); queueBike(c, 0, true); flushQ();
-  if (!part) { const p = R.prog.prop; commonU(p, vp, v.p); gl.uniform1f(p.u.uIn, 0); if (p.u.uOpen) gl.uniform1f(p.u.uOpen, 0); gl.enable(gl.CULL_FACE); drawQueue(p, 0); if (Moto.scr && rideKey(c.model) === 'm1') { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); cockQuad(Moto.scr, vp, c.rot, [c.x, c.y, (c.z || 0) + (c.dz || 0) + (c.fly || 0)], [.80, 1.05, .050, .62][R.preset]); gl.disable(gl.BLEND); } }
+  if (!part) { const p = R.prog.prop; commonU(p, vp, v.p); gl.uniform1f(p.u.uIn, 0); if (p.u.uOpen) gl.uniform1f(p.u.uOpen, 0); gl.enable(gl.CULL_FACE); drawQueue(p, 0); if (Moto.scr && rideKey(c.model) === 'm1') { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); cockQuad(Moto.scr, vp, c.rot, [c.x, c.y, (c.z || 0) + (c.dz || 0) + (c.fly || 0)], [.80, 1.05, .050, .62, .40][R.preset]); gl.disable(gl.BLEND); } }
   else { const p = R.prog.glass; commonU(p, vp, v.p); gl.uniform1f(p.u.uIn, 0); if (p.u.uOpen) gl.uniform1f(p.u.uOpen, 0); gl.disable(gl.CULL_FACE); drawQueue(p, 1); }
 }
 function bikeCam(dt, land, fov) {
@@ -54,7 +54,7 @@ function bikeCam(dt, land, fov) {
 
 // ---------------------------------------------------------------- riding
 function bikeGround(c, dt, inf) {
-  const f = fwdOf(c.h), a = inf.ws[0][1], b = inf.ws[2][1], zf = groundZ(c.x + f[0] * a, c.y + f[1] * a), zr = groundZ(c.x + f[0] * b, c.y + f[1] * b), k = 1 - Math.exp(-dt * 16), wild = outOf(c) && !c.down, up = wild && flugJump(c, (zf + zr) / 2, dt); if (!wild) { c.z = lerp(c.z || 0, (zf + zr) / 2, k); c.sf = 1; c.jmp = 0; c.zv = 0; } c.gp = up ? lerp(c.gp || 0, clamp(Math.atan2(c.zv, Math.max(8, Math.abs(c.v))) * .6, -.6, .6), 1 - Math.exp(-dt * 1.6)) : lerp(c.gp || 0, clamp(Math.atan2(zf - zr, a - b), -1.1, 1.1), k); if (wild) landRoll(c, dt, up);
+  const f = fwdOf(c.h), a = inf.ws[0][1], b = inf.ws[2][1], zf = radZ(c, c.x + f[0] * a, c.y + f[1] * a), zr = radZ(c, c.x + f[0] * b, c.y + f[1] * b), k = 1 - Math.exp(-dt * 16), wild = outOf(c) && !c.down, up = wild && flugJump(c, (zf + zr) / 2, dt); if (!wild) { c.z = lerp(c.z || 0, (zf + zr) / 2, k); c.sf = 1; c.jmp = 0; c.zv = 0; } c.gp = up ? lerp(c.gp || 0, clamp(Math.atan2(c.zv, Math.max(8, Math.abs(c.v))) * .6, -.6, .6), 1 - Math.exp(-dt * 1.6)) : lerp(c.gp || 0, clamp(Math.atan2(zf - zr, a - b), -1.1, 1.1), k); if (wild) landRoll(c, dt, up);
   if (c.down) { c.dn = Math.min(1, (c.dn || 0) + dt * 2.3); const q = c.dn * c.dn; c.roll = (c.side || 1) * 1.30 * q; c.dz = .17 * q; c.pitch = c.gp; } else { c.dn = 0; c.pitch = c.gp + (c.pp || 0); c.roll = c.stand ? -.19 : -(c.lean || 0); { const a = c.pp || 0, w = inf.ws[2]; c.dz = Math.abs(a) < .001 ? 0 : a > 0 ? -w[1] * Math.sin(a) + w[2] * (1 - Math.cos(a)) : -Math.sin(a) * .72; } } if (c.fold) c.fold = Math.max(0, c.fold - dt * 2.6); c.rot = carRot(c.h, c.pitch, c.roll); // it turns around the wheel that stays on the ground
 }
 function stepBike(dt) {
@@ -69,7 +69,7 @@ function stepBike(dt) {
   const was = velOf(c); let im = 0; c.vl = 0; for (let i = 0, n = Math.max(1, Math.min(260, Math.ceil(farOut(c.x, c.y) ? 1 : s * dt / .5))), d = dt / n; i < n; i++) { c.h += c.yr * d; const f = fwdOf(c.h); c.x += f[0] * c.v * d; c.y += f[1] * c.v * d; im = Math.max(im, carWalls(c)); if (im) c.vl = 0; } c.spin -= c.v / W.carInfo[c.model].r * dt;
   for (const o of nearCars(c.x, c.y, 13)) { const q = carCar(c, o); if (q > 2 && !o.net) lawHit(o, q); if (q && o.parked && !LooseL.includes(o)) LooseL.push(o); im = Math.max(im, q); }
   if (jet) { skimStep(c); weltWrap(c); tempoStep(c, c.z || 0); if (S.mode !== 'drive') { c.wa = c.ww = c.lean = c.pp = 0; c.dz = 0; return; } }
-  bikeGround(c, dt, W.carInfo[c.model]); peopleClear(c); confine(c, S.x, S.y, -522); c.state = (brk > .05 && c.v > .3 ? 1 : 0) | 2; S.thr = gas; S.brk = brk; S.x = c.x; S.y = c.y; S.z = c.z; Stats.odo += s * dt; look(dt, s > 2);
+  bikeGround(c, dt, W.carInfo[c.model]); peopleClear(c); if (jet && watet(c)) return; confine(c, S.x, S.y, -522); c.state = (brk > .05 && c.v > .3 ? 1 : 0) | 2; S.thr = gas; S.brk = brk; S.x = c.x; S.y = c.y; S.z = c.z; Stats.odo += s * dt; look(dt, s > 2);
   if (im > 1.2 && S.time > (S.hitT || 0)) { sndCrash(im); S.shake = Math.min(.5, im * .04); S.hitT = S.time + .35; jobBump(im * 1.3); } if (im > (dmgOn() ? 6.5 : 14) * (sp.tough || 1)) bikeFall(c, im, was);
 }
 

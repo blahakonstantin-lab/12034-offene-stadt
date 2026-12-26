@@ -21,7 +21,7 @@ function flugJump(c, zz, dt) { // moves the car up and down; true while the whee
   return false;
 }
 function landGround(c, dt, inf) {
-  const ch = Math.cos(c.h), sh = Math.sin(c.h), z = []; for (let i = 0; i < 4; i++) { const w = inf.ws[i]; z.push(groundZ(c.x + ch * w[0] - sh * w[1], c.y + sh * w[0] + ch * w[1])); }
+  const ch = Math.cos(c.h), sh = Math.sin(c.h), z = []; for (let i = 0; i < 4; i++) { const w = inf.ws[i]; z.push(radZ(c, c.x + ch * w[0] - sh * w[1], c.y + sh * w[0] + ch * w[1])); }
   const zz = (z[0] + z[1] + z[2] + z[3]) / 4, L = inf.ws[0][1] - inf.ws[2][1], T = inf.ws[1][0] - inf.ws[0][0], p = clamp(Math.atan2((z[0] + z[1] - z[2] - z[3]) / 2, L), -1.1, 1.1), r = clamp(Math.atan2((z[0] + z[2] - z[1] - z[3]) / 2, T), -1, 1), up = flugJump(c, zz, dt), k = 1 - Math.exp(-dt * 15);
   if (c.fold) c.fold = Math.max(0, c.fold - dt * 2.6); if (up) { c.gp = lerp(c.gp || 0, clamp(Math.atan2(c.zv, Math.max(8, Math.abs(c.v))) * .55 * Math.sign(c.v || 1), -.6, .5), 1 - Math.exp(-dt * 1.4)); c.gr = lerp(c.gr || 0, 0, 1 - Math.exp(-dt * .8)); } else { c.gp = lerp(c.gp || 0, p, k); c.gr = lerp(c.gr || 0, r, k); }
   c.pitch = c.gp + clamp(c.pp || 0, -.07, .07); c.roll = c.gr + clamp(c.rr || 0, -.07, .07); if (c.dmg) { c.roll += c.dmg.sag[0]; c.pitch += c.dmg.sag[1]; } c.rot = carRot(c.h, c.pitch, c.roll); landRoll(c, dt, up);

@@ -22,7 +22,7 @@ function hubTab(t) {
 // ---------------------------------------------------------------- map: a tapped place
 function spotShow() {
   const p = Big.pick, b = $('spotTaxi'); show('spotGo', !!p && !p.job); show('spotTaxi', !!p); if (!p) { text('spotT', 'Tippe auf die Karte'); text('spotA', 'Setz ein Ziel oder nimm ein Taxi dorthin.'); icon('spotI', 'flag'); return; }
-  const d = Math.hypot(p.x - S.x, p.y - S.y) || 0, c = Math.max(10, Math.round(d / 20)); p.cost = S.credits >= c ? c : 0; text('spotT', p.name); text('spotA', (p.note ? p.note + ', ' : '') + dist(p)); icon('spotI', p.icon); b.textContent = p.cost ? 'Taxi für ' + p.cost : 'Taxi, gratis';
+  const d = Math.hypot(p.x - S.x, p.y - S.y) || 0, c = Math.max(10, Math.round(d / 20)); p.cost = S.credits >= c ? c : 0; text('spotT', p.name); text('spotA', (p.note ? p.note + ', ' : '') + dist(p)); icon('spotI', p.icon); if (p.tief) p.cost = 0; b.textContent = p.tief ? 'Hintauchen' : p.cost ? 'Taxi für ' + p.cost : 'Taxi, gratis';
 }
 // a free place to stand near a point
 function standNear(x, y) { for (let r = 0; r < 60; r += 1.5) for (let k = 0; k < (r ? 12 : 1); k++) { const a = k / 12 * 6.283 + r, p = { x: x + Math.cos(a) * r, y: y + Math.sin(a) * r }; if (!isLand(p.x, p.y) || onRoad(p.x, p.y) && p.y > -462 && r < 40) continue; const q = { ...p }; if (!collide(q, .5, floorZ(q.x, q.y) + .5) && !nearCars(p.x, p.y, 6).some(c => Math.hypot(c.x - p.x, c.y - p.y) < 2.6)) return p; } return { x: S.x, y: S.y }; }
@@ -32,11 +32,12 @@ function taxiTo(p) {
   if (Race.on && !Race.mine) { hubClose(); toast('Im Rennen wird selbst gefahren', 3.5); return; }
   if (Law.stars) { hubClose(); toast('Kein Taxi hält, solange dich die Polizei jagt'); return; }
   if (Coup.s === 7) { hubClose(); toast('Kein Taxi nimmt dich mit der Beute mit. Fahr selbst zum Versteck!', 4); return; }
+  if (p.tief) { tiefHin(p.tief); return; }
   if (R.space || S.mode === 'space') spaceLeave();
   if (S.car && (Math.abs(S.car.v) > 3 || aloft(S.car))) { hubClose(); toast(aloft(S.car) ? 'Erst landen, dann kommt das Taxi' : 'Erst anhalten, dann kommt das Taxi'); return; } S.credits -= p.cost || 0; Save.set('credits', S.credits); hubClose(); sndDoor();
   fade(() => { if (S.car) { const c = S.car; c.v = c.vl = 0; c.mine = false; c.left = true; c.state = 0; if (c.glide || c.plane) parkFlyer(c); settle(c); S.car = null; S.mode = 'walk'; } const q = standNear(p.x, p.y); goTo(q.x, q.y, Math.atan2(-(p.x - q.x), p.y - q.y)); toast('Angekommen: ' + p.name); }, 500);
 }
-function goTo(x, y, yaw) { S.deck = null; S.roof = S.fall = false; S.chute = 0; S.x = x; S.y = y; S.z = groundZ(x, y); S.vx = S.vy = S.vz = 0; S.air = false; if (isFinite(yaw)) S.yaw = yaw; S.pitch = 0; trafficInit(x, y); peopleInit(x, y, R.q.men); R.cubeInit = false; R.expoInit = false; R.shKey = ''; Job.route = null; hud(); }
+function goTo(x, y, yaw) { if (S.mode === 'dive') { S.mode = 'walk'; diveWeg(); } S.deck = null; S.roof = S.fall = false; S.chute = 0; S.x = x; S.y = y; S.z = groundZ(x, y); S.vx = S.vy = S.vz = 0; S.air = false; if (isFinite(yaw)) S.yaw = yaw; S.pitch = 0; trafficInit(x, y); peopleInit(x, y, R.q.men); R.cubeInit = false; R.expoInit = false; R.shKey = ''; Job.route = null; hud(); }
 
 // ---------------------------------------------------------------- jobs
 const svg = i => '<svg><use href="#i-' + i + '"/></svg>', esc = t => t.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);

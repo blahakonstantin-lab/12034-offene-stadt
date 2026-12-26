@@ -6,6 +6,9 @@ const ORTE = [
   { id: 'laden', name: 'Offene Häuser', note: 'Hotel, Club, Spielhalle, Café: geh hinein', x: 152.4, y: -416.4, yaw: .12, haus: true },
   { id: 'strand', name: 'Strand', note: 'Sand, Meer und Jetskis', x: 46, y: -486, yaw: -2.2 },
   { id: 'steg', name: 'Bootsverleih', note: 'Boote und Jetskis mieten am Bootssteg', x: 86, y: -508, yaw: 3.14, sea: true },
+  { id: 'tauch', name: 'Tauchbasis', note: 'Ausrüstung gratis, das Riff liegt vor der Tür', x: 81.5, y: -499.5, yaw: 2.36, tauch: true },
+  { id: 'wrack', name: 'Wrack der Aurora', note: 'Tauchgang zum gesunkenen Dampfer', x: -618, y: -799, yaw: .656, meer: true, tief: [-9.2, -.04] },
+  { id: 'tempel', name: 'Versunkener Tempel', note: 'Säulen und Schätze in 35 Metern Tiefe', x: 247, y: -1712, yaw: 3.06, meer: true, tief: [-31, -.05] },
   { id: 'auto', name: 'Autohaus', note: 'Autos ansehen, Probe fahren und kaufen', x: -352, y: -487, yaw: -1.57, markt: true },
   { id: 'yacht', name: 'Yachthafen', note: 'Yachten kaufen, Leuchtturm besteigen', x: -365, y: -567, yaw: 3.0, markt: true },
   { id: 'fisch', name: 'Fischmarkt', note: 'Der alte Platz am Meer', x: 58, y: -340, yaw: 2.6 },
@@ -37,7 +40,7 @@ const ORTE = [
   { id: 'rad', name: 'Ringstation', note: 'Gärten in einem Rad im All', space: 'ring', port: true },
   { id: 'mond', name: 'Mond', note: 'Hüpfen und Mondauto fahren', space: 'moon', port: true }
 ];
-const ortReady = o => !(o.port && Port.state !== 2) && !(o.site && Site.state !== 2) && !(o.sea && Sea.state !== 2) && !(o.markt && Markt.state !== 2) && !(o.luft && Luft.state !== 2) && !(o.boote && Boote.state !== 2) && !(o.heli && Heli.state !== 2) && !(o.flott && Flott.state !== 2) && !(o.haus && Haus.state !== 2) && !(o.insel && !Insel.on) && !(o.gold && GF.state !== 2) && !(o.flug && FH.state !== 2);
+const ortReady = o => !(o.port && Port.state !== 2) && !(o.site && Site.state !== 2) && !(o.sea && Sea.state !== 2) && !(o.markt && Markt.state !== 2) && !(o.luft && Luft.state !== 2) && !(o.boote && Boote.state !== 2) && !(o.heli && Heli.state !== 2) && !(o.flott && Flott.state !== 2) && !(o.haus && Haus.state !== 2) && !(o.insel && !Insel.on) && !(o.gold && GF.state !== 2) && !(o.flug && FH.state !== 2) && !(o.tauch && Basis.state !== 2) && !(o.meer && RF.state !== 2);
 function ortHere() { if (S.mode === 'float') return 'station'; if (Ufo.hall) return Ufo.hall === 'ufo' ? 'ufo' : 'rad'; if (R.space === 'moon') return 'mond'; if (R.space || S.mode === 'space') return ''; let b = '', bd = 130; for (const o of ORTE) if (!o.space) { const d = Math.hypot(o.x - S.x, o.y - S.y); if (d < bd) { bd = d; b = o.id; } } return b; }
 function orteShow() {
   const h = ortHere(); text('orteN', Tor.via ? 'Wohin führt das Tor? Tippe auf einen Ort und du kommst dort heraus.' : 'Tippe auf einen Ort und du bist sofort dort. Dein Auto kommt mit.');
@@ -57,6 +60,7 @@ function travel(o) {
   if (!ortReady(o)) { text('orteN', o.name + ' wird geladen, einen Moment noch …'); if (travel.o === o) return; travel.o = o; ortHolt(o).then(() => { const w = travel.o === o; travel.o = null; if (w && Hub.on && ortReady(o)) travel(o); else if (w && Hub.on) text('orteN', o.name + ' lässt sich gerade nicht laden.'); }); return; }
   if (Coup.s === 7) { hubClose(); toast('Mit der Beute reist du nicht einfach so weiter. Fahr zum Versteck!', 4.5); return; } if (Coup.s > 1) coupAus('Du hast den Coup abgebrochen');
   const out = torExit(o); hubClose(); sndWarp(); if (o.space) { spaceTrip(o.space); return; }
+  if (o.tief) { fade(() => tauchReise(o), 420); return; }
   fade(() => {
     ltEnde(); if (R.space || S.mode === 'space' || S.mode === 'float') spaceLeave(); const c = S.car, own = c && (c.glide && c.own && !c.boat || c.plane && c.own && c.plane.hover), take = own || c && c.model && !c.rover && !c.glide && !c.plane && !c.boat && S.mode !== 'fall'; if (c && !take) { putAway(c); S.car = null; } if (!take) { S.car = null; S.mode = 'walk'; }
     if (take && !own) { settle(c); c.v = c.vl = c.yr = 0; const i = W.carInfo[c.model], p = (o.insel ? landSpot : roadSpot)(o.x, o.y, (i.hl - i.back) / 2, i.hw); Object.assign(c, { x: p.x, y: p.y, h: p.h, z: groundZ(p.x, p.y), sa: 0, steer: 0 }); c.rot = carRot(c.h, 0, 0); S.mode = 'drive'; goTo(p.x, p.y, p.h); S.lookY = S.lookP = 0; S.cy = undefined; }
@@ -100,7 +104,7 @@ function planShow(same) {
 }
 function planSet(k, v) { Plan[k] = v; Save.set('plan', Plan); planShow(); }
 function planStart() {
-  if (R.space || S.mode === 'space' || S.mode === 'float') { text('planA', 'Hier oben gibt es keine Pakete. Reise zuerst zurück in die Stadt.'); sndBuzz(); return; } if (Plan.where === 'hafen' && Port.state !== 2) { text('planA', 'Der Flughafen wird noch geladen. Versuch es in ein paar Sekunden noch einmal.'); sndBuzz(); return; }
+  if (S.mode === 'dive') { text('planA', 'Hier unten gibt es keine Pakete. Tauch erst auf.'); sndBuzz(); return; } if (R.space || S.mode === 'space' || S.mode === 'float') { text('planA', 'Hier oben gibt es keine Pakete. Reise zuerst zurück in die Stadt.'); sndBuzz(); return; } if (Plan.where === 'hafen' && Port.state !== 2) { text('planA', 'Der Flughafen wird noch geladen. Versuch es in ein paar Sekunden noch einmal.'); sndBuzz(); return; }
   const o = planJob || planMake(), q = o.stops[0]; planJob = null; takeJob({ kind: o.kind, a: o.a, b: q, limit: q.limit, pay: q.pay, d: o.d }); Object.assign(Job, { own: true, stops: o.stops, k: 0, n: o.n, law: o.law, sum: 0, first: true }); jobText(); hubClose(); sndInfo(); bigMsg('Mission gestartet', o.n > 1 ? o.n + ' Pakete, ' + kronen(o.pay) + ' Münzen' : kronen(o.pay) + ' Münzen', 3);
 }
 function bindOrte() {

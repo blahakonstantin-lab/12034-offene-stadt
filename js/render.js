@@ -270,11 +270,11 @@ function cloudDraw(vp, cam, f, r, u, tx, ty) { const gl = G.gl, p = R.prog.cloud
 
 // ---------------------------------------------------------------- one frame. v = {p, f, r, u, fovy, near}, hooks: dyn, cockpit
 function renderFrame(v, hooks, dt) {
-  if (R.space && R.prog.orbit) { renderSpace(v, hooks, dt); return; }
+  if (R.space && R.prog.orbit) { renderSpace(v, hooks, dt); return; } Tief.on = false; if (tiefUnter(v.p)) { if (!Tief.war) { Tief.war = true; R.cface = 0; } renderTief(v, hooks, dt); return; } if (Tief.war) { Tief.war = false; R.cface = 0; }
   const gl = G.gl, w = R.w, h = R.h, asp = w / h, ty = Math.tan(v.fovy / 2), tx = ty * asp; R.stats.draws = 0; R.stats.tris = 0; R.pix = 2 * ty / h; R.frame++;
   FX.waveOn = false; FX.mirOn = 0; fxLamps(v.p); natGrow(v.p); shadowPass(v.p, v.f, hooks.dyn); if (!R.q.lazy || !R.cubeInit || R.frame % 2) cubePass(hooks.cubePos || v.p, hooks.dyn);
   if (hooks.cockpit) hooks.cockpit(v, asp, 2); mirrorPass(v, hooks, asp); wavePlan(v.p);
-  const vp = M4.mul(M4.persp(v.fovy, asp, .22, R.farZ = 14000 + 2 * Math.max(0, v.p[2] - 900)), M4.view(v.p, v.r, v.u, v.f)), P = frustum(vp); R.vp = vp;
+  const vp = M4.mul(M4.persp(v.fovy, asp, R.nearZ = S.mode === 'dive' ? .13 : .22, R.farZ = 14000 + 2 * Math.max(0, v.p[2] - 900)), M4.view(v.p, v.r, v.u, v.f)), P = frustum(vp); R.vp = vp;
   gl.bindFramebuffer(gl.FRAMEBUFFER, R.ms ? R.ms.f : R.hdr.f); gl.viewport(0, 0, w, h); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true); gl.disable(gl.BLEND); gl.clearDepth(1); gl.clear(gl.DEPTH_BUFFER_BIT);
   if (hooks.cockpit) { gl.depthRange(0, .02); hooks.cockpit(v, asp, 0); gl.depthRange(.02, 1); }
   // props and vehicles first (they cover a lot of expensive ground)
