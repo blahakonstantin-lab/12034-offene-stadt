@@ -1,0 +1,62 @@
+// The rocket car leaves the air: the climb into orbit, its own wheels on the moon, the fall back through the atmosphere, and a walk outside in a space suit.
+'use strict';
+const OBEN = 24000, MONDG = 1.62; // height at which the picture changes to the orbit; weight on the moon
+const jetCar = c => !!(c && c.model && c.fuel !== undefined && SPEC[c.model].boost);
+const schiffN = c => !c ? '' : c.ufo ? 'UFO' : c.model ? SPEC[c.model].name : 'Raumgleiter', schiffI = c => c && c.ufo ? 'ufo' : c && c.model ? isBike(c) ? 'moto' : 'car' : 'rocket';
+const gelandet = c => Object.assign(c, { hover: false, land: false, out: false, lift: 0, fold: 0, fly: 0, vz: 0, dz: 0, v: 0, vl: 0, yr: 0, pitch: 0, roll: 0, gp: 0, gr: 0, pp: 0, lean: 0, wa: 0, ww: 0, sa: 0, steer: 0, boost: 0, burn: 0, burns: false, rauf: 0, jmp: 0, zv: 0, zl: undefined, down: false });
+
+// ---------------------------------------------------------------- up: by hand with the rocket, or the car does it alone
+Acts.unshift(() => { const c = S.car; if (S.mode !== 'fly' || !c || !c.hover || !jetCar(c) || c.taucht) return null; if (R.space === 'moon') return c.fly - moonZ(c.x, c.y) > 14 ? { icon: 'rocket', t: 'Ins Weltall', n: 'Weg vom Mond', f: moonLeave } : null; if (c.rauf) return { icon: 'x', t: 'Abbrechen', n: kronen(Math.round(c.fly)) + ' m hoch', f: () => { c.rauf = 0; } }; return c.fly > 120 && !c.land && !Law.stars && Probe.c !== c ? { icon: 'rocket', t: 'Ins Weltall', n: 'Rakete voll auf', f: () => raufAn(c) } : null; });
+function raufAn(c) { c.rauf = 1; c.land = c.out = false; Guard.quiet(spaceLoad()); bigMsg('Ins Weltall', 'Festhalten', 2.4); sndBoost(); S.shake = .3; }
+// above the air: hands over to the orbit; what is not allowed up there stays below
+function allOben(c) {
+  if (S.fading) return; const nein = Law.stars ? 'Mit der Polizei im Nacken geht es nicht ins All.' : Probe.c === c ? 'Auf der Probefahrt bleibst du auf der Erde.' : Race.on && !Race.mine ? 'Erst das Rennen, dann das All.' : '';
+  if (nein || !R.prog.orbit || !R.prog.moon) { c.fly = OBEN; c.vz = Math.min(0, c.vz); if (nein) c.rauf = 0; else Guard.quiet(spaceLoad()); if (S.time > (c.top || 0)) { c.top = S.time + 8; toast(nein || 'Das Weltall wird vorbereitet, gleich geht es weiter', 5); } return; }
+  fadeOn(() => { if (siteBusy()) siteStop(); orbitIn(c); }, 420);
+}
+function orbitIn(c) {
+  S.mode = 'space'; Sp.stage = 'orbit'; Sp.t = 0; Sp.h = .014; Sp.glow = 0; Sp.moon = .045; Sp.wall = 0; spaceOn('orbit'); imAll(c); place(c, [O[0] - 70, O[1] + 760, -60], [-.35, -1, .10], [0, 0, 1]); c.vel = [-14, -40, 4]; c.sp = c.v = 42; S.lookY = S.lookP = 0; S.cy = undefined; show('toast', false); hud(); bigMsg('Im Weltall', 'Flieg zu einer Station oder zum Mond', 4.5); jobText();
+}
+const imAll = c => Object.assign(c, { hover: false, land: false, out: false, lift: 0, rauf: 0, fold: 1, z: 0, dz: 0, vz: 0, wa: 0, ww: 0, lean: 0, pp: 0, steer: 0, boost: 0, burn: 0, state: 2, wy: 0, wp: 0 });
+
+// ---------------------------------------------------------------- back: out over the sea in front of the city, the nose still glowing
+function carHome(c) {
+  spaceOff(); Sp.stage = ''; Sp.moon = .045; if (!Cars.list.includes(c)) Cars.list.push(c); S.car = c; S.mode = 'fly'; Object.assign(gelandet(c), { x: 118, y: -3300, z: 0, fly: 2250, h: .035, v: 235, vz: -90, hover: true, fold: 1, pitch: -.3, glut: 1, sink: 1, mine: true, left: false, fuel: 1, tl: undefined }); c.rot = carRot(c.h, c.pitch, 0); S.x = c.x; S.y = c.y; S.cy = undefined; S.lookY = S.lookP = 0; hud(); rocketInit(); jobText(); setTimeout(() => bigMsg('Zurück auf der Erde', 'Vor dir liegt die Stadt', 4.5), 700);
+}
+// taken out of space by a journey, a taxi, the garage: the car waits in a street in the middle of the city
+function autoHeim(c, drin) {
+  const i = W.carInfo[c.model], p = roadSpot(9.6, 23, (i.hl - i.back) / 2, i.hw); Object.assign(gelandet(c), { x: p.x, y: p.y, h: p.h, z: groundZ(p.x, p.y), mine: drin, left: !drin, state: 0 }); c.rot = carRot(c.h, 0, 0); if (!Cars.list.includes(c)) Cars.list.push(c); if (drin) { S.car = c; S.mode = 'drive'; S.x = c.x; S.y = c.y; S.z = c.z; }
+}
+
+// ---------------------------------------------------------------- driving on the moon: a sixth of the weight, long jumps, dust that falls without air
+function mondStaub(c, f, n, k) { const r = [f[1], -f[0]], i = W.carInfo[c.model], hw = i.bike ? .1 : i.hw * .8; for (let j = 0; j < n; j++) { const s = j & 1 ? 1 : -1; puff([c.x + r[0] * s * hw + f[0] * i.back * .8, c.y + r[1] * s * hw + f[1] * i.back * .8, c.z + .1], [-f[0] * c.v * .4 * k + (Math.random() - .5) * 2 * k, -f[1] * c.v * .4 * k + (Math.random() - .5) * 2 * k, 1.1 + Math.random() * 1.6 * k], .14, .62 * k, 1.8, .28, [.34, .33, .32]); const w = Sp.puffs[Sp.puffs.length - 1]; if (w) { w.g = MONDG; w.drag = 0; w.z0 = c.z - .1; } } }
+function stepMond(dt) {
+  const c = S.car, k = In.keys, sp = SPEC[c.model], inf = W.carInfo[c.model], e = q => 1 - Math.exp(-dt * q), jet = jetCar(c), gas = clamp(In.gas + (k.KeyW || k.ArrowUp ? 1 : 0), 0, 1), brk = clamp(In.brake + (k.KeyS || k.ArrowDown ? 1 : 0), 0, 1), st = clamp(In.steer + In.arrow + (k.KeyA || k.ArrowLeft ? 1 : 0) - (k.KeyD || k.ArrowRight ? 1 : 0), -1, 1), boost = jet ? burn(c, dt) : 0, auf = !(c.jmp > 0), s = Math.abs(c.v);
+  if (auf) c.v += (gas * 6.4 * clamp(1.1 - Math.pow(Math.max(0, c.v) / 25, 2), 0, 1) - brk * (c.v > .3 ? 8.5 : 3) - c.v * .10 - Math.sign(c.v) * (gas || brk || boost > .1 ? 0 : .7)) * dt; c.v += boost * 15 * clamp(1.1 - Math.pow(Math.max(0, c.v) / 58, 2), 0, 1) * dt; if (!gas && !brk && s < .1 && boost < .05) c.v = 0; c.v = clamp(c.v, -5, 62); c.vl = 0;
+  c.steer = lerp(c.steer || 0, st * .52 * Math.sqrt(steerK()) / (1 + s * .06), e(4.5)); c.yr = lerp(c.yr || 0, auf ? clamp(c.v * Math.tan(c.steer) / (inf.ws[0][1] - inf.ws[2][1]), -1.5, 1.5) : st * .25, e(auf ? 9 : 1.2)); c.h += c.yr * dt; const f = fwdOf(c.h), q = { x: c.x + f[0] * c.v * dt, y: c.y + f[1] * c.v * dt };
+  for (const [a, b, r] of [[-46, 34, 8.4], [-35.3, 34, 3], [-55.8, 36.5, 5]]) { const dx = q.x - O[0] - a, dy = q.y - O[1] - b, d = Math.hypot(dx, dy), n = r + 1.6; if (d < n && c.z < 9) { q.x += dx / d * (n - d); q.y += dy / d * (n - d); if (s > 4 && S.time > (S.hitT || 0)) { sndCrash(s * .4); S.shake = .2; S.hitT = S.time + .4; } c.v *= .7; } }
+  { const o = Sp.rover, dx = q.x - o.x, dy = q.y - o.y, d = Math.hypot(dx, dy); if (d < 3.1 && d > .01) { q.x += dx / d * (3.1 - d); q.y += dy / d * (3.1 - d); c.v *= .85; } } if (Math.hypot(q.x - O[0], q.y - O[1]) > Moon.R - 4) { c.v *= Math.exp(-dt * 5); if (S.time > (Sp.edge || 0)) { Sp.edge = S.time + 9; toast('Weiter draußen wird es zu steil. Dreh um.', 3); } } confine(q, c.x, c.y, -522); c.x = q.x; c.y = q.y;
+  // wheels follow the ground until it falls away faster than the car does
+  const ch = Math.cos(c.h), sh = Math.sin(c.h), z = inf.ws.map(w => moonZ(c.x + ch * w[0] - sh * w[1], c.y + sh * w[0] + ch * w[1])), zz = (z[0] + z[1] + z[2] + z[3]) / 4, L = inf.ws[0][1] - inf.ws[2][1], T = Math.max(.5, inf.ws[1][0] - inf.ws[0][0]), p = clamp(Math.atan2((z[0] + z[1] - z[2] - z[3]) / 2, L), -.9, .9), ro = inf.bike ? 0 : clamp(Math.atan2((z[0] + z[2] - z[1] - z[3]) / 2, T), -.8, .8); if (c.zl === undefined) { c.zl = c.z = zz; c.zv = 0; } const vt = clamp((zz - c.zl) / Math.max(dt, .004), -26, 26), zf = c.z + (c.zv || 0) * dt - .5 * MONDG * dt * dt; c.zl = zz;
+  if (zf > zz + .015) { c.z = zf; c.zv -= MONDG * dt; if (!c.jmp) { c.jx = c.x; c.jy = c.y; } c.jmp = (c.jmp || 0) + dt; c.gp = lerp(c.gp || 0, clamp(Math.atan2(c.zv, Math.max(6, s)) * .5, -.5, .5), e(.9)); c.gr = lerp(c.gr || 0, 0, e(.7)); }
+  else { if (c.jmp > .35) { sndHit(300, .3, .3); S.shake = Math.max(S.shake || 0, Math.min(.25, -(c.zv || 0) * .04)); mondStaub(c, f, R.q.small ? 8 : 16, 1.5); const d = Math.hypot(c.x - c.jx, c.y - c.jy); if (c.jmp > 1.6 && d > 14) toast('Sprung auf dem Mond: ' + Math.round(d) + ' m weit, ' + c.jmp.toLocaleString('de-AT', { maximumFractionDigits: 1 }) + ' s geflogen', 3); } c.jmp = 0; c.z = lerp(c.z + vt * dt, zz, .5); if (c.z < zz) c.z = zz; c.zv = lerp(c.zv || 0, vt, e(22)); c.gp = lerp(c.gp || 0, p, e(12)); c.gr = lerp(c.gr || 0, ro, e(12)); }
+  c.lean = inf.bike ? lerp(c.lean || 0, clamp(st * .34 * sstep(1, 9, s), -.4, .4), e(4)) : 0; c.fold = Math.max(0, (c.fold || 0) - dt * 2.6); c.pitch = c.gp; c.roll = c.gr - (inf.bike ? c.lean : 0); c.rot = carRot(c.h, c.pitch, c.roll); c.spin -= c.v / (inf.r || .34) * dt; c.state = 2 | (brk > .05 ? 1 : 0); c.ax = c.ay = 0;
+  if (auf && s > 3 && Math.random() < dt * 34) mondStaub(c, f, 2, 1); puffStep(dt); S.thr = Math.max(gas, boost); S.brk = brk; S.x = c.x; S.y = c.y; S.z = c.z; look(dt, s > 2);
+}
+Acts.unshift(() => R.space === 'moon' && S.mode === 'drive' && S.car && S.car.model ? { icon: 'rocket', t: 'Abheben', n: 'Ins All', f: moonLeave } : null);
+
+// ---------------------------------------------------------------- outside in a space suit: hold on to nothing, small jets carry you
+const Raus = { on: false, c: null };
+function aussteigen() { // opens the door in orbit
+  const c = S.car; if (Sp.stage !== 'orbit' || S.fading) return;
+  fadeOn(() => { const m = c.rot, d = c.ufo ? 7 : c.model ? 2.2 : 4.4; Raus.on = true; Raus.c = c; c.vel = [0, 0, 0]; c.sp = c.v = 0; c.boost = c.burn = 0; S.car = null; S.mode = 'float'; Sp.stage = 'raus'; S.x = c.x - m[0] * d; S.y = c.y - m[3] * d; S.z = c.fly - m[6] * d + .3; S.yaw = c.h - .9; S.pitch = 0; S.v3 = [-m[0] * .5, -m[3] * .5, -m[6] * .5]; sndDoor(); R.cubeInit = R.expoInit = false; hud(); bigMsg('Im Raumanzug', 'Du schwebst frei. Komm zurück zum Fahrzeug, um einzusteigen.', 5); }, 320);
+}
+function einsteigen() { fadeOn(() => { const c = Raus.c; Raus.on = false; Raus.c = null; S.car = c; S.mode = 'space'; Sp.stage = 'orbit'; S.lookY = S.lookP = 0; sndDoor(); R.cubeInit = R.expoInit = false; hud(); }, 320); }
+const rausD = () => Raus.c ? Math.hypot(S.x - Raus.c.x, S.y - Raus.c.y, S.z - Raus.c.fly) : 1e9;
+Acts.unshift(() => S.mode === 'float' && Raus.on && Raus.c ? rausD() < (Raus.c.ufo ? 12 : 7.5) ? { icon: schiffI(Raus.c), t: 'Einsteigen', n: schiffN(Raus.c), f: einsteigen } : { icon: 'rocket', t: 'Zurückholen', n: Math.round(rausD()) + ' m bis zum Fahrzeug', f: () => { Raus.zug = 1; sndLift(true); } } : null);
+function stepRaus(dt) { // free flight of the astronaut; the stations are solid, the vehicle too
+  S.yaw -= In.dx * .0042; S.pitch = clamp(S.pitch - In.dy * .0036, -1.5, 1.5); const k = In.keys, mx = clamp(In.mx + (k.KeyD ? 1 : 0) - (k.KeyA ? 1 : 0), -1, 1), my = clamp(In.my + (k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown ? 1 : 0), -1, 1), up = clamp(In.up + (k.Space ? 1 : 0) - (k.ShiftLeft || k.KeyC ? 1 : 0), -1, 1), cp = Math.cos(S.pitch), f = [-Math.sin(S.yaw) * cp, Math.cos(S.yaw) * cp, Math.sin(S.pitch)], r = [Math.cos(S.yaw), Math.sin(S.yaw), 0], v = S.v3, c = Raus.c, still = !(mx || my || up);
+  for (let i = 0; i < 3; i++) v[i] = (v[i] + (f[i] * my + r[i] * mx + (i === 2 ? up : 0)) * 7.5 * dt) * Math.exp(-dt * (still ? .55 : .32)); if (Raus.zug) { const d = [c.x - S.x, c.y - S.y, c.fly - S.z], l = Math.hypot(...d); if (l < 6.5 || !still) Raus.zug = 0; else for (let i = 0; i < 3; i++) v[i] = lerp(v[i], d[i] / l * Math.min(16, l * .7), 1 - Math.exp(-dt * 2)); }
+  let q = [S.x + v[0] * dt, S.y + v[1] * dt, S.z + v[2] * dt]; const w = stationHit(q, .6) || stationHit2(q); if (w) { q = w; for (let i = 0; i < 3; i++) v[i] *= -.3; sndHit(300, .08, .12); } if (c) { const m = c.rot, d = [q[0] - c.x, q[1] - c.y, q[2] - c.fly - (c.ufo ? 1.2 : .7)], l = [0, 1, 2].map(i => d[0] * m[i] + d[1] * m[3 + i] + d[2] * m[6 + i]), R3 = c.ufo ? [5.4, 5.4, 2.6] : c.model ? isBike(c) ? [.9, 1.5, 1.2] : [1.5, 2.8, 1.3] : [3.4, 8.4, 2.8], n = Math.hypot(l[0] / R3[0], l[1] / R3[1], l[2] / R3[2]); if (n < 1 && n > .01) { const g = (1 / n - 1) * Math.min(1, dt * 14); q = [0, 1, 2].map(i => q[i] + (m[i * 3] * l[0] + m[i * 3 + 1] * l[1] + m[i * 3 + 2] * l[2]) * g); for (let i = 0; i < 3; i++) v[i] *= Math.exp(-dt * 5); } }
+  const D = Math.hypot(q[0] - c.x, q[1] - c.y, q[2] - c.fly); if (D > 420) { const g = 420 / D; q = [c.x + (q[0] - c.x) * g, c.y + (q[1] - c.y) * g, c.fly + (q[2] - c.fly) * g]; if (S.time > (Sp.edge || 0)) { Sp.edge = S.time + 9; toast('Weiter reicht die Luft im Anzug nicht. Tippe auf „Zurückholen“.', 4); } } S.x = q[0]; S.y = q[1]; S.z = q[2]; S.spd = Math.hypot(...v); Sp.h = lerp(Sp.h, .32, 1 - Math.exp(-dt * .16));
+}

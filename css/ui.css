@@ -141,7 +141,7 @@ body:not(.touch) .touchonly,.touch .keysonly,.touch #ask kbd{display:none!import
 .canfly.touch #lift{display:grid}#lift svg{width:2.2rem;height:1.9rem}#lift span{font-weight:700;font-size:.86rem;line-height:1}#lift:active{background:var(--w);color:var(--n)}
 #boost svg{width:2rem;height:2rem}#boost span{font-weight:700;font-size:.8rem;line-height:1}
 #boost.on{color:var(--y)}#boost.dry{color:rgba(255,255,255,.55)}
-body:not(.touch) #boost{bottom:1.1rem;right:1.1rem}body:not(.touch).canfly #lift{display:grid;bottom:1.1rem;right:6.4rem}
+body:not(.touch) #boost{bottom:1.1rem;right:1.1rem}body:not(.touch).canfly #lift{display:grid;bottom:1.1rem;right:6.4rem}body:not(.touch).canfly #ask{right:11.9rem}
 body:not(.touch) #nav{top:auto;bottom:1rem;left:1rem;width:9.5rem}body:not(.touch) #radar{width:9.5rem;height:9.5rem}body:not(.touch) #plate{order:-1;max-width:14rem;font-size:1.16rem}
 body:not(.touch) #task{left:1rem;top:1rem}
 body:not(.touch) #side{display:none}
@@ -156,7 +156,7 @@ body:not(.touch) #side{display:none}
 .touch[data-mode=fly]:not(.upright) #gauge{display:grid;bottom:auto;top:.7rem}
 .upright.touch #gauge{left:1.2rem;transform:none;bottom:8.4rem;width:auto;justify-content:start}
 body.upright:not(.touch) #gauge{left:auto;right:1.2rem;transform:none;bottom:7rem;min-width:0;justify-content:end}body.upright:not(.touch)[data-mode=space] #gauge,body.upright:not(.touch)[data-mode=fly].cockpit #gauge{top:auto}body.upright:not(.touch) #toast{top:5.6rem}body.upright:not(.touch) #task{top:1rem;max-width:calc(100% - 13.4rem)}
-.upright.touch[data-mode=fly] #gauge{top:auto;grid-template-columns:auto;gap:.1rem 0}.upright.touch[data-mode=fly] #ask{bottom:14.2rem}.upright.touch[data-mode=space] #gauge{bottom:auto}.upright.touch[data-mode=space]:not(.rocket) #ask{bottom:5.9rem}
+.upright.touch[data-mode=fly] #gauge{top:auto;grid-template-columns:auto;gap:.1rem 0}.upright.touch[data-mode=fly] #ask{bottom:14.2rem}.upright.touch[data-mode=space] #gauge{bottom:auto;grid-template-columns:auto;gap:.1rem 0}.upright.touch[data-mode=float] #ask{bottom:10.4rem}.upright.touch[data-mode=space]:not(.rocket) #ask{bottom:5.9rem}
 .slim:not([data-mode=walk]) #purse{display:none}.slim #task{max-width:14rem}
 
 /* the hub */

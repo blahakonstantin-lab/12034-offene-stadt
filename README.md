@@ -30,10 +30,10 @@ Browser, ohne Installation, auf dem Handy und am Computer.
 - **Autohaus:** 27 Autos und vier Motorräder ansehen, umlackieren, Probe fahren, kaufen und wieder verkaufen, vom Kleinstwagen über Monstertruck, Feuerwehr und Stretchlimousine bis zum Rennwagen
 - **Grafik wie im Film:** Lichtstrahlen, Bodennebel, weiche Schatten, echte Wellen, Spiegelungen, Lichtnetze im Wasser, Pflanzen im Wind, Neonlicht, Kleinkram auf den Straßen; jeder Effekt lässt sich in den Einstellungen schalten
 - **Fotokamera:** Spiel anhalten, zoomen, scharf stellen, Farbstimmung wählen, Foto sichern
-- **Das Raketenauto:** beschleunigt ohne Grenze, gleitet übers Meer, hebt ab und fährt einmal um die ganze Welt. Es ist mit einem Geheimcode gesichert.
+- **Das Raketenauto:** beschleunigt ohne Grenze, gleitet übers Meer, hebt ab, fliegt bis ins Weltall und fährt über den Mond. Es ist mit einem Geheimcode gesichert.
 - **Selbst fliegen:** Flugzeuge auf der Flughafeninsel und in Goldfelden, Gleiter und UFOs
 - **Raketenplatz:** Rakete starten und zuschauen oder selbst mitfliegen
-- **Weltall:** Raumstation, Ringstation, UFO-Station und der Mond mit Mondauto
+- **Weltall:** Raumstation, Ringstation, UFO-Station und der Mond mit Mondauto, dazu Ausflüge im Raumanzug
 - **Hub-Tore:** Geh oder fahr hindurch und du bist in einem anderen Stadtteil
 - **Codes:** Im Shop kannst du geheime Codes einlösen, für Münzen, Autos und Überraschungen. Beim Eingeben sieht man nur Punkte.
 - **Online mit Freunden:** zusammen in derselben Stadt fahren, beieinander mitfahren, um die Wette rasen
