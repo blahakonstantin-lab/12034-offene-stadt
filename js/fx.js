@@ -20,10 +20,11 @@ const FXL = [
   ['Material', [
     ['fein', 'Feine Oberflächen', 'Normal mapping, roughness map', 'Stoff, Holz, Stein und Lack bekommen Struktur', 2, 1, true]]]
 ];
+const fxImmer = q => q[0] === 'bloom' || !!R.q.dep && (q[0] === 'ruhig' || q[0] === 'zug'); // effects that the simplest level has as well
 const FX = {
   on: {}, k: {}, tier: 2, list: FXL.flatMap(g => g[1]), n: 0, L: new Float32Array(32), C: new Float32Array(24), lamps: [], mirZ: null, look: 'auto',
   init() { // what the player chose, otherwise what the device can take
-    const s = Save.get('fx', {}) || {}, l = R.q.fxl === undefined ? 1 : R.q.fxl; for (const q of this.list) { this.on[q[0]] = s[q[0]] === undefined ? l >= q[4] : !!s[q[0]]; if (q[5] && !(R.q.fx > 1)) this.on[q[0]] = false; this.k[q[0]] = clamp(Save.get('fxk.' + q[0], .5), 0, 1); } this.look = Save.get('look2', 'film'); if (!(R.q.fx > 0)) for (const q of this.list) if (q[0] !== 'bloom') this.on[q[0]] = false; this.tier = Save.get('fxt', 2);
+    const s = Save.get('fx', {}) || {}, l = R.q.fxl === undefined ? 1 : R.q.fxl; for (const q of this.list) { this.on[q[0]] = s[q[0]] === undefined ? l >= q[4] : !!s[q[0]]; if (q[5] && !(R.q.fx > 1)) this.on[q[0]] = false; this.k[q[0]] = clamp(Save.get('fxk.' + q[0], .5), 0, 1); } this.look = Save.get('look2', 'kueste'); if (!(R.q.fx > 0)) for (const q of this.list) if (!fxImmer(q)) this.on[q[0]] = false; this.tier = Save.get('fxt', 2);
   },
   set(id, v) { this.on[id] = v; if (v && this.tier < 2) { this.tier = 2; this.s0 = 0; Save.set('fxt', 2); } const s = Save.get('fx', {}) || {}; s[id] = v; Save.set('fx', s); R.shKey = ''; },
   has(id) { return !!this.on[id]; },
@@ -123,6 +124,7 @@ function fxPost(v, cock) {
 
 // ---------------------------------------------------------------- the look of the whole picture
 const LOOKS = {
+  kueste: ['Küste', 'Goldenes Licht, rosa und türkise Schatten', [.47, .47, .58, .55], [.98, .70, .46, .34], [1.08, 1.06, .006, 0]],
   film: ['Klar', 'Die Farben, wie sie sind', [.5, .5, .5, 0], [.5, .5, .5, 0], [1, 1, 0, 0]],
   kino: ['Kino', 'Türkise Schatten, warmes Licht', [.36, .52, .58, .75], [.92, .66, .36, .30], [.96, 1.08, 0, .010]],
   neon: ['Neon', 'Violett und Pink, kräftig', [.46, .36, .72, .70], [.95, .46, .72, .34], [1.18, 1.06, .012, .016]],

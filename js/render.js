@@ -105,7 +105,7 @@ async function usePreset(i) {
 function resize(w, h) {
   const gl = G.gl; if (R.w === w && R.h === h && R.hdr) return; R.w = w; R.h = h;
   const kill = t => { if (t) { gl.deleteTexture(t.t); gl.deleteFramebuffer(t.f); } };
-  kill(R.hdr); (R.chain || []).forEach(kill); kill(R.aa); R.aa = null;
+  kill(R.hdr); (R.chain || []).forEach(kill); kill(R.aa); R.aa = null; filmSize();
   if (R.ms) { gl.deleteRenderbuffer(R.ms.c); gl.deleteRenderbuffer(R.ms.d); gl.deleteFramebuffer(R.ms.f); R.ms = null; }
   if (R.dep) { gl.deleteRenderbuffer(R.dep); R.dep = null; } if (R.depT) { gl.deleteTexture(R.depT); gl.deleteFramebuffer(R.hdrC); R.depT = null; }
   R.hdr = target(w, h, gl.RGBA16F, gl.RGBA, gl.HALF_FLOAT);
@@ -116,8 +116,7 @@ function resize(w, h) {
     gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, c); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, d);
     if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE) R.ms = { f, c, d }; else R.q.msaa = 0;
   }
-  if (!R.ms) R.aa = target(w, h, gl.RGBA16F, gl.RGBA, gl.HALF_FLOAT);
-  if (R.q.fx > 0) { // depth as a picture, for everything that looks at the finished frame
+  if (R.q.fx > 0 || R.q.dep) { // depth as a picture, for everything that looks at the finished frame
     R.depT = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, R.depT); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, w, h); texParams(gl.TEXTURE_2D, gl.NEAREST, gl.NEAREST, gl.CLAMP_TO_EDGE); gl.bindFramebuffer(gl.FRAMEBUFFER, R.hdr.f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, R.depT, 0); R.hdrC = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, R.hdrC); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, R.hdr.t, 0);
   } else if (!R.ms) { R.dep = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, R.dep); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, w, h); gl.bindFramebuffer(gl.FRAMEBUFFER, R.hdr.f); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, R.dep); }
   R.chain = []; let a = w >> 1, b = h >> 1; for (let i = 0; i < 6 && Math.min(a, b) > 3; i++) { R.chain.push(target(a, b, gl.RGBA16F, gl.RGBA, gl.HALF_FLOAT)); a >>= 1; b >>= 1; }
@@ -206,7 +205,7 @@ function commonU(P, vp, cam) {
   const gl = G.gl, u = P.u, s = PRESET[R.preset], L = R.li; gl.useProgram(P.p); R.cu = [vp, cam];
   gl.uniformMatrix4fv(u.uVP, false, vp); gl.uniform3fv(u.uCam, cam); if (u.uSun) gl.uniform3fv(u.uSun, R.sun); if (u.uSunE) gl.uniform3fv(u.uSunE, L.sunE); if (u.uFogA) gl.uniform3fv(u.uFogA, R.fogA); if (u.uFogS) gl.uniform3fv(u.uFogS, R.fogS); if (u.uStreet) gl.uniform3fv(u.uStreet, R.street);
   if (u.uSH) gl.uniform3fv(u.uSH, L.sh); if (u.uFogP) gl.uniform4f(u.uFogP, s.fog[0] * R.fogDensity * (Tun.tele ? .3 : 1), s.fog[1], R.preset === 2 ? 1 : 0, R.wet); if (u.uRoom) gl.uniform4fv(u.uRoom, s.room); if (u.uMisc) gl.uniform4f(u.uMisc, R.time % 7200, R.pix, R.hl || 0, L.sunE[0] > 0 ? 1 : 0);
-  if (u.uHall) { gl.uniform4fv(u.uHall, R.hall || [0, 0, 0, 0]); gl.uniform2fv(u.uHallP, R.hallP || [0, 0]); }
+  if (u.uJf) gl.uniform1f(u.uJf, R.jit ? R.frame % 16 * 5.588 : 0); if (u.uHall) { gl.uniform4fv(u.uHall, R.hall || [0, 0, 0, 0]); gl.uniform2fv(u.uHallP, R.hallP || [0, 0]); }
   if (u.uHLp) { gl.uniform3fv(u.uHLp, R.hlp || [0, 0, -99]); gl.uniform3fv(u.uHLd, R.hld || [0, 1, 0]); } if (u.uPanoMax) gl.uniform1f(u.uPanoMax, R.sk.max); if (u.uGndMax) gl.uniform1f(u.uGndMax, L.gnd); if (u.uBias) gl.uniform1f(u.uBias, .00002); if (u.uFacMax) gl.uniform1f(u.uFacMax, L.fac); if (u.uShM) gl.uniformMatrix4fv(u.uShM, false, R.shM);
   bindTex(P, 'uPano', gl.TEXTURE_2D, R.L.pano); bindTex(P, 'uGnd', gl.TEXTURE_2D, R.L.gnd); bindTex(P, 'uLN', gl.TEXTURE_2D, Insel.tN || R.black); bindTex(P, 'uLD', gl.TEXTURE_2D, Insel.tD || R.white); if (u.uLand) gl.uniform1f(u.uLand, Insel.on && !R.space ? 1 : 0); bindTex(P, 'uEnv', gl.TEXTURE_CUBE_MAP, R.cube[R.ci]); bindTex(P, 'uShT', gl.TEXTURE_2D, R.shD.t);
   bindTex(P, 'uFA', gl.TEXTURE_2D_ARRAY, R.FA); bindTex(P, 'uFB', gl.TEXTURE_2D_ARRAY, R.FB); bindTex(P, 'uSA', gl.TEXTURE_2D_ARRAY, R.SA); bindTex(P, 'uSB', gl.TEXTURE_2D_ARRAY, R.SB); bindTex(P, 'uFac', gl.TEXTURE_2D, R.L.fac); bindTex(P, 'uRooms', gl.TEXTURE_2D, R.rooms); bindTex(P, 'uLA', gl.TEXTURE_2D, R.LA); bindTex(P, 'uLB', gl.TEXTURE_2D, R.LB); bindTex(P, 'uSign', gl.TEXTURE_2D, R.signT);
@@ -273,7 +272,7 @@ function renderFrame(v, hooks, dt) {
   if (R.space && R.prog.orbit) { renderSpace(v, hooks, dt); return; } Tief.on = false; if (tiefUnter(v.p)) { if (!Tief.war) { Tief.war = true; R.cface = 0; } renderTief(v, hooks, dt); return; } if (Tief.war) { Tief.war = false; R.cface = 0; }
   const gl = G.gl, w = R.w, h = R.h, asp = w / h, ty = Math.tan(v.fovy / 2), tx = ty * asp; R.stats.draws = 0; R.stats.tris = 0; R.pix = 2 * ty / h; R.frame++;
   FX.waveOn = false; FX.mirOn = 0; fxLamps(v.p); natGrow(v.p); shadowPass(v.p, v.f, hooks.dyn); if (!R.q.lazy || !R.cubeInit || R.frame % 2) cubePass(hooks.cubePos || v.p, hooks.dyn);
-  if (hooks.cockpit) hooks.cockpit(v, asp, 2); mirrorPass(v, hooks, asp); wavePlan(v.p);
+  if (hooks.cockpit) hooks.cockpit(v, asp, 2); mirrorPass(v, hooks, asp); wavePlan(v.p); filmStart();
   const vp = M4.mul(M4.persp(v.fovy, asp, R.nearZ = S.mode === 'dive' ? .13 : .22, R.farZ = 14000 + 2 * Math.max(0, v.p[2] - 900)), M4.view(v.p, v.r, v.u, v.f)), P = frustum(vp); R.vp = vp;
   gl.bindFramebuffer(gl.FRAMEBUFFER, R.ms ? R.ms.f : R.hdr.f); gl.viewport(0, 0, w, h); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true); gl.disable(gl.BLEND); gl.clearDepth(1); gl.clear(gl.DEPTH_BUFFER_BIT);
   if (hooks.cockpit) { gl.depthRange(0, .02); hooks.cockpit(v, asp, 0); gl.depthRange(.02, 1); }
@@ -295,20 +294,20 @@ function renderFrame(v, hooks, dt) {
   if (hooks.cockpit) { gl.depthRange(0, .02); hooks.cockpit(v, asp, 1); gl.depthRange(0, 1); }
   frameEnd(dt, v, !!hooks.cockpit);
 }
-function frameEnd(dt, v, cock) { // resolve, bloom, exposure, grade
+function frameEnd(dt, v, cock, w2) { // resolve, bloom, exposure, grade
   const gl = G.gl, w = R.w, h = R.h; gl.depthMask(true); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE); gl.disable(gl.DEPTH_TEST); gl.depthRange(0, 1);
-  if (R.ms) { gl.bindFramebuffer(gl.READ_FRAMEBUFFER, R.ms.f); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, R.hdr.f); gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.COLOR_BUFFER_BIT | (R.depT && v ? gl.DEPTH_BUFFER_BIT : 0), gl.NEAREST); if (R.depT && v && !R.depOk) { R.depOk = 1; if (gl.getError()) { R.q.fx = 0; gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.COLOR_BUFFER_BIT, gl.NEAREST); for (const q of FX.list) FX.on[q[0]] = q[0] === 'bloom'; FX.ready = false; } } if (gl.invalidateFramebuffer) gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER, [gl.COLOR_ATTACHMENT0, gl.DEPTH_ATTACHMENT]); }
-  if (v) { fxPost(v, cock); dofPass(v); } post(dt, v);
+  if (R.ms) { gl.bindFramebuffer(gl.READ_FRAMEBUFFER, R.ms.f); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, R.hdr.f); gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.COLOR_BUFFER_BIT | (R.depT && (v || w2) ? gl.DEPTH_BUFFER_BIT : 0), gl.NEAREST); if (R.depT && v && !R.depOk) { R.depOk = 1; if (gl.getError()) { R.q.fx = 0; Film.ready = false; gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.COLOR_BUFFER_BIT, gl.NEAREST); for (const q of FX.list) FX.on[q[0]] = q[0] === 'bloom'; FX.ready = false; } } if (gl.invalidateFramebuffer) gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER, [gl.COLOR_ATTACHMENT0, gl.DEPTH_ATTACHMENT]); }
+  if (v) { nassPass(v, cock); fxPost(v, cock); dofPass(v); } post(dt, v, filmPass(v || w2, cock, dt, v ? R.nearZ : .12, R.farZ));
 }
 
-function post(dt, v) {
-  const gl = G.gl, s = PRESET[R.preset]; gl.bindVertexArray(R.fvao); let p = R.prog.down; gl.useProgram(p.p); let src = R.hdr;
+function post(dt, v, pic) {
+  const gl = G.gl, s = PRESET[R.preset]; gl.bindVertexArray(R.fvao); let p = R.prog.down; gl.useProgram(p.p); let src = pic;
   R.chain.forEach((c, i) => { gl.bindFramebuffer(gl.FRAMEBUFFER, c.f); gl.viewport(0, 0, c.w, c.h); bindTex(p, 'uT', gl.TEXTURE_2D, src.t); gl.uniform4f(p.u.uA, 1 / src.w, 1 / src.h, i ? 0 : s.ex, 40 / s.ex); gl.drawArrays(gl.TRIANGLES, 0, 3); src = c; });
   // exposure
   const a = R.ex[R.exi], b = R.ex[1 - R.exi]; p = R.prog.expo; gl.useProgram(p.p); gl.bindFramebuffer(gl.FRAMEBUFFER, b.f); gl.viewport(0, 0, 1, 1); bindTex(p, 'uT', gl.TEXTURE_2D, R.chain[Math.min(3, R.chain.length - 1)].t); bindTex(p, 'uP', gl.TEXTURE_2D, a.t); gl.uniform4f(p.u.uA, s.ex * (R.bright || 1) * (Foto.on ? Math.pow(2, Foto.ev) : 1), s.ref * (R.dark || 1) * (Foto.on ? Math.pow(2, Foto.ev) : 1), R.expoInit ? 1 - Math.exp(-dt * 1.6) : 1, s.lim || 4.2); gl.drawArrays(gl.TRIANGLES, 0, 3); R.exi = 1 - R.exi; R.expoInit = true;
   p = R.prog.up; gl.useProgram(p.p); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); for (let i = R.chain.length - 1; i > 0; i--) { const c = R.chain[i], d = R.chain[i - 1]; gl.bindFramebuffer(gl.FRAMEBUFFER, d.f); gl.viewport(0, 0, d.w, d.h); bindTex(p, 'uT', gl.TEXTURE_2D, c.t); gl.uniform4f(p.u.uA, 1 / c.w, 1 / c.h, .8, 0); gl.drawArrays(gl.TRIANGLES, 0, 3); } gl.disable(gl.BLEND);
-  let pic = R.hdr; if (R.aa && R.prog.aa) { p = R.prog.aa; gl.useProgram(p.p); gl.bindFramebuffer(gl.FRAMEBUFFER, R.aa.f); gl.viewport(0, 0, R.w, R.h); bindTex(p, 'uT', gl.TEXTURE_2D, R.hdr.t); bindTex(p, 'uB', gl.TEXTURE_2D, R.chain[0].t); bindTex(p, 'uE', gl.TEXTURE_2D, R.ex[R.exi].t); gl.drawArrays(gl.TRIANGLES, 0, 3); pic = R.aa; }
-  p = R.prog.final; gl.useProgram(p.p); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, gl.canvas.width, gl.canvas.height); bindTex(p, 'uT', gl.TEXTURE_2D, pic.t); bindTex(p, 'uB', gl.TEXTURE_2D, R.chain[0].t); bindTex(p, 'uE', gl.TEXTURE_2D, R.ex[R.exi].t); lookU(p, v); gl.uniform4f(p.u.uA, s.bloom / 3.2 * FX.amt('bloom', .35, 2.3), .22, (R.frame % 61) / 61, .22); gl.uniform3fv(p.u.uWB, s.wb); if (p.u.uSp) gl.uniform3f(p.u.uSp, .5, .5, .17 * (R.rush || 0)); gl.uniform4f(p.u.uG, s.grade[0], s.grade[1], s.grade[2], R.fade || 0); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  if (!R.ms && !Film.on && R.prog.aa) { R.aa = R.aa || target(R.w, R.h, gl.RGBA16F, gl.RGBA, gl.HALF_FLOAT); p = R.prog.aa; gl.useProgram(p.p); gl.bindFramebuffer(gl.FRAMEBUFFER, R.aa.f); gl.viewport(0, 0, R.w, R.h); bindTex(p, 'uT', gl.TEXTURE_2D, pic.t); bindTex(p, 'uB', gl.TEXTURE_2D, R.chain[0].t); bindTex(p, 'uE', gl.TEXTURE_2D, R.ex[R.exi].t); gl.drawArrays(gl.TRIANGLES, 0, 3); pic = R.aa; }
+  p = R.prog.final; gl.useProgram(p.p); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, gl.canvas.width, gl.canvas.height); bindTex(p, 'uT', gl.TEXTURE_2D, pic.t); bindTex(p, 'uB', gl.TEXTURE_2D, R.chain[0].t); bindTex(p, 'uE', gl.TEXTURE_2D, R.ex[R.exi].t); lookU(p, v); gl.uniform4f(p.u.uA, s.bloom / 3.2 * FX.amt('bloom', .35, 2.3), .22, (R.frame % 61) / 61, Film.on ? .42 : .22); gl.uniform3fv(p.u.uWB, s.wb); if (p.u.uSp) gl.uniform3f(p.u.uSp, .5, .5, .17 * (R.rush || 0) * (Film.zieht ? .35 : 1)); gl.uniform4f(p.u.uG, s.grade[0], s.grade[1], s.grade[2], R.fade || 0); gl.drawArrays(gl.TRIANGLES, 0, 3);
 }
 
 // step(name) is called before every part; it lets the page breathe and notes how far the start got

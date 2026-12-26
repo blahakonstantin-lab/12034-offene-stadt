@@ -28,7 +28,7 @@ Browser, ohne Installation, auf dem Handy und am Computer.
 - **Fallschirm:** aus jedem Flugzeug und von jedem Dach springen und den Zielkreis am Strand treffen
 - **Raketenmotorrad:** Raketenschub, ausklappbare Flügel, fliegt über die Stadt
 - **Autohaus:** 27 Autos und vier Motorräder ansehen, umlackieren, Probe fahren, kaufen und wieder verkaufen, vom Kleinstwagen über Monstertruck, Feuerwehr und Stretchlimousine bis zum Rennwagen
-- **Grafik wie im Film:** Lichtstrahlen, Bodennebel, weiche Schatten, echte Wellen, Spiegelungen, Lichtnetze im Wasser, Pflanzen im Wind, Neonlicht, Kleinkram auf den Straßen; jeder Effekt lässt sich in den Einstellungen schalten
+- **Grafik wie im Film:** ruhiges Bild ohne Flimmern, Bewegungsunschärfe bei Tempo, nasse Straßen, in denen sich Häuser und Neon spiegeln, goldene Küsten-Farbstimmung, Lichtstrahlen, Bodennebel, weiche Schatten, echte Wellen, Spiegelungen, Lichtnetze im Wasser, Pflanzen im Wind, Neonlicht, Kleinkram auf den Straßen; jeder Effekt lässt sich in den Einstellungen schalten
 - **Fotokamera:** Spiel anhalten, zoomen, scharf stellen, Farbstimmung wählen, Foto sichern
 - **Das Raketenauto:** beschleunigt ohne Grenze, gleitet übers Meer, taucht bis in die Tiefsee, hebt ab, fliegt bis ins Weltall und fährt über den Mond. Es ist mit einem Geheimcode gesichert.
 - **Unterwasserwelt:** Korallenriff, Wrack der Aurora, versunkener Tempel, Tangwald und heiße Quellen, dazu 14 Tierarten vom Clownfisch bis zum Buckelwal und zwölf versteckte Schatztruhen; auch der Bergsee lässt sich betauchen
@@ -179,6 +179,7 @@ Gebäude, Autos, Menschen und Flugzeuge sind eigene Modelle, Marken und Namen si
 | `js/` | Spiel und Engine, der Start ist in `js/boot.js` |
 | `a/` | Modelle, Licht und Texturen |
 | `css/`, `f/` | Aussehen der Menüs und Schriften |
+| `js/film.js`, `js/fx.js` | Ruhiges Bild, Bewegungsunschärfe, Spiegelungen und alle anderen Effekte |
 | `js/net.js`, `js/race.js`, `js/ride.js` | Online: Verbindung, Rennen, Mitfahren |
 | `js/tief.js`, `js/riff.js`, `js/tiere.js` | Unter Wasser: Meeresboden und Licht, Riff, Tiere |
 | `js/taucher.js`, `js/tauchen.js` | Taucher mit Ausrüstung, tauchendes Raketenauto |

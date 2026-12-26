@@ -12,7 +12,7 @@ uniform float uPanoMax, uGndMax, uFacMax, uBias;
 uniform sampler2D uPano, uGnd, uLN;uniform float uLand; // uLN: slope of the island, shadow line of its mountains, open sky; uLand: island is there
 uniform samplerCube uEnv;
 uniform sampler2DShadow uShT;
-uniform mat4 uShM;
+uniform mat4 uShM;uniform float uJf; // number of the picture while js/film.js settles the grain
 #ifdef FX
 uniform vec4 uFx,uFy; // edge light, skin, fine structure, cloud shadows; soft shadows, caustics, waves, mirror
 #ifdef FXH
@@ -59,7 +59,7 @@ float sunVis(vec3 P,vec3 N,float baked){
   if(uFx.w>0.)baked*=cloudS(P.xy);
 #endif
   float n=float(textureSize(uShT,0).x),tx=124./n,nl=clamp(dot(N,uSun),0.,1.);vec4 s=uShM*vec4(P+N*tx*(.55+1.5*(1.-nl)),1.);float e=max(abs(s.x),abs(s.y));float f=smoothstep(.80,.98,e);if(f>=1.)return baked;
-  vec3 q=s.xyz*.5+.5;q.z-=tx*.00055+uBias;float a=ign(gl_FragCoord.xy)*6.2832;mat2 R=mat2(cos(a),sin(a),-sin(a),cos(a))*(1.5/n);
+  vec3 q=s.xyz*.5+.5;q.z-=tx*.00055+uBias;float a=ign(gl_FragCoord.xy+uJf)*6.2832;mat2 R=mat2(cos(a),sin(a),-sin(a),cos(a))*(1.5/n);
   float v=0.;
 #ifdef FXH
   if(uFy.x>.5)v=softS(q,N,n,a);else
@@ -282,9 +282,9 @@ void main(){
   vec3 Nm=normalize(T*nt.x+B*nt.y+N);
   float vis=uMisc.w>=0.&&dot(N,uSun)>0.?sunVis(vP,N,N.z>.5?lm.a:lm.a):0.;
   vec3 Es=uSunE*max(dot(Nm,uSun),0.)*vis;vec3 E=lm.rgb*(ao*(N.z>.5?1.:.75))+Es/PI+headE(vP,Nm);if(night>.5)E+=vec3(.0050,.0062,.0085)*ao*(lay>2.5&&lay<3.5?1.5:.5); // a little light of the evening sky, even under trees
-  vec3 c=alb*E+sunSpec(Nm,V,max(ro,.05),vec3(.04))*uSunE*vis*(.35+.65*wt);
-  float nv=max(dot(Nm,V),0.);float F=.04+.96*pow(1.-nv,5.)*(wt>0.?1.:(1.-ro)*.8);if(wt>0.||dist<60.){vec3 R=reflect(-V,normalize(mix(Nm,N,pud*.9)));R.z=abs(R.z);vec3 rf=envR(R,vP,dist*.8,wt>0.?mix(.42,.03,pud):ro);c=mix(c,rf,sat(F*(wt>0.?mix(.55,1.,pud)*gw:.35)));if(uMisc.z>0.)c+=vec3(0);}
-  oC=vec4(fog(c+em,vP),1.);
+  vec3 c=alb*E+sunSpec(Nm,V,max(ro,.05),vec3(.04))*uSunE*vis*(.35+.65*wt);float spg=0.; // how much it mirrors, for js/film.js
+  float nv=max(dot(Nm,V),0.);float F=.04+.96*pow(1.-nv,5.)*(wt>0.?1.:(1.-ro)*.8);if(wt>0.||dist<60.){vec3 R=reflect(-V,normalize(mix(Nm,N,pud*.9)));R.z=abs(R.z);vec3 rf=envR(R,vP,dist*.8,wt>0.?mix(.42,.03,pud):ro);float mir=sat(F*(wt>0.?mix(.55,1.,pud)*gw:.35));c=mix(c,rf,mir);if(wt>0.&&sw<=0.)spg=mir*.96;}
+  oC=vec4(fog(c+em,vP),1.-spg);
 }`;
 
 // ================================================================== props, trees, vehicles
@@ -334,7 +334,7 @@ vec3 spotE(vec3 P,vec3 N){vec3 s=vec3(0);for(int i=0;i<6;i++){if(i>=uSpN)break;v
 #ifdef CABIN
 // inside a car: sun through the windows from an own small shadow map, daylight by baked window visibility, reflections only where a ray finds a window
 uniform mat4 uCabM;uniform sampler2DShadow uShC;uniform vec3 uCX,uCY,uCZ,uCO,uHide,uRoof,uThr,uAmbC;uniform float uDec;
-float cabVis(vec3 P,vec3 N){vec4 s=uCabM*vec4(P+N*.0030,1.);vec3 q=s.xyz*.5+.5;float a=ign(gl_FragCoord.xy)*6.2832;mat2 R=mat2(cos(a),sin(a),-sin(a),cos(a))*(1.6/float(textureSize(uShC,0).x));return .25*(texture(uShC,vec3(q.xy+R*vec2(.6,.25),q.z))+texture(uShC,vec3(q.xy+R*vec2(-.6,-.25),q.z))+texture(uShC,vec3(q.xy+R*vec2(-.25,.7),q.z))+texture(uShC,vec3(q.xy+R*vec2(.25,-.7),q.z)));}
+float cabVis(vec3 P,vec3 N){vec4 s=uCabM*vec4(P+N*.0030,1.);vec3 q=s.xyz*.5+.5;float a=ign(gl_FragCoord.xy+uJf)*6.2832;mat2 R=mat2(cos(a),sin(a),-sin(a),cos(a))*(1.6/float(textureSize(uShC,0).x));return .25*(texture(uShC,vec3(q.xy+R*vec2(.6,.25),q.z))+texture(uShC,vec3(q.xy+R*vec2(-.6,-.25),q.z))+texture(uShC,vec3(q.xy+R*vec2(-.25,.7),q.z))+texture(uShC,vec3(q.xy+R*vec2(.25,-.7),q.z)));}
 float winO(vec3 l,vec3 d,float s){float w=0.;const vec3 n=vec3(0.,.416,.909);float q=dot(n,d);
   if(q>.01){vec3 h=l+d*((.309-dot(n,l))/q);float hw=mix(.735,.580,clamp((h.z+.19)/.36,0.,1.));w=smoothstep(s,-s,abs(h.x)-hw)*smoothstep(-s,s,h.z+.185)*smoothstep(s,-s,h.z-.165);}
   if(abs(d.x)>.01){float t=(sign(d.x)*.73-l.x)/d.x;vec3 h=l+d*t;float k=smoothstep(-s,s,h.z+.18)*smoothstep(s,-s,h.z-.15)*smoothstep(s,-s,h.y-(.69-(h.z+.18)*1.75))*smoothstep(-s,s,h.y+1.1);k*=1.-smoothstep(.07+s,.05-s,abs(h.y+.35));w=max(w,k*step(0.,t));}

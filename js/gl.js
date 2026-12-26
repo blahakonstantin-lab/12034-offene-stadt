@@ -197,7 +197,7 @@ function splitPack(buf, meshes, stride) {
 const M4 = {
   persp(fy, asp, n, f) {
     const t = 1 / Math.tan(fy / 2), m = new Float32Array(16);
-    m[0] = t / asp; m[5] = t; m[10] = (f + n) / (n - f); m[11] = -1; m[14] = 2 * f * n / (n - f);
+    m[0] = t / asp; m[5] = t; m[10] = (f + n) / (n - f); m[11] = -1; m[14] = 2 * f * n / (n - f); if (R.jit) { m[8] = -R.jit[0]; m[9] = -R.jit[1]; } // js/film.js shifts every picture by less than a point
     return m;
   },
   ortho(w, h, n, f) {

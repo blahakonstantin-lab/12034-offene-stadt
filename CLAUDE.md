@@ -36,6 +36,8 @@ Spielen: https://blahakonstantin-lab.github.io/12034-offene-stadt/ (GitHub Pages
 - Helfer: `goTo(x, y, h)`, `travel(ort)`, `addRect`, `addCirc`, `floorAt`, `toast`, `kaufe(n)`, `simulate(dt)`. Letzter Fehler: `Guard.last`.
 - `a/` Modelle und Bilder (klein für Handys in `a/s/`), `css/ui.css` Aussehen, `sw.js` Offline-Liste.
 
+**Bildkette** (`frameEnd` in `js/render.js`): Szene → nasse Straßen (`nassPass`) → Licht und Ecken (`fxPost`) → ruhiges Bild und Bewegungsunschärfe (`filmPass`, `js/film.js`) → Leuchten, Farben. `R.jit` verschiebt jedes Bild um weniger als einen Punkt, nur zwischen `filmStart` und `filmPass`. Der Boden schreibt in den vierten Kanal, wie stark er spiegelt. Neue Körnung in Shadern mit `uJf` würfeln, dann glättet sie sich von selbst. Handys glätten so statt mit MSAA, das spart Speicher.
+
 ## Prüfen
 
 ```bash
@@ -43,6 +45,8 @@ cat $(grep -o 'js/[a-z0-9/]*\.js' index.html) > /tmp/alles.js && node --check /t
 BILDER=/tmp python3 werkzeug/pruef.py     # Bilder: Laptop, Handy quer, Handy hoch. Immer selbst ansehen.
 SCHRITTE="const o = ORTE.find(o => o.id === 'hafen'); await ortHolt(o); travel(o); await new Promise(r => setTimeout(r, 1500))" python3 werkzeug/pruef.py
 ```
+
+`STUFE=low` (mini, low, mid, high) wählt die Grafikstufe, `PORT=8200` erlaubt mehrere Läufe gleichzeitig.
 
 Braucht `pip install playwright` und Chromium (in der Claude-Cloud schon da, nicht neu installieren).
 Neue Funktionen mit echten Tipps ganz durchspielen. Neue Modelle baut `werkzeug/paket.py`.
@@ -58,5 +62,4 @@ Vorher die geänderten Dateien nach Geheimcodes durchsuchen.
 
 ## Offen
 
-- Raketa Zwei beim Hochfliegen am iPhone 13: Absturz wahrscheinlich behoben, noch nicht bestätigt.
 - Nicht mit echten Geräten geprüft: Android, iPad, Online zwischen zwei Haushalten.

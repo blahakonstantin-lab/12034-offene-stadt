@@ -2,8 +2,8 @@
 'use strict';
 // small = the texture set for phones (about a quarter of the memory); far, nah = how far things are drawn and how near they get their finest form; px = points that are really drawn along the longer side at scale 1, maxPx = points of the picture they are stretched to
 const LEVELS = [
-  { id: 'mini', fx: 0, fxl: 0, small: true, msaa: 0, shadow: 1024, cube: 64, cab: 512, pom: 0, hq: false, far: .60, nah: .42, tex: 256, stex: 256, px: 960, maxPx: 1280, scale: .80, maxScale: 1, cars: 26, men: 34 },
-  { id: 'low', fx: 1, fxl: 1, small: true, msaa: 4, shadow: 1024, cube: 128, cab: 512, pom: 1, hq: false, far: .80, nah: .62, tex: 256, stex: 384, px: 1280, maxPx: 1600, scale: .80, maxScale: 1, cars: 38, men: 50 },
+  { id: 'mini', fx: 0, dep: true, fxl: 0, small: true, msaa: 0, shadow: 1024, cube: 64, cab: 512, pom: 0, hq: false, far: .60, nah: .42, tex: 256, stex: 256, px: 960, maxPx: 1280, scale: .80, maxScale: 1, cars: 26, men: 34 },
+  { id: 'low', fx: 1, fxl: 1, small: true, msaa: 0, shadow: 1024, cube: 128, cab: 512, pom: 1, hq: false, far: .80, nah: .62, tex: 256, stex: 384, px: 1280, maxPx: 1600, scale: .80, maxScale: 1, cars: 38, men: 50 },
   { id: 'mid', fx: 2, fxl: 2, small: false, msaa: 4, shadow: 1536, cube: 256, cab: 1024, pom: 2, hq: false, far: 1, nah: 1, tex: 512, stex: 512, px: 1560, maxPx: 1560, scale: .75, maxScale: 1, cars: 46, men: 60 },
   { id: 'high', fx: 2, fxl: 3, small: false, msaa: 4, shadow: 2048, cube: 256, cab: 1024, pom: 2, hq: true, far: 1.15, nah: 1.15, tex: 512, stex: 512, px: 1920, maxPx: 1920, scale: .85, maxScale: 1, cars: 46, men: 78 }
 ];
