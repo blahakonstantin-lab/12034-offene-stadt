@@ -25,7 +25,7 @@ async function naturLoad() {
     neonPlan(); const p = program('staub', VS_STAUB, FS_STAUB, ['FX']); await readyLater(p); if (R.lost) return; R.prog.staub = p; Nat.vao = G.gl.createVertexArray(); Nat.state = 2; R.shKey = '';
   } catch (e) { console.warn('natur', e); Nat.state = 3; }
 }
-function occupied(x, y, r) { for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) { const l = Nat.occ.get(Math.floor(x / 4) + a + ',' + (Math.floor(y / 4) + b)); if (l) for (const q of l) if (Math.hypot(q[0] - x, q[1] - y) < q[2] + r) return true; } return false; }
+function occupied(x, y, r) { if (ltAuf(x, y, r)) return true; for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) { const l = Nat.occ.get(Math.floor(x / 4) + a + ',' + (Math.floor(y / 4) + b)); if (l) for (const q of l) if (Math.hypot(q[0] - x, q[1] - y) < q[2] + r) return true; } return false; }
 // lawns of the two islands and of the harbour: everything that is not paved (same rectangles as in the shader)
 const HARD0 = [[0, -903, 7, 24], [300, -925, 641, 7], [930, -968, 7, 48], [590, -949, 7, 18], [590, -1062, 64, 60], [509, -1092, 21, 13], [118, -899, 93, 18], [0, -1330, 1096, 32], [0, -1225, 1053, 13], [70, -1092, 421, 87], [0, -948, 151, 17], [590, -986, 44, 21], [0, -985, 94, 23]];
 function isleSoft(x, y) {
@@ -83,7 +83,7 @@ function landNat(ci, cj, add, dens) {
   const n = 8, st = NC / n; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
     const gi = ci * n + i, gj = cj * n + j, a = nh(gi, gj, 1), b = nh(gi, gj, 2), d = nh(gi, gj, 4), e = nh(gi, gj, 5), x = (gi + a) * st, y = (gj + b) * st, rot = nh(gi, gj, 3) * 6.283; if (!cityOut(x, y) || !inBox(x, y)) continue; const z = terH(x, y); if (z < SEA - .5 || z > 640) continue;
     const sw = seeZ(x, y); if (sw !== undefined) { const t = sw - z; if (t > .05 && t < .75 && nv2(x * .035, y * .035) > .46 && d < .85 * dens) add('halm0', x, y, z, rot, 1.35 + e * .8, [.085, .130, .035]); continue; }
-    if (roadAt(x, y, 2.3) || bauAt(x, y, .9) || goldWiese(x, y) && (d > .9 || goldHart(x, y, .5))) continue; const wood = densAt(x, y, 0), rock = densAt(x, y, 1), N = terN(x, y, 2);
+    if (roadAt(x, y, 2.3) || bauAt(x, y, .9) || ltAuf(x, y, 1) || goldWiese(x, y) && (d > .9 || goldHart(x, y, .5))) continue; const wood = densAt(x, y, 0), rock = densAt(x, y, 1), N = terN(x, y, 2);
     if (z < .9) { if (z > -1.4 && nv2(x * .05, y * .05 + 9) > .53 && d < .55 * dens) add('halm0', x, y, z, rot, .8 + e * .7, [.13, .16, .05]); else if (z < -1.6 && d < .10) add('muschel', x, y, z + .004, rot, .7 + e, e < .5 ? [1, 1, 1] : [1, .8, .7]); else if (d > .994) add('kokos', x, y, z, rot, 1); continue; }
     if (N[2] < .74 || rock > .62) continue; const G = colAt(x, y, 1.15), hill = z > 330;
     if (wood > .40) { if (d < .10) add('gras0', x, y, z, rot, .7 + e * .5, [.055, .095, .022]); else if (d > .955) add('laub0', x, y, z + .01, rot, 1, e < .5 ? [.42, .24, .08] : [.34, .20, .06]); continue; }

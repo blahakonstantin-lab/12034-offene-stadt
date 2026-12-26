@@ -21,7 +21,7 @@ Object.assign(HOVER, {
 });
 for (const [m, price, type] of [['kolibri', 8000, 'Kleiner Hubschrauber mit Glaskugel'], ['elster', 28000, 'Lufttaxi mit acht leisen Rotoren'], ['falke', 48000, 'Polizeihubschrauber mit Blaulicht und Suchlicht'], ['samariter', 60000, 'Rettungshubschrauber mit Blaulicht'], ['monarch', 120000, 'Luxushubschrauber mit Ledersalon'], ['saebel', 180000, 'Der schnellste: 490 km/h'], ['titan', 220000, 'Transporthubschrauber mit zwei Rotoren'], ['kranich', 260000, 'Löschhubschrauber mit 9000 Litern Wasser'], ['palazzo', 480000, 'Fliegendes Wohnzimmer, 21 Meter lang']]) SHOP.push({ m, k: 'l', air: m, price, type });
 { const L = SHOP.filter(q => q.k === 'l' && q.price).sort((a, b) => a.price - b.price), R0 = SHOP.filter(q => !(q.k === 'l' && q.price)); SHOP.length = 0; const at = R0.findIndex(q => q.k === 'l'); SHOP.push(...(at < 0 ? [...R0, ...L] : [...R0.slice(0, at), ...L, ...R0.slice(at)])); }
-const planeReady = s => !s.neu || (s.pk ? Heli : Luft).state === 2;
+const planeReady = s => !s.neu || !!s.lt || (s.pk ? Heli : Luft).state === 2;
 
 const Heli = { state: 0, H: null, free: null, men: [], seg: [] };
 // what stands on the leaves: aircraft, heading, distance and height of the view in the shop
@@ -82,7 +82,7 @@ function tankStep(c, dt) {
 // ---------------------------------------------------------------- the saloon: the player sits down in the back and the captain flies a round over city and sea
 const ROUND = [[0, -520], [-300, -430], [-420, -120], [-330, 260], [0, 380], [330, 300], [420, 0], [330, -330], [560, -600], [235, -704], [-60, -760], [-360, -640]];
 function salon(c, on) { c.tour = on ? { i: ROUND.reduce((b, p, i) => Math.hypot(p[0] - c.x, p[1] - c.y) < Math.hypot(ROUND[b][0] - c.x, ROUND[b][1] - c.y) ? i : b, 0) } : null; S.cam = 0; S.lookY = S.lookP = 0; S.cy = undefined; sndStep(); R.cubeInit = false; hud(); toast(on ? 'Der Pilot fliegt eine Runde. Schau dich um und genieß die Aussicht.' : 'Du steuerst wieder selbst', on ? 4.5 : 2.5); }
-Acts.unshift(() => { const c = S.car; if (S.mode !== 'fly' || !c || !c.plane || !c.plane.salon || !c.air && !c.tour) return null; return c.tour ? { icon: 'plane', t: 'Ans Steuer', n: c.name, f: () => salon(c, false), high: true } : { icon: 'seat', t: 'In den Salon', n: 'Der Pilot übernimmt', f: () => salon(c, true), high: true }; });
+Acts.unshift(() => { const c = S.car; if (S.mode !== 'fly' || !c || c.taxi || !c.plane || !c.plane.salon || !c.air && !c.tour) return null; return c.tour ? { icon: 'plane', t: 'Ans Steuer', n: c.name, f: () => salon(c, false), high: true } : { icon: 'seat', t: 'In den Salon', n: 'Der Pilot übernimmt', f: () => salon(c, true), high: true }; });
 function tourHelm(c) { // steering of the captain: throttle, turn, climb
   const q = c.tour, p = ROUND[q.i % ROUND.length], d = Math.hypot(p[0] - c.x, p[1] - c.y); if (d < 70) q.i++; const e = angDiff(Math.atan2(-(p[0] - c.x), p[1] - c.y), c.h), g = flyFloor(c).z, f = fwdOf(c.h), a = floorAt(c.x + f[0] * 70, c.y + f[1] * 70, 9e3).z, want = Math.max(150, g + 60, a + 45); return [c.v < 34 * clamp(1.2 - Math.abs(e), .35, 1) ? .8 : 0, clamp(e * 1.6, -1, 1), clamp((want - c.fly) * .12, -1, 1)];
 }

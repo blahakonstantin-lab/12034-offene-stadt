@@ -58,7 +58,7 @@ function travel(o) {
   if (Coup.s === 7) { hubClose(); toast('Mit der Beute reist du nicht einfach so weiter. Fahr zum Versteck!', 4.5); return; } if (Coup.s > 1) coupAus('Du hast den Coup abgebrochen');
   const out = torExit(o); hubClose(); sndWarp(); if (o.space) { spaceTrip(o.space); return; }
   fade(() => {
-    if (R.space || S.mode === 'space' || S.mode === 'float') spaceLeave(); const c = S.car, own = c && (c.glide && c.own && !c.boat || c.plane && c.own && c.plane.hover), take = own || c && c.model && !c.rover && !c.glide && !c.plane && !c.boat && S.mode !== 'fall'; if (c && !take) { putAway(c); S.car = null; } if (!take) { S.car = null; S.mode = 'walk'; }
+    ltEnde(); if (R.space || S.mode === 'space' || S.mode === 'float') spaceLeave(); const c = S.car, own = c && (c.glide && c.own && !c.boat || c.plane && c.own && c.plane.hover), take = own || c && c.model && !c.rover && !c.glide && !c.plane && !c.boat && S.mode !== 'fall'; if (c && !take) { putAway(c); S.car = null; } if (!take) { S.car = null; S.mode = 'walk'; }
     if (take && !own) { settle(c); c.v = c.vl = c.yr = 0; const i = W.carInfo[c.model], p = (o.insel ? landSpot : roadSpot)(o.x, o.y, (i.hl - i.back) / 2, i.hw); Object.assign(c, { x: p.x, y: p.y, h: p.h, z: groundZ(p.x, p.y), sa: 0, steer: 0 }); c.rot = carRot(c.h, 0, 0); S.mode = 'drive'; goTo(p.x, p.y, p.h); S.lookY = S.lookP = 0; S.cy = undefined; }
     else { const e = own ? null : out, q = e || standNear(o.x, o.y); goTo(q.x, q.y, e ? e.yaw : o.yaw); if (own) { Object.assign(c, { x: q.x, y: q.y, h: o.yaw, v: 0, vz: 0, fly: groundZ(q.x, q.y) + (c.plane ? 0 : .37) }); S.mode = 'fly'; if (c.plane) boardHover(c); } }
     hud(); jobText(); bigMsg(o.name, o.note, 3.2);

@@ -100,8 +100,8 @@ function gesperrt(c, q) {
 // ---------------------------------------------------------------- picture, people, map
 const KMIET = { kind: 0, alpha: .5 };
 function mieteQueue(P, cam, shadow, cube) {
-  if (Miete.state !== 2 || R.space || cam[2] > 420) return; const k = R.q.far * (shadow && R.q.small ? .3 : 1), far = (shadow ? 90 : cube ? 120 : 420) * Math.min(1, R.q.far * 1.1);
-  for (const q of Miete.teile) { const d = Math.hypot(q.x - cam[0], q.y - cam[1]) - q.rad; if (d > (q.m === 'mbucht' ? Math.min(130, far) : far) || shadow && q.m === 'mbucht' || !boxIn(P, q.x, q.y, q.z + q.hgt / 2, q.rad, q.rad, q.hgt / 2 + .3)) continue; let l = 0; while (l < q.lod.length && d > q.lod[l] * k) l++; put(TP, q.rot, q.x, q.y, q.z, 1, MIET.col, 0); queue(q.m + (cube || shadow && R.q.small ? q.lod.length : l), TP, 0, 1, KMIET); }
+  if (Miete.state !== 2 || R.space || cam[2] > 900) return; const k = R.q.far * (shadow && R.q.small ? .3 : 1), far = (shadow ? 90 : cube ? 120 : 420) * Math.min(1, R.q.far * 1.1);
+  for (const q of Miete.teile) { const d = Math.hypot(q.x - cam[0], q.y - cam[1]) - q.rad; if (d > (q.m === 'mbucht' ? Math.min(130, far) : q.weit && !shadow && !cube ? q.weit : far) || shadow && q.m === 'mbucht' || !boxIn(P, q.x, q.y, q.z + q.hgt / 2, q.rad, q.rad, q.hgt / 2 + .3)) continue; let l = 0; while (l < q.lod.length && d > q.lod[l] * k) l++; put(TP, q.rot, q.x, q.y, q.z, 1, q.col || MIET.col, 0); queue(q.m + (cube || shadow && R.q.small ? q.lod.length : l), TP, 0, 1, KMIET); }
 }
 function mieteMen(cam) { if (Miete.state !== 2 || R.space) return; for (const q of Miete.leute) { if (Math.hypot(q[0] - cam[0], q[1] - cam[1]) > 70) continue; Men.drivers.push({ x: q[0], y: q[1], z: q[2], rot: carRot(q[3], 0, 0), h: q[3], kind: q[4], seed: q[5], hs: 1, clip: 1, ph: (R.time * .16 + q[5]) % 1 }); } }
 const mietPlan = () => Miete.state !== 2 ? [] : [...MIETORTE.filter(q => q.ok).map(q => ({ x: q.s[0], y: q.s[1], icon: 'key', name: 'Mietwagen ' + q.name, col: PLAN.miet })), ...MIETSTEGE.filter(q => q.ok).map(q => ({ x: q.x, y: q.y, icon: 'boat', name: q.name, col: PLAN.miet }))];

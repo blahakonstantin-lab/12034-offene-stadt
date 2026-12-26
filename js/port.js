@@ -90,6 +90,7 @@ function boardPlane(c) {
   Object.assign(c, { auto: 0, fly: Math.max(0, c.fly) + Math.max(0, c.z || 0), v: 0, vz: 0, thr: 0, pitch: 0, roll: 0, z: 0, state: 2, air: c.fly > .5, stall: 0, up: false }); c.rot = carRot(c.h, 0, 0); if (c.home === undefined) c.home = { x: c.x, y: c.y, h: c.h };
 }
 function stepPlane(dt) {
+  if (S.car.taxi) { ltLauf(dt); return; }
   if (S.car.plane.hover) { stepHover3(dt); return; } if (S.car.trick && trickStep(S.car, dt)) return;
   const c = S.car, s = c.plane, k = In.keys, gas = clamp(In.gas + (k.KeyW || k.ArrowUp ? 1 : 0), 0, 1), brk = clamp(In.brake + (k.KeyS || k.ArrowDown ? 1 : 0), 0, 1), st = clamp(In.steer + In.arrow - In.mx + (k.KeyA || k.ArrowLeft ? 1 : 0) - (k.KeyD || k.ArrowRight ? 1 : 0), -1, 1), up = clamp(In.up + (k.Space ? 1 : 0) - (k.ShiftLeft || k.KeyC ? 1 : 0), -1, 1), g = 9.81;
   if (c.auto) { if (c.auto !== 3 && (Math.abs(st) > .5 || Math.abs(up) > .5)) { c.auto = 0; c.thr = Math.max(c.thr, .45); toast('Du steuerst wieder selbst'); } else { autoStep(c, dt); return; } }

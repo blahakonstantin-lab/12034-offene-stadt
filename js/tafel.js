@@ -13,8 +13,9 @@ function tafelForm(L, W, H, alt) { // four corners each
   const gl = G.gl, d = [], ix = []; L.forEach(([o, u, v, f], i) => { const r = typeof f === 'string' ? TFELD[f] : f, U = [r[0] / W, (r[0] + r[2]) / W], V = [r[1] / H, (r[1] + r[3]) / H]; for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) d.push(o[0] + u[0] * a + v[0] * b, o[1] + u[1] * a + v[1] * b, o[2] + u[2] * a + v[2] * b, U[a > 0 ? 1 : 0], V[b > 0 ? 0 : 1]); ix.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3); });
   const m = alt || { v: gl.createVertexArray(), b: gl.createBuffer(), i: gl.createBuffer() }; gl.bindVertexArray(m.v); gl.bindBuffer(gl.ARRAY_BUFFER, m.b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(d), gl.STATIC_DRAW); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, m.i); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(ix), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 20, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 20, 12); gl.bindVertexArray(null); m.n = ix.length; return m;
 }
+async function tafelProg() { if (R.prog.tafel) return; if (!Tafel.p) Tafel.p = (async () => { const p = program('tafel', VS_TAFEL, FS_TAFEL); await readyLater(p); if (!R.lost) R.prog.tafel = p; })(); await Tafel.p; }
 async function tafelLoad() {
-  if (Tafel.state) return; Tafel.state = 1; const p = program('tafel', VS_TAFEL, FS_TAFEL); await readyLater(p); if (R.lost) return; R.prog.tafel = p; const q = Tafel.q = R.q.small ? .5 : 1; Tafel.c = document.createElement('canvas'); Tafel.c.width = Tafel.c.height = 1024 * q; Tafel.state = 2;
+  if (Tafel.state) return; Tafel.state = 1; await tafelProg(); if (R.lost) return; const q = Tafel.q = R.q.small ? .5 : 1; Tafel.c = document.createElement('canvas'); Tafel.c.width = Tafel.c.height = 1024 * q; Tafel.state = 2;
   for (const [id] of TBILD) loadImage('a/o/' + id + '.webp').then(b => { Tafel.bild[id] = b; Tafel.k = ''; }, () => 0);
 }
 const TGOLD = [[[.655, 0, 3.20], [0, -1.46, 0], [0, 0, 1.035], 'gold'], [[1.145, 0, 3.20], [0, 1.46, 0], [0, 0, 1.035], 'gold']]; // boards in the pavilion of Goldfelden
@@ -43,6 +44,7 @@ function monitorMalen(k) {
 const tafelAn = vp => { const gl = G.gl, p = R.prog.tafel; gl.useProgram(p.p); gl.uniformMatrix4fv(p.u.uVP, false, vp); gl.disable(gl.BLEND); gl.enable(gl.CULL_FACE); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -2); }, tafelAus = () => { const gl = G.gl; gl.disable(gl.POLYGON_OFFSET_FILL); gl.disable(gl.CULL_FACE); gl.enable(gl.BLEND); gl.bindVertexArray(null); };
 function tafelZeig(m, t, r, o, b) { const gl = G.gl, p = R.prog.tafel; gl.uniformMatrix3fv(p.u.uR, true, r); gl.uniform3f(p.u.uO, o[0], o[1], o[2]); gl.uniform1f(p.u.uB, b); bindTex(p, 'uT', gl.TEXTURE_2D, t); gl.bindVertexArray(m.v); gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_SHORT, 0); R.stats.draws++; }
 function tafelFilm(vp, cam) {
+  { const c = S.car; if (c && c.plane === PLANES.elster && !S.cam && S.mode === 'fly' && c.rot && R.prog.tafel) heliSchirm(vp, c); else if (Tafel.heli) heliSchirmWeg(); }
   if (Tafel.mon && !FL.drin) monitorWeg(); if (!R.prog.tafel || Tafel.state !== 2 || R.space || FL.drin) return; const hall = FH.state === 2 && fhNah(cam) && cam[2] < 40 && Math.hypot(cam[0], cam[1] + 985) < 130, gold = GF.state === 2 && Insel.on && Math.hypot(cam[0] - GPAV.x, cam[1] - GPAV.y) < 110; if (!hall && !gold) return;
   tafelMalen(); tafelAn(vp); if (hall) tafelZeig(Tafel.halle || (Tafel.halle = tafelForm(THALLE, 1024, 1024)), Tafel.t, FROT, [0, FH.y, FH.z], TB[R.preset]); if (gold) tafelZeig(Tafel.gold || (Tafel.gold = tafelForm(TGOLD, 1024, 1024)), Tafel.t, carRot(0, 0, 0), [GPAV.x, GPAV.y, GZ], TB[R.preset]); tafelAus();
 }
@@ -50,4 +52,16 @@ function tafelKabine(vp) { // the screen of the player's seat
   const k = FL.k, c = FL.c; if (!k || !R.prog.tafel || Tafel.state !== 2) return; if (!Tafel.mon) { const e = document.createElement('canvas'); e.width = 384; e.height = 215; Tafel.mon = { c: e, t: null, zeit: 0 }; } const M = Tafel.mon; if (M.s !== k.sitz || M.z !== k.z.id) { M.m = tafelForm([monitorQuad(k.sitz, k.kl)], 384, 215, M.m); M.s = k.sitz; M.z = k.z.id; M.box = null; M.zeit = 0; }
   monitorMalen(k); tafelAn(vp); tafelZeig(M.m, M.t, c.rot, [c.x, c.y, c.z + c.fly], TB[R.preset] * .62); tafelAus();
 }
+// the wide display of the air taxi: the way ahead, height and speed
+function heliSchirm(vp, c) {
+  const gl = G.gl, w = 448, h = 126, H = Tafel.heli || (Tafel.heli = { c: Object.assign(document.createElement('canvas'), { width: w, height: h }), t: null, zeit: 0, m: tafelForm([[[0, 1.0733, 1.5048], [.3445, 0, 0], [0, .0294, .0950], [0, 0, w, h]]], w, h) });
+  if (S.time > H.zeit || !H.t) {
+    H.zeit = S.time + .3; const x = H.c.getContext('2d'), m = 128, o = { x: c.x, y: c.y, s: .24, rot: c.h, px: m, py: 0, w: w - m, h, ay: .66, bare: true, line: 4 }, t = (s, a, b, f, q) => { x.font = f; x.fillStyle = q; x.fillText(s, a, b, 112); }; x.fillStyle = PLAN.land; x.fillRect(0, 0, w, h); x.save(); x.beginPath(); x.rect(m, 0, w - m, h); x.clip(); drawPlan(x, o);
+    if (c.taxi && LT.W) { const B = LT.W.B; x.lineWidth = 5; x.strokeStyle = PLAN.way; x.lineJoin = 'round'; x.beginPath(); for (let s = Math.max(0, LT.s - 60); s <= B.L; s += 24) { const p = planPoint(o, ...B.at(s)); s > LT.s - 60 && s > 0 ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1]); } x.stroke(); const z = planPoint(o, LT.nach.x, LT.nach.y); x.fillStyle = '#fff'; x.beginPath(); x.arc(z[0], z[1], 8, 0, 7); x.fill(); x.fillStyle = PLAN.way; x.beginPath(); x.arc(z[0], z[1], 5, 0, 7); x.fill(); }
+    planArrow(x, ...planPoint(o, c.x, c.y), 0, 1.25); x.restore(); x.fillStyle = '#0c0816'; x.fillRect(0, 0, m, h); x.textAlign = 'left'; x.textBaseline = 'alphabetic'; t(String(Math.round(Math.abs(c.v) * 3.6)), 12, 46, '800 44px D,"Arial Narrow",sans-serif', '#fff'); t('km/h', 12, 66, '700 18px T,"Arial Narrow",sans-serif', '#cdb9e6'); t(kronen(Math.max(0, Math.round(c.fly - Math.max(0, groundZ(c.x, c.y))))) + ' m', 12, 106, '800 36px D,"Arial Narrow",sans-serif', PLAN.miet);
+    if (!H.t) H.t = tex2D(H.c, { mip: false }); else { gl.bindTexture(gl.TEXTURE_2D, H.t); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, H.c); }
+  }
+  tafelAn(vp); tafelZeig(H.m, H.t, c.rot, [c.x, c.y, (c.z || 0) + c.fly], TB[R.preset] * .5); tafelAus();
+}
+function heliSchirmWeg() { const H = Tafel.heli, gl = G.gl; Tafel.heli = null; if (H.t) gl.deleteTexture(H.t); H.c.width = H.c.height = 0; gl.deleteVertexArray(H.m.v); gl.deleteBuffer(H.m.b); gl.deleteBuffer(H.m.i); }
 function monitorWeg() { const M = Tafel.mon, gl = G.gl; if (M.t) gl.deleteTexture(M.t); M.c.width = M.c.height = 0; if (M.m) { gl.deleteVertexArray(M.m.v); gl.deleteBuffer(M.m.b); gl.deleteBuffer(M.m.i); } Tafel.mon = null; }

@@ -67,6 +67,7 @@ function buildTuft() {
   const vb = gl.createBuffer(), ib = gl.createBuffer(); gl.bindVertexArray(null); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, dv.buffer, gl.STATIC_DRAW); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(ix), gl.STATIC_DRAW); W.mesh.tuft = meshVAO(vb, ib, { v: 0, i: 0, c: ix.length, o: ix.length, s: S1 });
 }
 function isGrass(x, y) {
+  if (ltAuf(x, y, .1)) return false;
   if (Math.abs(x) < 1.45) return medianAt(y); if (x > -236 && x < -144) { const c = x < -190; if (c ? x > -216.3 : x < -163.7) return false; for (let j = 0; j < 8; j++) if (y > YR[j] + HW[YT[j]] + SWK[YT[j]] + .2 && y < YR[j + 1] - HW[YT[j + 1]] - SWK[YT[j + 1]] - .2) return c ? x > -236.1 : x < -143.9; return false; }
   if (x > 128.7 && x < 224.6 && y > -196.4 && y < -108.7) { const u = Math.abs(x - 176.65), v = Math.abs(y + 152.6); return u > 2.5 && v > 2.5 && Math.hypot(u, v) > 12.3; } if (y < -435.6 && y > -448.6) return (x > -465 && x < -30.3) || (x > 30.3 && x < 465); return false;
 }
@@ -124,7 +125,7 @@ function buildWorld(j, buf) {
   gl.bindVertexArray(null);
   W.gcount = gx.length;
   // instances
-  const gap = p => inGate(p.x, p.y, 1.2) || Math.abs(p.x - 235) < 9.4 && p.y < -421.5 && p.y > -521 || marGap(p) || hausGap(p), read = k => { const [o, c] = j.props[k] || [0, 0], a = new Int16Array(buf, o, c * 8), r = []; for (let i = 0; i < c; i++) r.push({ x: a[i * 8] / 50, y: a[i * 8 + 1] / 50, z: a[i * 8 + 2] / 40, r: a[i * 8 + 3] / 10000, s: a[i * 8 + 4] / 1000, p: a[i * 8 + 5], c: a[i * 8 + 6] }); return r.filter(p => !gap(p)); };
+  const gap = p => inGate(p.x, p.y, 1.2) || Math.abs(p.x - 235) < 9.4 && p.y < -421.5 && p.y > -521 || marGap(p) || hausGap(p) || ltGap(p), read = k => { const [o, c] = j.props[k] || [0, 0], a = new Int16Array(buf, o, c * 8), r = []; for (let i = 0; i < c; i++) r.push({ x: a[i * 8] / 50, y: a[i * 8 + 1] / 50, z: a[i * 8 + 2] / 40, r: a[i * 8 + 3] / 10000, s: a[i * 8 + 4] / 1000, p: a[i * 8 + 5], c: a[i * 8 + 6] }); return r.filter(p => !gap(p)); };
   for (const k in PROPS) W.inst[k] = gridInst(read(k), PROPS[k][3]);
   const trees = read('tree');
   for (let t = 0; t < 5; t++) W.inst['tree' + t] = gridInst(trees.filter(p => p.p === t), 'x');

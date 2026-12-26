@@ -18,6 +18,7 @@ Browser, ohne Installation, auf dem Handy und am Computer.
 - **Fahren:** jedes geparkte Auto, dazu Motorräder mit Wheelie, Roller, Motorboote und Jetskis
 - **Mieten:** Autos auf markierten Parkplätzen und Boote an den Mietstegen, 20 Münzen pro 10 Sekunden, auf der Karte in Orange
 - **Flughafen zum Hineingehen:** Tickets am Schalter in Economy, Business und First, Sicherheitskontrolle, Lounge, Café und Gates, über die Glasbrücke an Bord. Vom Fensterplatz oder mit der Außenkamera siehst du Start, Stadt und Landung: als Rundflug oder als Flug zum Flughafen Goldfelden auf der großen Insel
+- **Lufttaxi:** 20 Landeplätze in allen Stadtteilen und auf der großen Insel, auf der Karte in Türkis. Economy fliegt neben dem Piloten im leisen Multicopter, Business im Lederhelikopter, First im fliegenden Salon mit Extrarunde
 - **Yachthafen:** Rennboot, Segelyacht, Yacht und eine 64 Meter lange Superyacht mit Pool kaufen, über die Decks laufen, den Kapitän eine Rundfahrt machen lassen, auf den Leuchtturm steigen
 - **Viele Boote:** Schlauchboot, Mahagoniboot, Tretboot, Krabbenkutter, Katamaran und Luftkissenboot, an den Mietstegen zum Mieten oder zum Kaufen, dazu das 242 Meter lange Kreuzfahrtschiff Stella Maris mit Pools, Aufzug und Brücke
 - **Heliport:** neun Hubschrauber auf Plattformen im Meer, vom Glaskugel-Kolibri bis zum fliegenden Wohnzimmer; Rundflug im Ledersalon, Blaulicht, Löschhubschrauber mit Wassertank
@@ -42,6 +43,7 @@ Browser, ohne Installation, auf dem Handy und am Computer.
 | | |
 | --- | --- |
 | ![Die Abflughalle](bilder/flughafen.jpg) | ![Fensterplatz in der Economy](bilder/kabine.jpg) |
+| ![Mit dem Lufttaxi zwischen den Türmen](bilder/taxi.jpg) | ![Lufttaxi im Anflug auf Pinzdorf](bilder/taxi2.jpg) |
 | ![Pinzdorf am See](bilder/dorf.jpg) | ![Burg Falkenstein](bilder/burg.jpg) |
 | ![Die Passhütte](bilder/huette.jpg) | ![Die Küstenstraße](bilder/kueste.jpg) |
 | ![Der Pinzner See auf der großen Insel](bilder/insel.jpg) | ![Im Steigflug über der Küste](bilder/flug.jpg) |

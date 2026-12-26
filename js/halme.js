@@ -32,7 +32,7 @@ async function halmLoad() {
 // what stands on a square metre: density, height, kind (0 grass, 1 wheat, 2 maize, 3 rape, 4 lavender, 5 stubble, 6 dry)
 function halmAt(x, y, M, o) {
   M[o] = M[o + 1] = M[o + 2] = 0; if (!cityOut(x, y) || !inBox(x, y)) return; const z = terH(x, y); if (z < .8 || z > 585) return; const rd = roadAt(x, y, 3.6), near = rd ? Math.abs(rd.d) - rd.hw : 9; if (near < 1.3) return; const s = Math.hypot(terH(x + 2, y) - terH(x - 2, y), terH(x, y + 2) - terH(x, y - 2)) / 4; if (s > .95) return; const sw = seeZ(x, y); if (sw !== undefined && z < sw + .04) return;
-  if (bauAt(x, y, .25)) return; const wiese = goldWiese(x, y); if (wiese && goldHart(x, y, .15)) return;
+  if (bauAt(x, y, .25) || ltAuf(x, y, .5)) return; const wiese = goldWiese(x, y); if (wiese && goldHart(x, y, .15)) return;
   const wood = densAt(x, y, 0), rock = densAt(x, y, 1), n1 = nv2(x * .045 + 11, y * .045), n2 = nv2(x * .19, y * .19 + 23), F = z < 125 && s < .17 ? feldAt(x, y) : null; let d, h, k = 0;
   if (F && F.e > 1.4) { const q = F.kind; k = q < .24 ? 1 : q < .42 ? 2 : q < .56 ? 0 : q < .68 ? 3 : q < .78 ? 4 : q < .90 ? 0 : 5; if (q >= .42 && q < .56) return; d = k === 4 ? 1 : k ? .97 : .85; h = k ? 1 : .35 + .2 * n2; }
   else { d = (1 - sstep(.20, .50, wood) * .93) * (1 - sstep(.12, .55, rock)) * (.52 + .62 * n2); h = (.16 + .84 * sstep(.25, .78, n1)) * (.45 + .55 * sstep(1.2, 3.4, near)) * (1 - .62 * sstep(230, 520, z)); d *= (1 - sstep(430, 585, z)) * sstep(1.3, 1.9, near); if (z < 3.2) { d *= sstep(.8, 3, z) * .8; if (z < 2.1) k = 6; } if (wiese) { h = .12 + .10 * n2; d = .9; } }

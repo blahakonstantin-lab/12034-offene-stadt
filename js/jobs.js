@@ -7,7 +7,7 @@ const KINDS = {
   luft: { name: 'Luftpost', icon: 'wing', time: 1, pay: 1.9, note: 'Nur mit dem Gleiter' }
 };
 // places where a glider can stand
-const PADS = [{ x: 78, y: 28, name: 'Ringplatz' }, { x: -224, y: -70, name: 'Kanalpark' }, { x: 250, y: -443, name: 'Seepromenade' }, { x: -30, y: 440, name: 'Nordring' }, { x: 60, y: -365, name: 'Fischmarkt' }, { x: -222, y: 300, name: 'Kanalpark Nord' }];
+const PADS = [{ x: 74, y: 43, name: 'Ringplatz' }, { x: -222, y: -188, name: 'Kanalpark' }, { x: 17, y: -465.5, name: 'Strand' }, { x: 30, y: 443, name: 'Nordring' }, { x: 78, y: -352, name: 'Fischmarkt' }, { x: 382, y: -340, name: 'Kupferturm' }, { x: 266, y: 335, name: 'Turm Lyra' }];
 const Job = { phase: 0, kind: 'paket', a: null, b: null, t: 0, limit: 0, pay: 0, cond: 1, wait: 0, free: false, offers: [], route: null, own: false, stops: null, k: 0, n: 1, law: 0, sum: 0 };
 const Stats = { done: 0, earned: 0, odo: 0, row: 0, best: 0 };
 
