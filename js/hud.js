@@ -57,7 +57,7 @@ function pinTo(g) { // the goal pinned to the picture; at the rim when it is out
   const v = S.view, d = [g.x - v.p[0], g.y - v.p[1], (g.z || 0) + 2.6 - v.p[2]], z = dot3(d, v.f), ty = Math.tan(v.fovy / 2), tx = ty * R.w / R.h, w = Stage.w, h = Stage.h; pinAt(m, dot3(d, v.r) / (Math.max(.1, Math.abs(z)) * tx), dot3(d, v.u) / (Math.max(.1, Math.abs(z)) * ty), z < 0, w, h);
 }
 function pinAt(m, x, y, behind, w, h) {
-  const mx = 1 - (x >= 0 && !$('keys').hidden ? 380 : 96) / w, up = Stage.h > Stage.w, off = behind || Math.abs(x) > mx || Math.abs(y) > (up ? .6 : .8); if (off) { if (behind) { x = x >= 0 ? 1.2 : -1.2; y = -.1; } x = clamp(x, -mx, mx); y = clamp(y, up ? -.2 : x < -.6 ? .24 : -.02, up ? .42 : x < -.6 ? .34 : x > .6 ? .30 : .45); if (x > .6 && !up && TOUCH && h < 560 && S.mode === 'fly' && S.car && S.car.plane && S.car.plane.stunt) y = .36; }
+  const mx = 1 - (x >= 0 && !$('keys').hidden ? 380 : 96) / w, up = Stage.h > Stage.w, off = behind || Math.abs(x) > mx || Math.abs(y) > (up ? .6 : .8); if (off) { if (behind) { x = x >= 0 ? 1.2 : -1.2; y = -.1; } x = clamp(x, -mx, mx); const eng = TOUCH && h < 560; y = clamp(y, up ? -.2 : x < -.6 ? eng ? .08 : .24 : -.02, up ? .42 : x < -.6 ? eng ? .15 : .34 : x > .6 ? .30 : .45); /* on a flat phone the left rim is taken by the round map with its name above and the stick below */ if (x > .6 && !up && TOUCH && h < 560 && S.mode === 'fly' && S.car && S.car.plane && S.car.plane.stunt) y = .36; }
   m.style.transform = 'translate(' + ((x * .5 + .5) * w).toFixed(1) + 'px,' + ((.5 - y * .5) * h).toFixed(1) + 'px)'; show('pin', true); m.classList.toggle('off', off);
 }
 
