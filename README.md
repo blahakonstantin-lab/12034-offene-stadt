@@ -17,6 +17,7 @@ Browser, ohne Installation, auf dem Handy und am Computer.
 - **Häuser zum Hineingehen:** neun Läden an der Promenade mit eingerichteten Räumen und Licht: Hotel mit Klavier, Lift und Dachterrasse mit Pool, Club zum Tanzen, Spielhalle mit eigenem Minispiel, Galerie, Café, Pizzeria, Modehaus zum Umziehen, Buchhandlung mit Geschichten und Katze, Supermarkt
 - **Fahren:** jedes geparkte Auto, dazu Motorräder mit Wheelie, Roller, Motorboote und Jetskis
 - **Mieten:** Autos auf markierten Parkplätzen und Boote an den Mietstegen, 20 Münzen pro 10 Sekunden, auf der Karte in Orange
+- **Flughafen zum Hineingehen:** Tickets am Schalter in Economy, Business und First, Sicherheitskontrolle, Lounge, Café und Gates, über die Glasbrücke an Bord. Vom Fensterplatz oder mit der Außenkamera siehst du Start, Stadt und Landung: als Rundflug oder als Flug zum Flughafen Goldfelden auf der großen Insel
 - **Yachthafen:** Rennboot, Segelyacht, Yacht und eine 64 Meter lange Superyacht mit Pool kaufen, über die Decks laufen, den Kapitän eine Rundfahrt machen lassen, auf den Leuchtturm steigen
 - **Viele Boote:** Schlauchboot, Mahagoniboot, Tretboot, Krabbenkutter, Katamaran und Luftkissenboot, an den Mietstegen zum Mieten oder zum Kaufen, dazu das 242 Meter lange Kreuzfahrtschiff Stella Maris mit Pools, Aufzug und Brücke
 - **Heliport:** neun Hubschrauber auf Plattformen im Meer, vom Glaskugel-Kolibri bis zum fliegenden Wohnzimmer; Rundflug im Ledersalon, Blaulicht, Löschhubschrauber mit Wassertank
@@ -29,7 +30,7 @@ Browser, ohne Installation, auf dem Handy und am Computer.
 - **Grafik wie im Film:** Lichtstrahlen, Bodennebel, weiche Schatten, echte Wellen, Spiegelungen, Lichtnetze im Wasser, Pflanzen im Wind, Neonlicht, Kleinkram auf den Straßen; jeder Effekt lässt sich in den Einstellungen schalten
 - **Fotokamera:** Spiel anhalten, zoomen, scharf stellen, Farbstimmung wählen, Foto sichern
 - **Das Raketenauto:** beschleunigt ohne Grenze, gleitet übers Meer, hebt ab und fährt einmal um die ganze Welt. Es ist mit einem Geheimcode gesichert.
-- **Fliegen:** Flugzeuge auf der Flughafeninsel, Gleiter und UFOs
+- **Selbst fliegen:** Flugzeuge auf der Flughafeninsel und in Goldfelden, Gleiter und UFOs
 - **Raketenplatz:** Rakete starten und zuschauen oder selbst mitfliegen
 - **Weltall:** Raumstation, Ringstation, UFO-Station und der Mond mit Mondauto
 - **Hub-Tore:** Geh oder fahr hindurch und du bist in einem anderen Stadtteil
@@ -40,9 +41,10 @@ Browser, ohne Installation, auf dem Handy und am Computer.
 
 | | |
 | --- | --- |
+| ![Die Abflughalle](bilder/flughafen.jpg) | ![Fensterplatz in der Economy](bilder/kabine.jpg) |
 | ![Pinzdorf am See](bilder/dorf.jpg) | ![Burg Falkenstein](bilder/burg.jpg) |
 | ![Die Passhütte](bilder/huette.jpg) | ![Die Küstenstraße](bilder/kueste.jpg) |
-| ![Der Pinzner See auf der großen Insel](bilder/insel.jpg) | |
+| ![Der Pinzner See auf der großen Insel](bilder/insel.jpg) | ![Im Steigflug über der Küste](bilder/flug.jpg) |
 | ![Hub-Tor im Kanalpark](bilder/tor.jpg) | ![Mit dem UFO über der Stadt](bilder/ufo.jpg) |
 | ![Raketenstart](bilder/rakete.jpg) | ![Die UFO-Station](bilder/all.jpg) |
 

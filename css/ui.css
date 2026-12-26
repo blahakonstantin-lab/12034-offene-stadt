@@ -96,7 +96,7 @@ body:not(.touch) .touchonly,.touch .keysonly,.touch #ask kbd{display:none!import
 [data-mode=fly].horned #side #horn{display:grid!important}
 [data-mode=drive] #side .car,[data-mode=fly] #side .fly,[data-mode=space] #side .fly{display:grid!important}
 .touch[data-mode=walk] .foot,.touch[data-mode=drive] .car,.touch[data-mode=fly] .fly,.touch[data-mode=space] .fly{display:grid!important}
-.touch.play #stick{display:block!important}
+.touch.play #stick{display:block!important}.touch.play.sitzt #stick{display:none!important}
 .touch.byarrows[data-mode=drive] #arrows,.touch.byarrows[data-mode=fly] #arrows,.touch.byarrows[data-mode=space] #arrows{display:flex!important}
 .touch.byarrows[data-mode=drive] #stick,.touch.byarrows[data-mode=fly] #stick,.touch.byarrows[data-mode=space] #stick{display:none!important}
 .touch[data-mode=fall] #stick{display:none!important}[data-mode=fall] #gauge,[data-mode=fall] #ask{display:none}
@@ -245,6 +245,13 @@ body.upright:not(.touch) #gauge{left:auto;right:1.2rem;transform:none;bottom:7re
 .mn{display:grid;gap:.15rem}.mn b{font:800 1.9rem/1.05 D,sans-serif}.mn span{color:var(--g);font-size:1.08rem;font-variant-numeric:tabular-nums}
 #mwahl{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;width:100%}#mwahl button{display:grid;gap:.15rem;justify-items:center;padding:.85rem .7rem .95rem;border-radius:.6rem;background:linear-gradient(100deg,#ffc15a,#f58a2a);color:var(--n)}#mwahl b{font:800 1.5rem/1.05 D,sans-serif}#mwahl span{font-weight:700;font-size:1.04rem}#mwahl .alt{background:rgba(255,255,255,.14);color:var(--w)}#mwahl button:disabled{opacity:.42}
 .mt{color:var(--g);font-size:1.02rem;line-height:1.35;text-wrap:balance}.mk{font-weight:700;font-size:1.06rem}.mk.low{color:var(--y)}
+/* flight: from gate to gate, the aircraft moves along the line */
+#flug{position:absolute;left:50%;top:1rem;transform:translateX(-50%);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.1rem .9rem;align-items:center;width:min(25rem,calc(100% - 2rem));padding:.5rem .9rem .55rem;border-radius:.6rem;background:rgba(20,11,33,.74);text-align:left;font-variant-numeric:tabular-nums}
+#flugZ{font:800 1.25rem/1.1 D,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#flugP{grid-column:1;font-weight:700;font-size:1rem;color:var(--g);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#flugV{grid-column:2;grid-row:1/3;font-style:normal;font-weight:700;padding:.42rem .8rem .5rem;border-radius:.45rem;background:rgba(255,255,255,.16);white-space:nowrap}#flugV kbd{margin:0 0 0 .5rem}
+#flugW{grid-column:1/-1;position:relative;height:.22rem;margin:.55rem .55rem .25rem;border-radius:.11rem;background:linear-gradient(90deg,var(--y) var(--v,0%),rgba(255,255,255,.3) var(--v,0%))}#flugW svg{position:absolute;left:var(--v,0%);top:50%;width:1.35rem;height:1.35rem;margin:-.675rem 0 0 -.675rem;color:var(--y);fill:var(--n)}
+.touch:not(.upright) #flug{left:8rem;transform:none;width:min(25rem,calc(100% - 20.5rem))}.upright #flug{top:9.9rem;width:calc(100% - 1.6rem)}#flug:not([hidden])~#toast{top:6.7rem}.upright #flug:not([hidden])~#toast{top:15rem}
+.kab #task,.kab #pin,.kab #jump{display:none!important}.kab #side #cam{display:grid!important}
 #probe{position:absolute;left:50%;top:1rem;transform:translateX(-50%);padding:.36rem 1rem .42rem;border-radius:.5rem;background:var(--hot);color:#fff;font-weight:700;font-size:1.14rem;font-variant-numeric:tabular-nums;white-space:nowrap}
 .touch:not(.upright) #miete,.touch:not(.upright) #probe{left:61%}
 .upright #miete,.upright #probe{left:auto;right:.8rem;top:7.3rem;transform:none}.upright #miete{min-height:2.35rem}
@@ -409,6 +416,22 @@ body:not(.touch) #netSays{counter-reset:s}body:not(.touch) #netSays button::befo
 #extra.buch #exB{grid-template-rows:minmax(0,1fr) auto;gap:.8rem}
 .upright #exT{font-size:1.8rem}.upright #exN{font-size:.98rem}
 .flat #exTop{padding-top:.4rem;padding-bottom:.2rem}.flat #seite{padding:.9rem 1.3rem .6rem}.flat #seite p{font-size:1.02rem;line-height:1.36;margin-bottom:.5rem}.flat #seite h3{font-size:1.5rem;margin-bottom:.3rem}
+
+/* tickets: the classes wear the colours of their seats, the boarding card is paper */
+#extra.ticket #exB{place-items:start center;overflow:auto;touch-action:pan-y;align-content:safe center}
+#tick{display:grid;grid-template-columns:minmax(14rem,19rem) minmax(0,1fr);gap:1.2rem;width:min(100%,68rem);margin:auto}
+#tickZ{display:grid;gap:.6rem;align-content:start}#tickZ button{display:grid;grid-template-columns:6.4rem minmax(0,1fr);gap:.85rem;align-items:center;text-align:left;padding:.45rem .7rem .45rem .45rem;border-radius:.65rem;background:rgba(255,255,255,.1);touch-action:pan-y}#tickZ button[aria-pressed=true]{background:var(--w);color:var(--n)}
+#tickZ img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:.4rem}#tickZ span{display:grid;gap:.1rem}#tickZ b{font:800 1.5rem/1.05 D,sans-serif}#tickZ i{font-style:normal;font-size:.98rem;line-height:1.2}
+#tickK{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7rem;align-content:start}#tickK .mt,#tickK .mk{grid-column:1/-1;margin:0}#tickK .mt{color:var(--w)}#tickK .mk{color:var(--g)}
+.kl{display:grid;grid-template-rows:auto 1fr auto;gap:.55rem;padding:.95rem .95rem .85rem;border-radius:.7rem}.kl h3{font:800 1.75rem/1 D,sans-serif;margin:0}.kl p{margin:0;font-size:1.04rem;line-height:1.42}.kl button{display:flex;align-items:baseline;justify-content:center;gap:.4rem;margin-top:.5rem;padding:.6rem .5rem .7rem;border-radius:.5rem;font-weight:700;touch-action:pan-y}.kl button b{font:800 1.6rem/1 D,sans-serif}.kl button:disabled{opacity:.45}
+.kl.eco{background:#1c3f9e}.kl.eco button{background:var(--y);color:var(--n)}.kl.biz{background:#7c4526}.kl.biz button{background:#ffe6c4;color:#3a1d0d}.kl.first{background:#efe2cc;color:#2b1640}.kl.first button{background:#2b1640;color:#ffe9c9}
+#bord{display:grid;grid-template-columns:minmax(0,27rem) minmax(13rem,17rem);gap:1.3rem;align-items:center;justify-content:center;width:100%;margin:auto}
+#bk{position:relative;display:grid;gap:.9rem;padding:0 1.2rem 1.1rem;border-radius:.8rem;background:#fff;color:#170d25;overflow:hidden}#bk header{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin:0 -1.2rem;padding:.6rem 1.2rem .7rem;background:#1c3f9e;color:#fff}#bk header b{font:800 1.3rem/1 D,sans-serif}#bk em{font-style:normal;font-weight:700;font-size:1.1rem}
+#bord.biz #bk header{background:#7c4526}#bord.first #bk header{background:#2b1640;color:#ffd27a}#bk span{display:grid;gap:.05rem}#bk i{font-style:normal;font-weight:700;font-size:.95rem;color:#6a5a80}
+.bz{display:flex;align-items:end;justify-content:space-between;gap:.8rem}.bz b{font:800 1.95rem/1 D,sans-serif}.bz svg{width:1.9rem;height:1.9rem;margin-bottom:.05rem;color:#ff4d8d}.bz span:last-child{text-align:right}.bd{display:flex;justify-content:space-between;gap:.8rem}.bd b{font:800 1.4rem/1.05 D,sans-serif}.bc{width:100%;height:2.6rem;fill:#170d25;stroke:none;padding-top:.8rem;border-top:.14rem dashed #cfc0e2;box-sizing:content-box}
+#bordB{display:grid;gap:.6rem}#bordB button{display:grid;gap:.1rem;padding:.7rem 1rem .8rem;border-radius:.6rem;background:rgba(255,255,255,.16);text-align:left;touch-action:pan-y}#bordB .los{background:var(--hot)}#bordB b{font:800 1.4rem/1.05 D,sans-serif}#bordB span{font-weight:700;font-size:1rem}#bordB .alt{background:none;box-shadow:inset 0 0 0 .1rem rgba(255,255,255,.3)}
+.upright #tick,.upright #bord{grid-template-columns:minmax(0,1fr)}.upright #tickK{grid-template-columns:minmax(0,1fr)}.upright .kl{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;gap:.2rem 1rem}.upright .kl button{grid-column:2;grid-row:1/3;align-self:center;margin:0;padding:.6rem .9rem .7rem}
+.flat #tick{gap:.9rem}.flat .kl{padding:.7rem .8rem .7rem;gap:.35rem}.flat .kl p{font-size:.98rem;line-height:1.32}.flat #tickZ img{aspect-ratio:3/2}.flat .kl button{margin-top:.2rem;padding:.45rem .4rem .55rem}.flat .bc{height:1.8rem;padding-top:.6rem}.flat #bk{gap:.65rem}
 
 /* bank job: bar with the eye, loot and clock; card in the missions */
 #coup{position:absolute;left:8rem;top:4.7rem;display:flex;align-items:center;gap:.55rem;padding:.3rem .8rem .3rem .55rem;background:rgba(20,11,33,.74);border-radius:.7rem;font-weight:700}

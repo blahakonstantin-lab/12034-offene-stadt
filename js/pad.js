@@ -13,13 +13,13 @@ function siteHard(x, y) { const a = x - SITE.x, b = y - SITE.y, r = Math.hypot(a
 async function padLoad() {
   if (Site.state || Port.state !== 2) return; Site.state = 1;
   try {
-    const [h, b] = await loadPack('a/pad.json'); await rest(30); if (R.lost) return; buildMeshes(h, b); siteLayout(); Site.state = 2; R.shKey = ''; R.cubeInit = false; if (Hub.on && Hub.tab === 'map') bigDraw();
+    const [h, b] = await loadPack('a/pad.json'); await rest(30); if (R.lost) return; buildMeshes(h, b, k => k === 'tafel' ? 'padtafel' : k); siteLayout(); Site.state = 2; R.shKey = ''; R.cubeInit = false; if (Hub.on && Hub.tab === 'map') bigDraw();
   } catch (e) { console.warn('pad', e); Site.state = 3; }
 }
 function siteLayout() {
   const add = (m, x, y, h, lod, rad, o) => { const [X, Y] = at0(x, y); Port.list.push({ m, x: X, y: Y, z: 0, h: h || 0, lod, rad, c: LIVERY[2], w: 0, s: 1, hgt: 12, ...o }); }, wall = (x0, y0, x1, y1, z) => { const a = at0(x0, y0), b = at0(x1, y1); addRect([a[0], a[1], b[0], b[1], z]); }, post = (x, y, r) => { const a = at0(x, y); addCirc(a[0], a[1], r); };
   add('mhall', HALL.x, HALL.y, Math.PI / 2, [330], 40, { hgt: 80 }); add('rocket', HALL.x - 3, HALL.y, 0, [90], 6, { hgt: 60, c: LIVERY[1] }); add('ramp', 0, -24, 0, [150, 700], 40, { hgt: 92 }); add('leit', LEIT.x, LEIT.y, LEIT.a, [170], 26, { hgt: 24 }); Port.list.push({ m: 'pult', x: DESK.x, y: DESK.y, z: .16, h: DESK.h, lod: null, rad: 1, c: WHITE, w: 0, s: 1, hgt: 1.5, far: 160 });
-  add('gate', 0, 93, 0, [120], 12, { hgt: 12 }); add('tafel', BOARD.x, BOARD.y, BOARD.a, null, 7, { hgt: 10, far: 1500 }); add('tanks', 62, -24, Math.PI / 2, [120], 12, { hgt: 7 }); add('wturm', 58, -52, 0, [170], 7, { hgt: 42 }); add('crawl', -46, 36, .02, [120], 16, { hgt: 9 }); for (const [x, y, h] of [[-13, 14, 2.4], [40, -52, -2.6], [-40, -54, 2.2], [68, 8, -1.9], [-14, 84, .4]]) add('mast', x, y, h, null, 3, { hgt: 18 });
+  add('gate', 0, 93, 0, [120], 12, { hgt: 12 }); add('padtafel', BOARD.x, BOARD.y, BOARD.a, null, 7, { hgt: 10, far: 1500 }); add('tanks', 62, -24, Math.PI / 2, [120], 12, { hgt: 7 }); add('wturm', 58, -52, 0, [170], 7, { hgt: 42 }); add('crawl', -46, 36, .02, [120], 16, { hgt: 9 }); for (const [x, y, h] of [[-13, 14, 2.4], [40, -52, -2.6], [-40, -54, 2.2], [68, 8, -1.9], [-14, 84, .4]]) add('mast', x, y, h, null, 3, { hgt: 18 });
   for (let k = 0; k < 4; k++) { const y = -459.9 - 17.5 - k * 35; Port.list.push({ m: 'span', x: SITE.x, y, z: causeZ(y), p: Math.atan2(causeZ(y + 17.5) - causeZ(y - 17.5), 35), h: 0, lod: [120], rad: 20, c: WHITE, w: 0, s: 1, hgt: 3 }); if (k) Port.list.push({ m: 'pier', x: SITE.x, y: y + 17.5, z: causeZ(y + 17.5), h: 0, lod: null, rad: 9, c: WHITE, w: 0, s: 1, hgt: 8 }); }
   Port.list.sort((a, b) => a.m < b.m ? -1 : 1);
   // palms on both sides of the road and along the shore

@@ -39,9 +39,9 @@ function meshVAO(vbo, ibo, m) {
   return { vao: v, off: m.i, count: m.c, opaque: m.o, s: m.s };
 }
 
-function buildMeshes(j, buf) {
+function buildMeshes(j, buf, um) { // um: other names for models that would replace one of the same name
   const [vbo, ibo] = splitPack(buf, Object.values(j.mesh), 12);
-  for (const k in j.mesh) { if (k.startsWith('tree')) j.mesh[k].o = j.mesh[k].c; W.mesh[k] = meshVAO(vbo, ibo, j.mesh[k]); }
+  for (const k in j.mesh) { if (k.startsWith('tree')) j.mesh[k].o = j.mesh[k].c; W.mesh[um ? um(k) : k] = meshVAO(vbo, ibo, j.mesh[k]); }
 }
 
 function buildImpostors(sizes) {

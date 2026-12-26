@@ -9,7 +9,7 @@ const torNah = () => Math.max(Math.abs(S.x) - 508, S.y - 490), inselNah = () => 
 const TEILE = {
   land: [() => daF('landLoad'), [], () => inselNah()], wald: [() => daF('waldLoad'), ['land'], () => Insel.on], halm: [() => daF('halmLoad'), ['land'], () => Insel.on], bau: [() => daF('bauLoad'), ['land'], () => Insel.on],
   fx: [() => fxLoad(), [], 1], fleet: [() => fleetLoad(), [], 1], miete: [() => mieteLoad(), ['fleet'], 1], sea: [() => seaLoad(), [], () => S.y < -250 || S.z > 45], natur: [() => naturLoad(), [], 1], foto: [() => fotoLoad(), [], () => Foto.on || Hub.on && S.time > 60], bits: [() => bitsLoad(), [], () => !!(S.car && S.car.model)], moto: [() => motoLoad(), [], () => S.time > 40],
-  fleet2: [() => fleet2Load(), ['fleet'], () => S.time > 240 && Boot.level > 0], ski: [() => skiLoad(), ['sea'], () => S.y < -360], port: [() => portLoad(), [], () => S.y < -345 || S.z > 60], markt: [() => marktLoad(), ['port'], () => nahAn(-340, -540, 330)], yacht: [() => yachtLoad(), ['sea', 'markt'], () => nahAn(-365, -600, 260)],
+  fleet2: [() => fleet2Load(), ['fleet'], () => S.time > 240 && Boot.level > 0], ski: [() => skiLoad(), ['sea'], () => S.y < -360], port: [() => portLoad(), [], () => S.y < -345 || S.z > 60], flug: [() => flugLoad(), ['port'], () => nahAn(0, -985, 150)], kabine: [() => kabineLoad(), ['port'], () => !!FL.ticket && !!S.deck], gold: [() => goldLoad(), ['land', 'port'], () => Insel.on && (goldNah(S.x, S.y, 900) || !!FL.k && FL.k.z.nach === 'gold')], markt: [() => marktLoad(), ['port'], () => nahAn(-340, -540, 330)], yacht: [() => yachtLoad(), ['sea', 'markt'], () => nahAn(-365, -600, 260)],
   boote: [() => booteLoad(), ['yacht', 'ski'], () => nahAn(612, -885, 360) || nahAn(86, -560, 130)], luft: [() => luftLoad(), ['port', 'markt'], () => nahAn(590, -990, 330) || S.roof], heli: [() => heliLoad(), ['luft', 'boote'], () => nahAn(556, -560, 230)], flott: [() => flottLoad(), ['boote'], () => nahAn(350, -560, 190)],
   haus: [() => hausLoad(), ['sea'], () => S.y < -325 && S.y > -455 && S.x > -150 && S.x < 320 && S.z < 40], pad: [() => padLoad(), ['port'], () => nahAn(235, -704, 330)], tor: [() => torLoad(), ['pad'], () => Tor.list.some(q => nahAn(q.x, q.y, 70))], ufo: [() => ufoLoad(), [], () => !!R.space || nahAn(930, -1060, 330)]
 };
@@ -20,14 +20,14 @@ function brauch(k) { // fetches a part and everything it stands on; always one a
 }
 function teileStart() { (async () => { for (const k in TEILE) if (!TOUCH || TEILE[k][2] === 1) await brauch(k); })(); if (TOUCH) setInterval(teileSchau, 1300); }
 function teileSchau() {
-  if (S.mode === 'title' || Teil.now || document.hidden || Boot.state !== 'ready') return; const eilig = S.car && Math.abs(S.car.v || 0) > 42 || S.mode === 'walk' && S.roof && S.air; // rushing past: only what can be seen from far away, the rest when the player slows down
+  if (S.mode === 'title' || Teil.now || document.hidden || Boot.state !== 'ready') return; const eilig = FL.leer || S.car && Math.abs(S.car.v || 0) > 42 || S.mode === 'walk' && S.roof && S.air; // rushing past: only what can be seen from far away, the rest when the player slows down
   for (const k in TEILE) { const c = TEILE[k][2]; if (!Teil.p[k] && typeof c === 'function' && (!eilig || k === 'sea' || k === 'port' || k === 'land' || k === 'wald') && c()) { brauch(k); return; } }
   if (Stadt.offen && !Insel.on && torNah() > -30 && S.time - (Teil.sag || -99) > 25) { Teil.sag = S.time; toast('Die Insel wird geladen, einen Moment noch', 4); }
   if (Net.on) for (const p of Net.P.values()) if (p.pl === 0 && p.m) { if (p.m === 1) { const m = NCAR[p.k0]; if (m && !W.carInfo[m]) { brauch(SPEC[m] && SPEC[m].bike ? 'moto' : 'fleet2'); } } else if (p.m === 2) brauch(bootTeil(p.k0 > 1 ? HK[p.k0] : p.k0 === 1 ? 'ski' : 'mb')); else if (p.m === 5) brauch(flugTeil(NPLANE[p.k0])); else if (p.m === 4) brauch('ufo'); }
 }
 const bootTeil = k => { const H = HULLS[k]; return !H || k === 'mb' ? 'sea' : k === 'ski' ? 'ski' : H.pk === 3 ? 'flott' : ['blitz', 'segel', 'jacht', 'mega'].includes(k) ? 'yacht' : 'boote'; }, flugTeil = k => !PLANES[k] || ['jet', 'biz', 'kit', 'orb'].includes(k) ? 'port' : PLANES[k].pk === 'heli' ? 'heli' : 'luft';
 const warenTeil = q => q.ufo ? 'ufo' : q.sea ? bootTeil(q.sea) : q.air ? flugTeil(q.air) : SPEC[q.m] && SPEC[q.m].bike ? 'moto' : 'fleet2'; // part of the shop's goods
-const ORTTEIL = { port: 'port', site: 'pad', sea: 'sea', markt: 'markt', luft: 'luft', boote: 'boote', heli: 'heli', flott: 'flott', haus: 'haus', insel: 'land' };
+const ORTTEIL = { port: 'port', site: 'pad', sea: 'sea', markt: 'markt', luft: 'luft', boote: 'boote', heli: 'heli', flott: 'flott', haus: 'haus', insel: 'land', gold: 'gold', flug: 'flug' };
 const ortHolt = o => Promise.all(Object.keys(ORTTEIL).filter(k => o[k]).map(k => brauch(ORTTEIL[k])));
 
 // ---------------------------------------------------------------- how did the last visit end?

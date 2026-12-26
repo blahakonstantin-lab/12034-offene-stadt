@@ -108,6 +108,7 @@
     <div id="keys" aria-label="Tasten" hidden></div>
     <div id="probe" hidden></div>
     <button id="miete" aria-label="Miete verlängern oder zurückgeben" hidden><svg><use href="#i-key"/></svg><b id="mieteT"></b><span id="mieteS"></span></button>
+    <button id="flug" aria-label="Flug vorspulen" hidden><b id="flugZ"></b><span id="flugP"></span><em id="flugV">Vorspulen<kbd class="keysonly">B</kbd></em><i id="flugW"><svg><use href="#i-plane"/></svg></i></button>
     <div id="coup" hidden><svg><use href="#i-eye"/></svg><span id="coupA" role="img" aria-label="Alarm"><i id="coupI"></i></span><b id="coupB" hidden><svg><use href="#i-bag"/></svg><em id="coupBT">0</em></b><b id="coupC" hidden></b></div>
     <div id="toast" role="status" hidden></div>
     <div id="big" role="status" hidden><b id="bigT"></b><span id="bigS"></span></div>
@@ -281,6 +282,7 @@
         <div><b>Effekte und Fotokamera</b><p>Unter „Einstellungen“, „Effekte“ schaltest du Lichtstrahlen, Nebel, weiche Schatten, Spiegelungen, Pflanzen und mehr einzeln an und aus und siehst sofort, was sich ändert. Dort wählst du auch die Farbstimmung. Mit „Fotokamera“<span class="keysonly"> oder der Taste <kbd>K</kbd></span> hältst du das Spiel an, zoomst, stellst mit einem Tipp scharf und machst Fotos.</p></div>
         <div><b>Radio</b><p>Der Knopf mit der Note wechselt im Auto und im Boot den Sender: Palmenwelle, Strandbar oder aus.</p></div>
         <div><b>Mieten</b><p>Orange Schilder und Fahnen zeigen, wo du etwas mieten kannst: Autos auf den markierten Parkplätzen, Boote an den Mietstegen. Auf der Karte sind sie auch orange, ein Schlüssel steht für Autos, ein Boot für Boote. Geh hin, tippe auf „Mieten“ und wähle 2 oder 3 Minuten. Alle 10 Sekunden werden 20 Münzen abgebucht. Oben läuft die Uhr: <span class="touchonly">Tippe darauf</span><span class="keysonly">Mit <kbd>B</kbd></span>, um zu verlängern oder zurückzugeben. Steigst du dort wieder aus, wo du losgefahren bist, endet die Miete von selbst. Du zahlst immer nur bis dahin.</p></div>
+        <div><b>Flughafen und Flüge</b><p>Die Halle auf der Flughafeninsel ist offen. Am Schalter in der Mitte und an den Automaten kaufst du ein Flugticket: nach Goldfelden auf der großen Insel oder für einen Rundflug. Economy, Business und First haben eigene Preise und Plätze, mit Business und First kommst du auch in die Lounge. Scann die Bordkarte an der Sicherheitskontrolle, geh zu deinem Gate und über die Glasbrücke an Bord. Mit „Direkt einsteigen“ auf der Bordkarte sitzt du sofort im Flugzeug. Sobald du auf deinem Platz bist, geht es los. Sind die Anschnallzeichen aus, kannst du aufstehen und durch die Kabine gehen. <span class="touchonly">Der Kamera-Knopf</span><span class="keysonly"><kbd>V</kbd></span> zeigt dir dein Flugzeug von außen. <span class="touchonly">„Vorspulen“ oben</span><span class="keysonly"><kbd>B</kbd></span> bringt dich direkt zum Landeanflug. Zurück fliegst du vom Flughafen Goldfelden, Tickets gibt es dort im Holzpavillon, und Mietwagen stehen dahinter.<span class="touchonly"> Goldfelden geht am Handy nur mit eingeschalteter großer Insel.</span></p></div>
         <div><b>Boote und Jetskis</b><p>Mietboote liegen am Bootssteg, am Piratensteg, am Raketenplatz, auf der Flughafeninsel und in den Fischerdörfern: Schlauchboot, Mahagoniboot, Kutter, Katamaran, Motorboote, Jetskis und Schwäne zum Treten. Die Boote im Yachthafen sind gesperrt, bis du sie kaufst. Ein gekauftes Boot darfst du an jedem Steg ohne Miete nehmen, und in der Garage kommst du damit direkt aufs Wasser. Aussteigen kannst du am Steg, am Strand und auf den Inseln.</p></div>
         <div><b>Luftkissenboot</b><p>Eines liegt am Strand, eines am Kreuzfahrtkai, beide zum Mieten. Es fährt auf dem Wasser, über den Strand und durch die Straßen. Nur Wände halten es auf.</p></div>
         <div><b>Kreuzfahrtschiff</b><p>Die Stella Maris ist 242 Meter lang und liegt am Kreuzfahrtkai auf der Flughafeninsel. Ansehen und Probe fahren kann sie jeder. Gehört sie dir, gehst du über die Brücke am Kai an Bord. Der Aufzug bringt dich aufs Pooldeck, zum Steuer und zum Landeplatz am Bug, wo auch dein Hubschrauber landen kann.</p></div>
@@ -372,6 +374,10 @@
 <script src="js/moto.js"></script>
 <script src="js/neu.js"></script>
 <script src="js/miete.js"></script>
+<script src="js/flug.js"></script>
+<script src="js/flughafen.js"></script>
+<script src="js/goldfeld.js"></script>
+<script src="js/tafel.js"></script>
 <script src="js/input.js"></script>
 <script src="js/handy.js"></script>
 <script src="js/teile.js"></script>

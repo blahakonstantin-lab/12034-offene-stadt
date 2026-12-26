@@ -77,7 +77,7 @@ function deckOn(c, helm) { // helm: from the wheel, otherwise over the gangway
 }
 function deckPin() { // keeps the player on the ship when it moves
   const D = S.deck; if (!D) return; if (S.mode !== 'walk' || R.space) { S.deck = null; return; } const c = D.c; if (c.x > 9e4 || c.net && !Net.boats.includes(c)) { S.deck = null; const q = standNear(KLUB.x, -566); goTo(q.x, q.y, Math.PI); return; }
-  S.yaw += angDiff(c.h, D.h); D.h = c.h; const p = at3(c.rot, [D.x, D.y, D.z], [c.x, c.y, c.z]); S.x = p[0]; S.y = p[1]; S.z = p[2];
+  S.yaw += angDiff(c.h, D.h); D.h = c.h; const p = at3(c.rot, [D.x, D.y, D.z], [c.x, c.y, c.z + (c.plane ? c.fly : 0)]); S.x = p[0]; S.y = p[1]; S.z = p[2];
 }
 function deckStep(dt, run) {
   const D = S.deck, c = D.c, ch = Math.cos(c.h), sh = Math.sin(c.h), lx = (S.vx * ch + S.vy * sh) * dt, ly = (S.vy * ch - S.vx * sh) * dt, n = Math.max(1, Math.ceil(Math.hypot(lx, ly) / .12)), Z = (x, y) => deckZ(D.d, x, y, D.z, S.air); let g = Z(D.x, D.y);

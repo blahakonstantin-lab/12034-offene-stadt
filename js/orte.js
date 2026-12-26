@@ -18,6 +18,7 @@ const ORTE = [
   { id: 'schnecke', name: 'Sternwarte', note: 'Oben auf dem Schneckenberg, 350 Meter', x: -1153.7, y: 1406.3, yaw: 2.12, insel: true },
   { id: 'see', name: 'Pinzdorf am See', note: 'Dorf mit Kirche, Gasthof und Steg', x: -1975, y: 1989, yaw: 2.75, insel: true },
   { id: 'gold', name: 'Goldfelden', note: 'Dorf zwischen Weizen, Raps und Lavendel', x: 1366, y: 1577, yaw: 2.0, insel: true },
+  { id: 'gfeld', name: 'Flughafen Goldfelden', note: 'Flüge zurück in die Stadt', x: 1160, y: 1064, yaw: 1.45, insel: true, gold: true },
   { id: 'nordd', name: 'Nordhafen', note: 'Fischerdorf an der Nordküste', x: -1408, y: 5203, yaw: .6, insel: true },
   { id: 'ostd', name: 'Ostbucht', note: 'Häuser am Strand, Boote am Steg', x: 914, y: 4214, yaw: -.4, insel: true },
   { id: 'westd', name: 'Westbucht', note: 'Kleines Dorf an der Westküste', x: -3958, y: 1503, yaw: .5, insel: true },
@@ -25,7 +26,7 @@ const ORTE = [
   { id: 'falke', name: 'Burg Falkenstein', note: 'Durchs Tor und auf den Turm', x: -2840, y: 532, yaw: -2.8, insel: true },
   { id: 'felder', name: 'Goldfelder', note: 'Bauernhof mitten in den Feldern', x: 1277.2, y: 544.1, yaw: -2.06, insel: true },
   { id: 'kap', name: 'Leuchtturmkap', note: 'Auf den Leuchtturm über den Klippen', x: -1637.1, y: -764.1, yaw: 1.88, insel: true },
-  { id: 'hafen', name: 'Flughafen', note: 'Flugzeuge zum Selberfliegen', x: -30, y: -932, yaw: 2.6, port: true },
+  { id: 'hafen', name: 'Flughafen', note: 'Ticket kaufen und mitfliegen, oder selbst fliegen', x: -7, y: -952, yaw: 3.14, port: true, flug: true },
   { id: 'halle', name: 'Flugzeughalle', note: 'Hubschrauber und Flugzeuge kaufen', x: 590, y: -950, yaw: Math.PI, luft: true },
   { id: 'heli', name: 'Heliport', note: 'Zehn Hubschrauber auf dem Wasser', x: 480, y: -471, yaw: Math.PI, heli: true },
   { id: 'pirat', name: 'Piratensteg', note: 'Piratenschiff entern, Hausboot besuchen', x: 350, y: -512, yaw: 3.05, flott: true },
@@ -36,7 +37,7 @@ const ORTE = [
   { id: 'rad', name: 'Ringstation', note: 'Gärten in einem Rad im All', space: 'ring', port: true },
   { id: 'mond', name: 'Mond', note: 'Hüpfen und Mondauto fahren', space: 'moon', port: true }
 ];
-const ortReady = o => !(o.port && Port.state !== 2) && !(o.site && Site.state !== 2) && !(o.sea && Sea.state !== 2) && !(o.markt && Markt.state !== 2) && !(o.luft && Luft.state !== 2) && !(o.boote && Boote.state !== 2) && !(o.heli && Heli.state !== 2) && !(o.flott && Flott.state !== 2) && !(o.haus && Haus.state !== 2) && !(o.insel && !Insel.on);
+const ortReady = o => !(o.port && Port.state !== 2) && !(o.site && Site.state !== 2) && !(o.sea && Sea.state !== 2) && !(o.markt && Markt.state !== 2) && !(o.luft && Luft.state !== 2) && !(o.boote && Boote.state !== 2) && !(o.heli && Heli.state !== 2) && !(o.flott && Flott.state !== 2) && !(o.haus && Haus.state !== 2) && !(o.insel && !Insel.on) && !(o.gold && GF.state !== 2) && !(o.flug && FH.state !== 2);
 function ortHere() { if (S.mode === 'float') return 'station'; if (Ufo.hall) return Ufo.hall === 'ufo' ? 'ufo' : 'rad'; if (R.space === 'moon') return 'mond'; if (R.space || S.mode === 'space') return ''; let b = '', bd = 130; for (const o of ORTE) if (!o.space) { const d = Math.hypot(o.x - S.x, o.y - S.y); if (d < bd) { bd = d; b = o.id; } } return b; }
 function orteShow() {
   const h = ortHere(); text('orteN', Tor.via ? 'Wohin führt das Tor? Tippe auf einen Ort und du kommst dort heraus.' : 'Tippe auf einen Ort und du bist sofort dort. Dein Auto kommt mit.');
